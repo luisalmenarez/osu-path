@@ -7,6 +7,9 @@ import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 
 import mapsAimShareTable from './maps-aim-share.json';
 
+/** The top plays the profile lists: the first 10 on view, the rest behind "Ver más". */
+export const TOP_PLAYS_SHOWN = 50;
+export const TOP_PLAYS_FIRST = 10;
 /** Fewer scores than this and there is no profile to compute. */
 export const MIN_SCORES = 10;
 /**

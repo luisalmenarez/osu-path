@@ -1,6 +1,13 @@
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
 
-import { ATTRIBUTE_PLAYS, buildProfile, MIN_SCORES, toPlay } from './rules';
+import {
+  ATTRIBUTE_PLAYS,
+  buildProfile,
+  MIN_SCORES,
+  starEstimator,
+  TOP_PLAYS_SHOWN,
+  toPlay,
+} from './rules';
 
 /**
  * A player's profile by username or ID, from whichever API is passed: the cached one in the app
@@ -30,15 +37,29 @@ export async function loadProfile(api: OsuApi, query: string) {
     score,
     play: toPlay(score, attributes[index] ?? null),
   }));
-  const topPlays = ranked.slice(0, 5).map(({ score, play }) => ({
+  // Past the plays with attributes, the stars are estimated, like the profile's (osu!path 011).
+  const starsOf = starEstimator(ranked.map(({ play }) => play));
+  const topPlays = ranked.slice(0, TOP_PLAYS_SHOWN).map(({ score, play }, index) => ({
     id: score.id,
+    beatmapId: score.beatmap.id,
+    setId: score.beatmapset.id,
     title: score.beatmapset.title,
-    accuracy: score.accuracy,
+    artist: score.beatmapset.artist,
     version: score.beatmap.version,
-    mods: play.mods,
-    stars: play.attributes?.stars ?? score.beatmap.difficulty_rating,
+    mods: play.mods.filter((mod) => mod !== 'CL'),
+    accuracy: score.accuracy,
+    grade: score.rank ?? null,
+    endedAt: score.ended_at,
+    stars: starsOf(play) ?? score.beatmap.difficulty_rating,
+    starsEstimated: !play.attributes,
     pp: score.pp,
+    // The API's weight; 0.95^position if a snapshot left it out.
+    weight: score.weight ?? {
+      percentage: 100 * 0.95 ** index,
+      pp: (score.pp ?? 0) * 0.95 ** index,
+    },
   }));
   const profile = buildProfile(ranked.map(({ play }) => play));
-  return { status: 'ok' as const, player, profile, topPlays };
+  // When it was read: the rows say how long ago each play was from here.
+  return { status: 'ok' as const, player, profile, topPlays, readAt: Date.now() };
 }

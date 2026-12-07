@@ -4,6 +4,7 @@ import { ATTRIBUTE_PLAYS, buildProfile, toPlay } from '@/features/profile/rules'
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 import nearby from '@/lib/osu-api/fixtures/almeisz-nearby.json';
+import { scoreSchema } from '@/lib/osu-api/schema';
 
 import { listsInput } from './load-lists';
 import {
@@ -29,6 +30,9 @@ import {
   stealList,
   styleList,
 } from './rules';
+
+// The snapshot, as the client would read it (src/lib/osu-api/schema.ts).
+const SCORES = scoreSchema.array().parse(fixture.scores);
 
 const score = (
   map: number,
@@ -246,7 +250,7 @@ describe('lists', () => {
   it('builds the three lists for AlmeisZ from the snapshot', () => {
     const profileAttributes: Record<string, OsuAttributes> = fixture.attributes;
     // Like the app (load-profile.ts): attributes for the best plays only, estimates for the rest.
-    const plays = fixture.scores.map((score, index) => {
+    const plays = SCORES.map((score, index) => {
       const key = `${score.beatmap.id}:${score.mods.map((mod) => mod.acronym).join(',')}`;
       return toPlay(score, index < ATTRIBUTE_PLAYS ? (profileAttributes[key] ?? null) : null);
     });
@@ -255,10 +259,10 @@ describe('lists', () => {
       { id: user.id, countryCode: user.country_code, country_rank: user.statistics.country_rank },
       buildProfile(plays),
     );
-    const player = { ...input, ppToBeat: ppToBeat(fixture.scores) };
+    const player = { ...input, ppToBeat: ppToBeat(SCORES) };
     const tops: OsuScore[][] = Object.values(nearby.tops);
     const attributes: Record<string, OsuAttributes> = nearby.attributes;
-    const played = new Set([...nearby.mostPlayed, ...fixture.scores].map((m) => m.beatmapset.id));
+    const played = new Set([...nearby.mostPlayed, ...SCORES].map((m) => m.beatmapset.id));
     const short = shortlist(collectCandidates(tops, played), player);
     expect(short.length).toBeLessThanOrEqual(ATTRIBUTE_CANDIDATES);
     const all = short.flatMap((c) => {

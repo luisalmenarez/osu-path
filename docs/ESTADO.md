@@ -120,6 +120,14 @@
   - Medido en producción: AlmeisZ en frío carga en ~10,8 s (80 llamadas) y en caliente en
     ~1,2 s. La carta, la imagen de vista previa y `/en` responden, sin errores de CSP.
 
+- **Mejores plays en lista**, al estilo de "Best Performance" de osu!:
+  - Cada fila lleva puesto, insignia de rango propia (SS y S plateados con HD), miniatura de la
+    portada, título, artista, dificultad, fecha relativa, mods, precisión, estrellas y pp con su
+    peso.
+  - Se ven 10 filas y "Ver más" abre las 50 del top. Las estrellas de las plays 11 a 50 son
+    estimadas y se marcan con "~".
+  - En celular, cada fila ocupa dos líneas.
+
 ## Después de abrir el repo
 
 - **Hacerlo público:**

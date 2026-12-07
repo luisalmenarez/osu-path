@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { OsuAttributes } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
+import { scoreSchema } from '@/lib/osu-api/schema';
 
 import {
   aimShareTable,
@@ -17,6 +18,9 @@ import {
   toPlay,
   weightedPercentile,
 } from './rules';
+
+// The snapshot, as the client would read it (src/lib/osu-api/schema.ts).
+const SCORES = scoreSchema.array().parse(fixture.scores);
 
 const play = (mods: string[], extra: Partial<Play> = {}): Play => ({
   pp: 100,
@@ -72,7 +76,7 @@ describe('buildProfile', () => {
 
   it('computes the real profile of AlmeisZ', () => {
     const attributes: Record<string, OsuAttributes> = fixture.attributes;
-    const plays = fixture.scores.map((score) => {
+    const plays = SCORES.map((score) => {
       const key = `${score.beatmap.id}:${score.mods.map((mod) => mod.acronym).join(',')}`;
       return toPlay(score, attributes[key] ?? null);
     });

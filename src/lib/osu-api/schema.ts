@@ -27,12 +27,19 @@ export const userSchema = player.extend({
   }),
 });
 
+/** The letter grade of a play: XH and SH are SS and S with HD (or FL), silver in the game. */
+export const GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D', 'F'] as const;
+
 export const scoreSchema = z.object({
   id: int,
   pp: z.number().nullable(),
   accuracy: z.number(),
   mods: z.array(z.object({ acronym: z.string() })),
   ended_at: z.string(),
+  // On the player's own top only: the snapshot of nearby tops leaves them out.
+  rank: z.enum(GRADES).optional(),
+  /** How much of its pp counts in the player's total: 0.95^position. */
+  weight: z.object({ percentage: z.number(), pp: z.number() }).nullish(),
   beatmap,
   beatmapset,
 });

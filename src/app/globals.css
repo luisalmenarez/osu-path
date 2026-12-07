@@ -48,6 +48,12 @@
   --color-background: var(--background);
   /* osu!path (docs/design/mockups): the second accent, glass, glows and the beatmap art. */
   --color-highlight: var(--highlight);
+  --color-grade-gold: var(--grade-gold);
+  --color-grade-silver: var(--grade-silver);
+  --color-grade-a: var(--grade-a);
+  --color-grade-b: var(--grade-b);
+  --color-grade-c: var(--grade-c);
+  --color-grade-d: var(--grade-d);
   --color-glass: var(--glass);
   --color-glow-primary: var(--glow-primary);
   --color-glow-highlight: var(--glow-highlight);
@@ -153,6 +159,13 @@
   --sidebar-border: rgba(40, 24, 70, 0.1);
   --sidebar-ring: #0e7c99;
   --highlight: #0b708b;
+  /* The grades of a play (SS and S gold, silver with HD, then A to D): 5:1 or more on muted. */
+  --grade-gold: #8a5a00;
+  --grade-silver: #5a6272;
+  --grade-a: #0f7440;
+  --grade-b: #1d5ca3;
+  --grade-c: #6b3cc0;
+  --grade-d: #b3202b;
   --gradient-mid: #7b3fd0;
   --glass: rgba(255, 255, 255, 0.72);
   --tile-shadow:
@@ -209,6 +222,12 @@
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #3dd6f5;
   --highlight: #3dd6f5;
+  --grade-gold: #ffcf5c;
+  --grade-silver: #d9dee8;
+  --grade-a: #5fe3a1;
+  --grade-b: #7cc2ff;
+  --grade-c: #c9a8ff;
+  --grade-d: #ff8f8f;
   --gradient-mid: #a98bff;
   --glass: rgba(21, 18, 31, 0.62);
   --tile-shadow:

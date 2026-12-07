@@ -54,3 +54,14 @@ describe('formatFor', () => {
     expect(en.shares([0.376, 0.45, 0.379])).toEqual(['37.6%', '45.0%', '37.9%']);
   });
 });
+
+describe('ago', () => {
+  const now = Date.parse('2026-12-07T12:00:00Z');
+  it('says how long ago, in the largest unit that fits, in each language', () => {
+    expect(es.ago('2026-09-05T12:00:00Z', now)).toBe('hace 3 meses');
+    expect(en.ago('2026-09-05T12:00:00Z', now)).toBe('3 months ago');
+    expect(es.ago('2025-10-25T00:09:02Z', now)).toBe('el año pasado');
+    expect(en.ago('2026-12-05T12:00:00Z', now)).toBe('2 days ago');
+    expect(en.ago('2026-12-07T11:59:50Z', now)).toBe('this minute');
+  });
+});
