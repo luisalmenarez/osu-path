@@ -20,3 +20,6 @@ export const playerCardPath = (query: string, lang = 'es') =>
 /** Two players side by side: the first is "you". */
 export const comparePath = (first: string, second: string) =>
   `${ROUTES.compare}/${encodeURIComponent(first)}/${encodeURIComponent(second)}`;
+
+/** A player's nearby players and goal, next to their page (the segment is the same in every language). */
+export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercanos`;

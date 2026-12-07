@@ -10,6 +10,55 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 019 · Jugadores cercanos y meta en `/u/[usuario]/cercanos`, con la caché de "Robar pp" y una página más del ranking (dic 2026)
+
+**Contexto.** El jugador quiere ver dónde está frente a los de su país y cuánto le falta para su
+próxima meta. "Robar pp" ya lee la página del ranking del país alrededor de su puesto y el top de
+los 15 jugadores justo encima (osu!path 006, 011 y 013), con caché de un día.
+
+**Decisión.**
+
+- **Página propia** en `/u/[usuario]/cercanos` (y `/en/…`; el segmento no cambia con el idioma,
+  como `carta.png`), con un link "Jugadores cercanos y meta" en la carta del jugador. Feature nuevo
+  `src/features/ladder/`; la página en `app/` lo compone con el perfil, porque un feature no
+  importa de otro.
+- **Cercanos sin llamadas nuevas:** la página del ranking y los tops se leen con
+  `loadNearby` (`src/lib/osu-api/nearby.ts`), que ahora comparten "Robar pp" y esta página con
+  los mismos argumentos, así que es la misma entrada de la caché. Se muestran los 15 de encima, no
+  los de abajo: solo los de encima tienen el top en caché, y son a quienes hay que pasar. Si el
+  ranking de hace un día todavía pone al jugador entre ellos, se salta (pueden quedar 14).
+- **Estilo y mini radar de cada uno** desde su top, con las reglas del perfil (`topSummary`):
+  estilo como el del jugador, y un radar de tres ejes, precisión (la del top, ponderada como el
+  pp), BPM y stamina, con el del jugador encima como línea. Aim y speed se quedan fuera: piden los
+  atributos de cada mapa, de 10 a 15 llamadas por jugador. El avatar sale de `a.ppy.sh/<id>`, sin
+  pedir el usuario.
+- **Meta:** por defecto, la siguiente cifra redonda por encima (1, 10, 25, 50, 100, 250, 500,
+  1.000, 2.500, 5.000, 10.000); se elige con chips o un número (`?meta=250`, validado con Zod y
+  entre 1 y el puesto del jugador − 1, hasta 10.000, donde termina el ranking de la API). Su pp
+  sale de su página del ranking: una llamada con caché de un día, o ninguna si cae en la página de
+  los cercanos.
+- **Simulador** (`rules.ts`, lógica pura): el pp total es la suma del top con peso 0,95 elevado a
+  la posición, solo las 100 mejores (lo que da la API). Una play nueva entra en su lugar y empuja
+  la última; el pp de bonus no cambia y la play se cuenta como un mapa nuevo. El pp que tendría
+  que valer una play (o tres iguales) para la meta sale de una búsqueda binaria, redondeado hacia
+  arriba. El puesto se estima con los puestos conocidos (las dos páginas leídas y el del
+  jugador): justo debajo del último que supera, interpolando entre páginas; por encima de lo
+  conocido dice "o más arriba". Corre en el navegador, sin pedir nada al servidor.
+- **Diseño:** bento como el perfil. Tarjeta del lugar con borde degradado y círculos de
+  aproximación, meta con la cifra en rosado con glow y barra de avance, simulador de vidrio
+  (fijo al hacer scroll en escritorio) y la lista con una barra de cuánto pp les lleva cada uno.
+  Sin tokens nuevos.
+- `bun run osu:snapshot` graba también la página de la meta por defecto (la 10 para AlmeisZ).
+
+**Consecuencia.**
+
+- Desde un perfil ya visitado, la página cuesta como mucho una llamada (la meta). En frío cuesta
+  lo mismo que "Robar pp" más esa: unas 17, más las del perfil si tampoco estaba.
+- El puesto estimado es aproximado lejos de las páginas leídas, y el pp de la meta puede tener un
+  día; si el jugador ya pasó la meta, la página lo dice y sugiere una más alta.
+- El radar de los cercanos no es el del perfil (tres ejes, no cinco). Si un día se guardan los
+  atributos de sus tops, se puede completar.
+
 ## osu!path 018 · Comparar dos jugadores: con los dos perfiles y los más jugados del primero (dic 2026)
 
 **Contexto.** Un jugador quiere ponerse al lado de otro que elige (un amigo, el que está arriba en

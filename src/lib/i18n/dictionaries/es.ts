@@ -182,6 +182,71 @@ export const es = {
       }
     },
   },
+  ladder: {
+    link: 'Jugadores cercanos y meta',
+    title: (name: string) => `${name} · Cercanos y meta`,
+    description: (name: string, country: string) =>
+      `Dónde está ${name} frente a los jugadores de ${country} y cuánto pp le falta para su próxima meta.`,
+    back: 'Volver al perfil',
+    place: (country: string) => `Tu lugar en ${country}`,
+    loading: 'Leyendo el ranking de tu país…',
+    goal: 'Tu meta',
+    goalName: (rank: number, f: Format) =>
+      rank === 1 ? 'El #1 del país' : `Top ${f.integer(rank)}`,
+    missing: 'Te faltan',
+    goalAt: (rank: string, pp: string) => `El puesto ${rank} tiene ${pp} hoy.`,
+    progress: (share: string) => `Llevas el ${share} del pp de la meta`,
+    reached: (rank: string) =>
+      `Ya tienes más pp que el puesto ${rank}: el ranking del país se actualiza una vez al día. Prueba una meta más alta.`,
+    goalUnavailable: 'osu! no tiene ese puesto en el ranking ahora mismo. Prueba otra meta.',
+    toReach: 'Para llegar',
+    onePlay: 'Con una play',
+    threePlays: 'Con tres plays',
+    each: 'cada una',
+    pickGoal: 'Cambiar la meta',
+    customGoal: 'Otro puesto del país',
+    apply: 'Ver',
+    simulator: {
+      title: 'Simulador',
+      label: 'Si haces una play de',
+      slider: 'pp de la play',
+      presets: 'Probar con',
+      best: 'Tu mejor play',
+      forGoal: 'La de la meta',
+      gain: 'Tu pp total sube',
+      total: (pp: string) => `y llegas a ${pp}`,
+      near: 'Quedarías cerca del puesto',
+      above: 'Quedarías en el puesto',
+      orBetter: 'o más arriba',
+      climb: (n: string) => `Subes ${n} ${n === '1' ? 'puesto' : 'puestos'}`,
+      stay: 'Sin cambio de puesto',
+      noGain: 'Esa play no entra en tu top 100: tu pp total no cambia.',
+      note: 'Con la ponderación de osu!: cada play de tu top pesa 0,95 elevado a su posición, y solo cuentan las 100 mejores. El pp de bonus no cambia.',
+    },
+    nearby: 'Jugadores cerca de ti',
+    nearbyNote: (n: number, country: string) =>
+      `Los ${n} jugadores justo encima de ti en ${country}: su estilo, su radar y cuánto pp te llevan.`,
+    legend:
+      'Radar: precisión arriba, BPM a la derecha y stamina a la izquierda. El relleno es el jugador; la línea, tú.',
+    styleShort: { dt: 'DT', nomod: 'Nomod', mixed: 'Mixto' },
+    you: 'Tú',
+    ahead: (pp: string) => `${pp} más que tú`,
+    behind: (pp: string) => `${pp} menos que tú`,
+    radar: (name: string, accuracy: string, bpm: string, length: string) =>
+      `Radar de ${name}: precisión ${accuracy}, BPM ${bpm}, stamina con mapas de ${length}`,
+    first: {
+      title: 'Eres el #1 de tu país',
+      text: 'No hay nadie por encima de ti: tu siguiente meta está en el ranking global.',
+    },
+    noRank: {
+      title: 'Aún no tienes puesto en tu país',
+      text: 'osu! le da puesto a quien jugó en los últimos meses. Juega unas partidas y vuelve.',
+    },
+    unavailable: {
+      title: 'No pudimos leer el ranking',
+      text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+    },
+  },
   compare: {
     headerLink: 'Comparar',
     title: (first: string, second: string) => `${first} vs ${second}`,
