@@ -22,10 +22,15 @@ function optional<T extends z.ZodType>(schema: T) {
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // Postgres, for what the instances share: the pace of the calls to osu! and the map catalog
-  // (docs/decisions.md, osu!path 016 and 017). Unset: the site works the same, without a catalog.
+  // (docs/decisions.md, osu!path 016 and 018). Unset: the site works the same, without a catalog.
   DATABASE_URL: optional(postgresUrl),
-  // The site's public URL: the base of the link previews and the address the card prints.
+  // The site's public URL: the base of the link previews and the address the card prints. On a
+  // Vercel preview, that deployment's own address (parseEnv).
   SITE_URL: z.url({ protocol: /^https?$/ }),
+  // The secret Vercel's cron sends (Authorization: Bearer …); unset, the cron route doesn't exist.
+  CRON_SECRET: optional(
+    z.string().min(32, 'must be at least 32 characters (openssl rand -hex 32)'),
+  ),
   APP_TIMEZONE: z
     .string()
     .default('America/Bogota')
@@ -50,9 +55,13 @@ export type Env = z.infer<typeof schema>;
 export function parseEnv(source: Record<string, string | undefined>): Env {
   // Supabase from Vercel's Marketplace writes its own names: its pooler URL stands in for
   // DATABASE_URL when that isn't set (docs/decisions.md, osu!path 016).
+  // A Vercel preview points the card and the link preview at itself, not at production
+  // (docs/decisions.md, osu!path 017): VERCEL_URL is that deployment's address.
+  const preview = source['VERCEL_ENV'] === 'preview' && source['VERCEL_URL'];
   const result = schema.safeParse({
     ...source,
     DATABASE_URL: source['DATABASE_URL'] || source['POSTGRES_PRISMA_URL'],
+    SITE_URL: preview ? `https://${preview}` : source['SITE_URL'],
   });
   if (result.success) return result.data;
   const problems = result.error.issues.map(

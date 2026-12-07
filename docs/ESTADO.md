@@ -128,30 +128,27 @@
     estimadas y se marcan con "~".
   - En celular, cada fila ocupa dos líneas.
 
-- **Catálogo de mapas** (ADR osu!path 017):
+- **Repo público** (ADR osu!path 017):
+  - Los workflows de colaboradores externos piden aprobación.
+  - Secret scanning con push protection, y alertas y actualizaciones de Dependabot.
+  - Commits nuevos con el correo `noreply` de GitHub.
+- **Mantenimiento de producción** (ADR osu!path 017):
+  - Un cron diario de Vercel mantiene despierta la base de Supabase.
+  - Cada vista previa usa su propia dirección como `SITE_URL`.
+- **Catálogo de mapas** (ADR osu!path 018):
   - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
     set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
     los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
     osu!; sin base, el sitio sigue igual.
-  - Semilla de 566 mapas (532 sets) y 267 tops como migración, generada con
+  - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
     `bun run catalog:seed`.
 
-## Después de abrir el repo
+## Sigue
 
-- **Hacerlo público:**
-  `gh repo edit luisalmenarez/osu-path --visibility public --accept-visibility-change-consequences`.
-- **Ya público:**
-  - En Settings → Actions, pedir aprobación para correr los workflows de **todos** los
-    colaboradores externos, no solo de los nuevos. Esa opción no existe en repos privados.
-  - Activar secret scanning con push protection, y las alertas de Dependabot.
-- **Correo de los commits:** 25 commits llevan el correo personal del autor. No se reescribe el
-  historial; de aquí en adelante, usar el correo `noreply` de GitHub
-  (`git config user.email 125621759+luisalmenarez@users.noreply.github.com`).
-- **Supabase gratis** pausa el proyecto tras 7 días sin actividad. Si pasa, el limitador cae a su
-  balde por instancia (osu!path 016) y el sitio sigue; se reactiva desde el panel de Supabase.
+- Las funcionalidades en curso en sus propias ramas.
 - **Ideas para después:** dominio propio, Sentry (`SENTRY_DSN`), más jugadores medidos para la
   tabla del siguiente paso (`bun run osu:reference`) y otros modos de osu!.
 
-## Pendiente antes de abrir el repo
+## Pendiente
 
 Nada pendiente por ahora.
