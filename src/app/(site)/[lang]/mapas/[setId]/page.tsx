@@ -1,8 +1,9 @@
-import { ArrowLeft, CloudOff, ExternalLink, MapPinOff } from 'lucide-react';
+import { CloudOff, ExternalLink, MapPinOff } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { CoverArt } from '@/components/shared/CoverArt';
 import { StateTile } from '@/components/shared/StateTile';
@@ -51,23 +52,16 @@ export default async function MapPage({
 }: PageProps<'/[lang]/mapas/[setId]'>) {
   const { locale, id, set } = await load(params);
   const { t, f } = getDictionary(locale);
-  const back = (
-    <Link
-      href={localePath(locale, ROUTES.maps)}
-      className={cn(
-        'inline-flex min-h-11 items-center gap-2 self-start rounded-full font-extrabold text-muted-foreground no-underline hover:text-primary',
-        focus,
-      )}
-    >
-      <ArrowLeft aria-hidden className='size-4' />
-      {t.map.back}
-    </Link>
-  );
+  const first = set?.status === 'ok' ? set.maps[0] : undefined;
+  const maps = { label: t.maps.nav, href: localePath(locale, ROUTES.maps) };
+  const trail = id
+    ? [maps, { label: first?.title ?? t.map.fallbackTitle, href: localePath(locale, mapPath(id)) }]
+    : [maps];
   const shell = (children: ReactNode) => (
     <>
       <SiteHeader locale={locale} path={id ? mapPath(id) : ROUTES.maps} />
       <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-6 px-4 pt-6 pb-[72px] sm:px-8'>
-        {back}
+        <Breadcrumbs locale={locale} trail={trail} />
         {children}
       </main>
     </>

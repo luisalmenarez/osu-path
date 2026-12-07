@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { StateTile } from '@/components/shared/StateTile';
 import { mapPath, PLAYER_COOKIE, ROUTES } from '@/config/routes';
@@ -23,6 +24,7 @@ import {
   SKILL_FILTERS,
   SORTS,
 } from '@/features/maps/schema';
+import { getMe } from '@/features/me/me-data';
 import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerQuerySchema } from '@/features/profile/schema';
 import { MapCard } from '@/features/recommendations/components/MapCard';
@@ -47,11 +49,13 @@ const pill =
   'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold no-underline focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none';
 
 /**
- * "Para mi nivel": the comfort range of the player last searched for (src/proxy.ts keeps them in
- * a cookie), as filters. Nothing until a search; streamed in, since a cold profile asks osu!.
+ * "Para mi nivel": the comfort range of "mi perfil" (osu!path 026) or, without one, of the player
+ * last searched for (src/proxy.ts keeps them in a cookie), as filters. Nothing until then;
+ * streamed in, since a cold profile asks osu!.
  */
 async function ForMyLevel({ locale, t }: { locale: Locale; t: Messages['t'] }) {
-  const query = playerQuerySchema.safeParse((await cookies()).get(PLAYER_COOKIE)?.value);
+  const [me, jar] = await Promise.all([getMe(), cookies()]);
+  const query = playerQuerySchema.safeParse(me?.name ?? jar.get(PLAYER_COOKIE)?.value);
   const result = query.success ? await getPlayerProfile(query.data) : null;
   if (result?.status !== 'ok') return null;
   const { comfort, style } = result.profile;
@@ -116,7 +120,8 @@ export default async function MapsPage({ params, searchParams }: PageProps<'/[la
   return (
     <>
       <SiteHeader locale={locale} path={ROUTES.maps} />
-      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-10 px-4 pt-12 pb-[72px] sm:px-8'>
+      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-10 px-4 pt-6 pb-[72px] sm:px-8'>
+        <Breadcrumbs locale={locale} trail={[{ label: t.maps.nav, href: base }]} />
         <section className='flex flex-wrap items-end justify-between gap-6'>
           <div className='flex max-w-[720px] animate-rise flex-col gap-4'>
             {sets > 0 ? (

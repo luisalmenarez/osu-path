@@ -20,6 +20,23 @@ export const en: Dictionary = {
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
   },
+  nav: {
+    home: 'Home',
+    breadcrumb: 'Breadcrumb',
+    tabs: (name: string) => `${name}'s pages`,
+    summary: 'Summary',
+    nearby: 'Nearby and goal',
+    compare: 'Compare',
+  },
+  me: {
+    thisIsMe: 'This is me',
+    itsYou: "That's you",
+    menu: 'My profile',
+    profile: 'My profile',
+    nearby: 'Nearby and goal',
+    compare: 'Compare me with…',
+    forget: 'Stop being this player',
+  },
   home: {
     howItWorks: 'How it works',
     badge: 'For osu!standard players',
@@ -229,7 +246,6 @@ export const en: Dictionary = {
     by: (artist: string) => `by ${artist}`,
     mappedBy: 'Mapped by',
     openInOsu: 'View on osu!',
-    back: 'All maps',
     difficulties: 'Difficulties',
     withMods: 'with mods',
     radar: 'How it plays',
@@ -273,11 +289,9 @@ export const en: Dictionary = {
       "The repo's script downloads the whole list and keeps its own log in .descargados.txt.",
   },
   ladder: {
-    link: 'Nearby players and goal',
     title: (name: string) => `${name} · Nearby and goal`,
     description: (name: string, country: string) =>
       `Where ${name} stands against the players of ${country} and how much pp their next goal takes.`,
-    back: 'Back to the profile',
     place: (country: string) => `Your place in ${country}`,
     loading: "Reading your country's ranking…",
     goal: 'Your goal',

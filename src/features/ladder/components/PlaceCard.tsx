@@ -1,17 +1,12 @@
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-
+import { Avatar } from '@/components/shared/Avatar';
 import type { Messages } from '@/lib/i18n/dictionaries';
-
-import { Avatar } from './Avatar';
 
 const eyebrow = 'text-xs font-extrabold tracking-[.08em] uppercase';
 
-/** Who the page is about and their place in the country, with the way back to their profile. */
+/** Who the page is about and their place in the country (their tabs lead back to the profile). */
 export function PlaceCard({
   player,
   country,
-  profileHref,
   messages: { t, f },
 }: {
   player: {
@@ -23,7 +18,6 @@ export function PlaceCard({
     pp: number;
   };
   country: string;
-  profileHref: string;
   messages: Messages;
 }) {
   return (
@@ -95,13 +89,6 @@ export function PlaceCard({
           </div>
         ))}
       </dl>
-      <Link
-        href={profileHref}
-        className='glass relative mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-border px-[18px] text-[15px] font-extrabold text-foreground no-underline hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
-      >
-        <ArrowLeft aria-hidden className='size-4' />
-        {t.ladder.back}
-      </Link>
     </section>
   );
 }

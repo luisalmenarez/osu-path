@@ -19,6 +19,23 @@ export const es = {
     themeToLight: 'Cambiar a tema claro',
     themeToDark: 'Cambiar a tema oscuro',
   },
+  nav: {
+    home: 'Inicio',
+    breadcrumb: 'Migas de pan',
+    tabs: (name: string) => `Secciones de ${name}`,
+    summary: 'Resumen',
+    nearby: 'Cercanos y meta',
+    compare: 'Comparar',
+  },
+  me: {
+    thisIsMe: 'Este soy yo',
+    itsYou: 'Eres tú',
+    menu: 'Mi perfil',
+    profile: 'Mi perfil',
+    nearby: 'Cercanos y meta',
+    compare: 'Compararme con…',
+    forget: 'Dejar de ser este jugador',
+  },
   home: {
     howItWorks: 'Cómo funciona',
     badge: 'Para jugadores de osu!standard',
@@ -226,7 +243,6 @@ export const es = {
     by: (artist: string) => `de ${artist}`,
     mappedBy: 'Mapeado por',
     openInOsu: 'Ver en osu!',
-    back: 'Todos los mapas',
     difficulties: 'Dificultades',
     withMods: 'con mods',
     radar: 'Cómo se juega',
@@ -270,11 +286,9 @@ export const es = {
       'El script del repo baja la lista completa y lleva su propio registro en .descargados.txt.',
   },
   ladder: {
-    link: 'Jugadores cercanos y meta',
     title: (name: string) => `${name} · Cercanos y meta`,
     description: (name: string, country: string) =>
       `Dónde está ${name} frente a los jugadores de ${country} y cuánto pp le falta para su próxima meta.`,
-    back: 'Volver al perfil',
     place: (country: string) => `Tu lugar en ${country}`,
     loading: 'Leyendo el ranking de tu país…',
     goal: 'Tu meta',
