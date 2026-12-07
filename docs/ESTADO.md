@@ -33,6 +33,12 @@
     listas en pestañas con portadas reales y "Copiar comando".
   - ADR osu!path 008.
 
+## Mantenimiento
+
+- **Next.js 16.4.3 → 16.4.6** (y `eslint-config-next`): cierra los siete avisos moderados que
+  afectaban hasta la 16.4.4 (caché, optimizador de imágenes y Edge). Sin cambio de versión mayor ni
+  menor; la 16.5.0 todavía no cumple los 7 días de `minimumReleaseAge`.
+
 ## Sigue
 
 - **Carta para compartir** (`docs/design/mockups/carta.html`) y "Descargar mi carta".
@@ -42,7 +48,6 @@
 
 - Bajar las llamadas a la API en frío: hoy un perfil con sus listas hace unas 144 la primera vez,
   más de las 60 por minuto que pide osu!.
-- Actualizar Next.js (16.4.3) por la vulnerabilidad conocida que avisa al arrancar.
 - Calibrar la regla del siguiente paso contra el promedio de aim/speed de los mapas del rango del
   jugador, no contra 50/50: casi todos los mapas tienen más aim que speed, así que hoy la regla tiende
   a pedir speed.
