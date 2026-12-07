@@ -427,8 +427,8 @@ export function rivalList(
         mods,
         key: `${play.beatmapId}:${mods.join('')}`,
         position: index + 1,
-        bpm: play.bpm * rate(mods),
-        length: play.length / rate(mods),
+        bpm: play.bpm * speedRate(mods),
+        length: play.length / speedRate(mods),
       };
     })
     .filter((map) => !playedSets.has(map.setId) && map.pp !== null)
