@@ -128,6 +128,15 @@
     estimadas y se marcan con "~".
   - En celular, cada fila ocupa dos líneas.
 
+- **Jugadores cercanos y meta** (ADR osu!path 017): `/u/[usuario]/cercanos`, con link desde la
+  carta del jugador.
+  - Los 15 jugadores justo encima en el país con avatar, puesto, pp, diferencia, estilo y mini
+    radar (precisión, BPM y stamina), desde la caché de "Robar pp", sin llamadas nuevas.
+  - Meta: la siguiente cifra redonda por defecto, o la que elija el jugador; leerla cuesta una
+    llamada como mucho, con caché de un día.
+  - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
+    estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
+
 ## Después de abrir el repo
 
 - **Hacerlo público:**

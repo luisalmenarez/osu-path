@@ -16,6 +16,7 @@ import {
   spanOnScale,
   starEstimator,
   toPlay,
+  topSummary,
   weightedPercentile,
 } from './rules';
 
@@ -172,5 +173,34 @@ describe('scales of the radar and the range cards', () => {
       bpm: 0,
       stamina: 0,
     });
+  });
+});
+
+describe('topSummary', () => {
+  const scores = scoreSchema.array().parse(fixture.scores);
+
+  it("reads another player's style and radar from their top alone", () => {
+    const summary = topSummary(scores)!;
+    expect(summary.style).toBe('dt');
+    expect(summary.accuracy).toBeGreaterThan(90);
+    expect(summary.accuracy).toBeLessThan(100);
+    for (const value of Object.values(summary.axes)) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(1);
+    }
+    expect(summary.bpm).toBeGreaterThan(SCALES.bpm.min);
+  });
+
+  it('weighs accuracy like pp: the best play counts most', () => {
+    const [first, second] = scores;
+    const summary = topSummary([
+      { ...first!, accuracy: 1 },
+      { ...second!, accuracy: 0.9 },
+    ])!;
+    expect(summary.accuracy).toBeCloseTo((100 + 0.95 * 90) / 1.95);
+  });
+
+  it('has nothing to say without plays', () => {
+    expect(topSummary([])).toBeNull();
   });
 });

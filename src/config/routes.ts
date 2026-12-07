@@ -14,3 +14,6 @@ export const playerPath = (query: string) => `${ROUTES.player}/${encodeURICompon
 /** A player's card as a PNG, next to their page, in a language (?lang=en; Spanish by default). */
 export const playerCardPath = (query: string, lang = 'es') =>
   `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;
+
+/** A player's nearby players and goal, next to their page (the segment is the same in every language). */
+export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercanos`;

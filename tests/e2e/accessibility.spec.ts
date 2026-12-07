@@ -9,6 +9,8 @@ const PAGES = [
   ['jugador', '/u/AlmeisZ'],
   ['home', '/en'],
   ['player', '/en/u/AlmeisZ'],
+  ['cercanos', '/u/AlmeisZ/cercanos'],
+  ['nearby', '/en/u/AlmeisZ/cercanos'],
 ] as const;
 const THEMES = ['dark', 'light'] as const;
 
@@ -22,7 +24,9 @@ for (const [name, path] of PAGES) {
       await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
-      if (path.includes('/u/')) await expect(page.getByRole('tab').first()).toBeVisible();
+      if (path.endsWith('/cercanos'))
+        await expect(page.getByRole('listitem').first()).toBeVisible();
+      else if (path.includes('/u/')) await expect(page.getByRole('tab').first()).toBeVisible();
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

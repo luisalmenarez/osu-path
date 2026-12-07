@@ -1,9 +1,8 @@
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
+import { loadNearby } from '@/lib/osu-api/nearby';
 
 import {
   collectCandidates,
-  nearbyPlayerIds,
-  nearbyRankingPage,
   type PlayerContext,
   polishList,
   ppToBeat,
@@ -61,17 +60,6 @@ async function playedSets(api: OsuApi, userId: number): Promise<Set<number>> {
   return sets;
 }
 
-async function nearbyTops(api: OsuApi, countryCode: string, countryRank: number) {
-  const page = nearbyRankingPage(countryRank);
-  const ranking = await api.getCountryRanking(countryCode, page);
-  const ids = nearbyPlayerIds(
-    page,
-    ranking.players.map((entry) => entry.user.id),
-    countryRank,
-  );
-  return inBatches(ids, (id) => api.getNearbyBestScores(id));
-}
-
 /**
  * "Para tu estilo", "Para pulir" and "Robar pp" from whichever API is passed: the cached one in the
  * app (recommendations-data.ts), the plain client in scripts/download-maps.ts.
@@ -84,7 +72,7 @@ export async function loadMapLists(
   const [ownTop, played, tops] = await Promise.all([
     api.getBestScores(userId),
     playedSets(api, userId),
-    nearbyTops(api, countryCode, countryRank),
+    loadNearby(api, countryCode, countryRank).then((nearby) => nearby.tops),
   ]);
   for (const score of ownTop) played.add(score.beatmapset.id);
   const player = { ...profile, ppToBeat: ppToBeat(ownTop) };

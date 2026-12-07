@@ -2,11 +2,14 @@
  * `bun run osu:snapshot`: rebuilds the snapshot the mock mode answers the lists from
  * (src/lib/osu-api/fixtures/almeisz-nearby.json), with the current rules. The profile stays the
  * one in almeisz.json; the ranking, the nearby tops, the most played maps and the attributes the
- * lists ask for come from the real osu! API, recorded as the lists read them. Needs
+ * lists ask for come from the real osu! API, recorded as the lists read them, plus the ranking
+ * page of the nearby page's default goal (osu!path 017). Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  */
 import { writeFile } from 'node:fs/promises';
 
+import { loadLadder } from '../src/features/ladder/load-ladder';
+import { defaultGoal } from '../src/features/ladder/rules';
 import { loadProfile } from '../src/features/profile/load-profile';
 import { listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
 import { type OsuApi, plainApi } from '../src/lib/osu-api/api';
@@ -66,6 +69,17 @@ const profile = await loadProfile(api, fixture.user.username);
 if (profile.status !== 'ok') throw new Error(`The snapshot's profile is ${profile.status}`);
 const lists = await loadMapLists(api, listsInput(profile.player, profile.profile));
 if (lists.status !== 'ok') throw new Error(`No lists: ${lists.status}`);
+const { player } = profile;
+const goal = defaultGoal(player.country_rank);
+if (goal && player.country_rank) {
+  await loadLadder(api, {
+    userId: player.id,
+    countryCode: player.countryCode,
+    countryRank: player.country_rank,
+    pp: player.pp,
+    goal,
+  });
+}
 
 await writeFile(
   new URL('../src/lib/osu-api/fixtures/almeisz-nearby.json', import.meta.url),

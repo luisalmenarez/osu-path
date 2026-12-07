@@ -13,7 +13,9 @@ osu!path reads the public profile of an osu! (standard) player and tells them wh
 - **Steal pp:** maps worth more than their #50 play, from the tops of the players right above them
   in their country ranking.
 
-It also shows their profile, the next skill to work on and a shareable player card. The site
+It also shows their profile, the next skill to work on, a shareable player card, and where they
+stand against the players right above them in their country, with a goal rank and a simulator of
+how much a new play would add to their total pp. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
@@ -32,6 +34,9 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   - **Robar pp:** dan más que tu play #50, y salen del top de los jugadores justo encima de ti en
     el ranking de tu país.
 - **Tu carta de jugador**, para descargar o compartir.
+- **Jugadores cercanos y meta** (`/u/<usuario>/cercanos`): los jugadores justo encima de ti en tu
+  país con su estilo y un mini radar, cuánto pp te falta para tu próxima meta (top 500, top 250…)
+  y un simulador: "si haces una play de X pp, tu pp total sube Y y quedarías cerca del puesto Z".
 
 | Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
 | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
@@ -45,9 +50,12 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    tu siguiente paso sale de comparar tu proporción con esa referencia, no con 50/50.
 3. **Mira a quienes están cerca.** Lee el top de los 15 jugadores justo encima de ti en tu país,
    descarta los sets que ya jugaste y mide la dificultad con mods de los candidatos.
+4. **Te pone una meta.** Con esos mismos jugadores (sin llamadas nuevas) y una página más del
+   ranking, calcula cuánto pp te falta para el puesto que elijas y qué tanto tendría que valer una
+   play (o tres) para llegar, con la ponderación de osu!.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-016). Un perfil nuevo pide unas 80 llamadas a la API de osu!, al ritmo de 60 por minuto que pide
+017). Un perfil nuevo pide unas 80 llamadas a la API de osu!, al ritmo de 60 por minuto que pide
 osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local
