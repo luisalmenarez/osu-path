@@ -110,9 +110,31 @@
   - El limitador de llamadas a osu! se comparte entre instancias por Postgres, con TLS verificado
     contra la CA de Supabase.
 
-## Sigue
+- **Repo listo para abrir:**
+  - README con resumen en inglés, capturas livianas del sitio publicado (`docs/images/`),
+    licencia MIT y CONTRIBUTING.
+  - Historial revisado:
+    - gitleaks no encontró nada.
+    - El único archivo de entorno que entró alguna vez es `.env.example`.
+    - El secreto de osu! no aparece en ningún commit.
+  - Medido en producción: AlmeisZ en frío carga en ~10,8 s (80 llamadas) y en caliente en
+    ~1,2 s. La carta, la imagen de vista previa y `/en` responden, sin errores de CSP.
 
-- **Repo listo para abrir** (PR 14): README, licencia, CONTRIBUTING y revisión del historial.
+## Después de abrir el repo
+
+- **Hacerlo público:**
+  `gh repo edit luisalmenarez/osu-path --visibility public --accept-visibility-change-consequences`.
+- **Ya público:**
+  - En Settings → Actions, pedir aprobación para correr los workflows de **todos** los
+    colaboradores externos, no solo de los nuevos. Esa opción no existe en repos privados.
+  - Activar secret scanning con push protection, y las alertas de Dependabot.
+- **Correo de los commits:** 25 commits llevan el correo personal del autor. No se reescribe el
+  historial; de aquí en adelante, usar el correo `noreply` de GitHub
+  (`git config user.email 125621759+luisalmenarez@users.noreply.github.com`).
+- **Supabase gratis** pausa el proyecto tras 7 días sin actividad. Si pasa, el limitador cae a su
+  balde por instancia (osu!path 016) y el sitio sigue; se reactiva desde el panel de Supabase.
+- **Ideas para después:** dominio propio, Sentry (`SENTRY_DSN`), más jugadores medidos para la
+  tabla del siguiente paso (`bun run osu:reference`) y otros modos de osu!.
 
 ## Pendiente antes de abrir el repo
 
