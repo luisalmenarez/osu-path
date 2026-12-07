@@ -44,7 +44,7 @@ export async function generateMetadata({
   return { title: `${first.title} · ${first.artist}`, description: t.maps.description };
 }
 
-/** A beatmap set of the catalog (docs/decisions.md, osu!path 023). */
+/** A beatmap set of the catalog (docs/decisions.md, osu!path 024). */
 export default async function MapPage({
   params,
   searchParams,

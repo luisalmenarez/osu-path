@@ -113,7 +113,7 @@ export async function renderCompareBanner(
       second={second}
       grain={GRAIN}
       site={SITE}
-      footer={messages.t.card.findYourPath}
+      footer={messages.t.compare.footer}
     />,
     { ...BANNER_SIZE, fonts: FONTS },
   );

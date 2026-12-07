@@ -9,7 +9,7 @@ import { localePath } from '@/lib/i18n/locales';
 import { MapCard } from './MapCard';
 
 /**
- * "Mapas de [b] que tú no has jugado": the comparison's "Robar pp" from a chosen player, with the
+ * "Mapas de [b] que [a] no ha jugado": the comparison's "Robar pp" from a chosen player, with the
  * same card as the lists. The page shows it inside Suspense: the player's most played maps take a
  * while the first time.
  */
@@ -19,7 +19,7 @@ export async function RivalMaps({
   plays,
   messages,
 }: {
-  player: { userId: number; comfort: PlayerContext['comfort'] };
+  player: { userId: number; name: string; comfort: PlayerContext['comfort'] };
   rival: string;
   plays: RivalPlay[];
   messages: Messages;
@@ -30,9 +30,11 @@ export async function RivalMaps({
     <section aria-labelledby='mapas-rival' className='flex flex-col gap-5'>
       <div className='flex flex-col gap-2'>
         <h2 id='mapas-rival' className='m-0 text-[30px] font-semibold'>
-          {t.compare.maps.title(rival)}
+          {t.compare.maps.title(player.name, rival)}
         </h2>
-        <p className='m-0 max-w-[780px] text-muted-foreground'>{t.compare.maps.sentence(rival)}</p>
+        <p className='m-0 max-w-[780px] text-muted-foreground'>
+          {t.compare.maps.sentence(player.name, rival)}
+        </p>
       </div>
       {result.status === 'unavailable' ? (
         <div className='tile flex items-center gap-3 px-6 py-5'>
@@ -42,7 +44,9 @@ export async function RivalMaps({
           </p>
         </div>
       ) : result.maps.length === 0 ? (
-        <p className='tile m-0 px-6 py-5 text-muted-foreground'>{t.compare.maps.empty}</p>
+        <p className='tile m-0 px-6 py-5 text-muted-foreground'>
+          {t.compare.maps.empty(player.name, rival)}
+        </p>
       ) : (
         <div className='grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-5'>
           {result.maps.map((map, index) => (

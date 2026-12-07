@@ -65,14 +65,14 @@ ESLint lo rechaza.
 
 ## Comparación
 
-En `/comparar/[a]/[b]` el primer jugador ("tú") es rosado y el segundo cian en todo: borde y glow
+En `/comparar/[a]/[b]` el primer jugador es rosado y el segundo cian en todo: borde y glow
 de su carta, polígono del radar, barras de los rangos y valores. Las cartas se enfrentan (la del
 segundo en espejo desde `md`) con un medallón "vs" en `bg-brand` y el anillo de aproximación del
 logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más. Sin tokens nuevos.
 
 ## Catálogo de mapas (`/mapas`)
 
-Sin mockup; sale de las mismas piezas (osu!path 023):
+Sin mockup; sale de las mismas piezas (osu!path 024):
 
 - El título con la palabra clave en `text-gradient` y el conteo de sets en una píldora de vidrio,
   como el inicio. "Para mi nivel" es un `gradient-border` con glow rosado.

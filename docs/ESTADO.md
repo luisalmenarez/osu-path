@@ -170,7 +170,10 @@
   - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
     siguiente cifra redonda.
   - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
-- **Explorar mapas** (ADR osu!path 023):
+- **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
+  imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
+  BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
+- **Explorar mapas** (ADR osu!path 024):
   - `/mapas` (y `/en/mapas`), con un link en el encabezado: cuadrícula de mapas con filtros de
     estrellas con mods, BPM, duración, mods y habilidad, y orden por popularidad, estrellas o pp.
     Los filtros van en la URL.

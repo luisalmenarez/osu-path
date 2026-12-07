@@ -352,9 +352,9 @@ export const es = {
     form: {
       title: 'Compara a dos jugadores',
       intro:
-        'Pon tu usuario y el de otro jugador: verás sus habilidades lado a lado y los mapas de su top que tú no has jugado.',
-      first: 'Tu usuario de osu!',
-      second: 'El otro jugador',
+        'Escribe dos usuarios de osu!: sus habilidades lado a lado y los mapas del top del segundo que el primero no ha jugado.',
+      first: 'Primer jugador',
+      second: 'Segundo jugador',
       submit: 'Comparar',
     },
     self: {
@@ -365,13 +365,11 @@ export const es = {
     },
     vs: 'vs',
     swap: (first: string, second: string) => `Ver a ${second} frente a ${first}`,
-    you: 'Tú',
-    rival: 'Rival',
     skills: 'Habilidades',
     gaps: 'Diferencia por eje',
     radar: (first: string, second: string, a: string, b: string) =>
       `${first}: ${a}. ${second}: ${b}.`,
-    gap({ axis, diff }: AxisGap, f: Format): string {
+    gap({ axis, diff }: AxisGap, f: Format, first: string, second: string): string {
       if (diff === null) return 'Sin datos para comparar';
       const n = Math.abs(diff);
       const more = diff > 0;
@@ -379,30 +377,32 @@ export const es = {
         case 'aim':
         case 'speed':
           return diff === 0
-            ? `Tu ${axis} pesa lo mismo`
-            : `Tu ${axis} pesa ${f.integer(n)} ${n === 1 ? 'punto' : 'puntos'} ${more ? 'más' : 'menos'}`;
+            ? `El ${axis} pesa lo mismo en los dos`
+            : `El ${axis} pesa ${f.integer(n)} ${n === 1 ? 'punto' : 'puntos'} ${more ? 'más' : 'menos'} en ${first} que en ${second}`;
         case 'accuracy':
           return diff === 0
             ? 'Tienen la misma precisión'
-            : `Tu precisión es ${f.decimal(n, 1)} puntos más ${more ? 'alta' : 'baja'}`;
+            : `${first} tiene ${f.decimal(n, 1)} puntos ${more ? 'más' : 'menos'} de precisión que ${second}`;
         case 'bpm':
           return diff === 0
             ? 'Juegan al mismo BPM'
-            : `Juegas ${f.bpm(n)} más ${more ? 'rápido' : 'lento'}`;
+            : `${first} juega ${f.bpm(n)} más ${more ? 'rápido' : 'lento'} que ${second}`;
         case 'stamina':
           return diff === 0
             ? 'Sus mapas duran lo mismo'
-            : `Tus mapas duran ${f.duration(n)} ${more ? 'más' : 'menos'}`;
+            : `Los mapas de ${first} duran ${f.duration(n)} ${more ? 'más' : 'menos'} que los de ${second}`;
       }
     },
     ranges: 'Rangos comparados',
     maps: {
-      title: (name: string) => `Mapas de ${name} que tú no has jugado`,
-      sentence: (name: string) =>
-        `Del top de ${name}, los sets que no están entre tus más jugados; primero los que mejor encajan en tu rango de estrellas, BPM y duración. El pp es el de su play.`,
+      title: (first: string, second: string) => `Mapas de ${second} que ${first} no ha jugado`,
+      sentence: (first: string, second: string) =>
+        `Del top de ${second}, los sets que no están entre los más jugados de ${first}; primero los que mejor encajan en el rango de estrellas, BPM y duración de ${first}. El pp es el de la play de ${second}.`,
       position: (n: number) => `#${n} en su top`,
-      empty: 'Ya jugaste todos los mapas de su top. Prueba con otro jugador.',
-      loading: 'Revisando tus mapas más jugados. La primera vez tarda unos segundos.',
+      empty: (first: string, second: string) =>
+        `${first} ya jugó todos los mapas del top de ${second}.`,
+      loading: (first: string) =>
+        `Revisando los mapas más jugados de ${first}. La primera vez tarda unos segundos.`,
       unavailable: {
         title: 'No pudimos armar la lista',
         text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
@@ -410,9 +410,10 @@ export const es = {
     },
     same: {
       title: 'Es el mismo jugador',
-      text: 'Para comparar, elige a otro jugador.',
+      text: 'Una comparación necesita dos jugadores distintos.',
     },
     notFound: (name: string) => `No encontramos a ${name}`,
+    footer: 'Compara jugadores en osu!path',
   },
   card: {
     playerCard: 'Carta de jugador',
