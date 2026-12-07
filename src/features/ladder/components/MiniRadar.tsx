@@ -20,7 +20,7 @@ const HALF = { accuracy: 0.5, bpm: 0.5, stamina: 0.5 };
 
 /**
  * A nearby player's mini radar, with the player's own as a line on top to compare. Aim and speed
- * are left out: they need each map's attributes, calls the nearby tops don't have (osu!path 017).
+ * are left out: they need each map's attributes, calls the nearby tops don't have (osu!path 018).
  */
 export function MiniRadar({ axes, own, label }: { axes: Triad; own?: Triad; label?: string }) {
   // Without a label it is the legend's sample: decoration next to its text.

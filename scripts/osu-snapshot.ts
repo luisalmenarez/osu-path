@@ -3,7 +3,7 @@
  * (src/lib/osu-api/fixtures/almeisz-nearby.json), with the current rules. The profile stays the
  * one in almeisz.json; the ranking, the nearby tops, the most played maps and the attributes the
  * lists ask for come from the real osu! API, recorded as the lists read them, plus the ranking
- * page of the nearby page's default goal (osu!path 017). Needs
+ * page of the nearby page's default goal (osu!path 018). Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  */
 import { writeFile } from 'node:fs/promises';

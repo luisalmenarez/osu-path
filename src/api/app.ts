@@ -5,8 +5,10 @@ import { limitBody } from '@/api/middleware/body-limit';
 import { requestContext } from '@/api/middleware/request-context';
 import { withDocs } from '@/api/openapi';
 import { newRouter } from '@/api/router';
+import { cronRoutes } from '@/api/routes/cron';
 import { healthRoutes } from '@/api/routes/health';
 import { env } from '@/lib/env';
+import { getPrisma } from '@/lib/prisma';
 
 /*
  * The API: everything consumed from outside the app (webhooks, n8n, mobile
@@ -27,8 +29,27 @@ export function createApi() {
   return app;
 }
 
-/** osu!path has no external consumers yet: only the liveness check (docs/decisions.md, osu!path 015). */
+/**
+ * osu!path has no external consumers yet (docs/decisions.md, osu!path 015): the liveness check,
+ * and the daily cron that keeps the database awake when there are its secret and a database.
+ */
 export const api = withDocs(createApi(), { ui: env.NODE_ENV === 'development' }).route(
   '/',
   healthRoutes,
 );
+
+/** Mounts the cron only when it can run: with its secret and a database to ping. */
+export function withCron(
+  app: { route: (path: string, router: ReturnType<typeof cronRoutes>) => unknown },
+  secret: string | undefined,
+  hasDatabase: boolean,
+): void {
+  if (secret && hasDatabase) {
+    app.route(
+      '/',
+      cronRoutes(secret, () => getPrisma().$queryRaw`SELECT 1`),
+    );
+  }
+}
+
+withCron(api, env.CRON_SECRET, Boolean(env.DATABASE_URL));
