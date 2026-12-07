@@ -32,7 +32,12 @@ export const scoreSchema = z.object({
   beatmapset,
 });
 
-export const mostPlayedSchema = z.object({ beatmap_id: int, count: int, beatmap, beatmapset });
+// Only the set: what a player already played is excluded by set.
+export const mostPlayedSchema = z.object({
+  beatmap_id: int,
+  count: int,
+  beatmapset: z.object({ id: int }),
+});
 
 export const rankingSchema = z.object({
   cursor: z.object({ page: int }).nullish(),

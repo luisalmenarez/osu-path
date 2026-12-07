@@ -80,8 +80,8 @@ describe('parsing', () => {
 
 describe('pagination', () => {
   it('pages the most played beatmaps 100 at a time', async () => {
-    const played = { beatmap_id: 10, count: 42, beatmap: MAP, beatmapset: SET };
-    const { client, apiCalls } = setup([json([played])]);
+    const played = { beatmap_id: 10, count: 42, beatmapset: { id: 20 } };
+    const { client, apiCalls } = setup([json([{ ...played, beatmap: MAP }])]);
     expect(await client.getMostPlayed(2, 2)).toEqual([played]);
     expect(apiCalls()[0]![0]).toContain('/users/2/beatmapsets/most_played?limit=100&offset=200');
   });

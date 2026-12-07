@@ -5,3 +5,6 @@ coverage/
 playwright-report/
 test-results/
 next-env.d.ts
+
+# Snapshots of the osu! API, captured by script (src/lib/osu-api/fixtures).
+src/lib/osu-api/fixtures/

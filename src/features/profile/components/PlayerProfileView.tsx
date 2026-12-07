@@ -6,21 +6,14 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import type { Range } from '@/features/profile/rules';
+import { decimal, duration, integer, percent } from '@/lib/format';
 
 type Player = Extract<PlayerProfile, { player: unknown }>['player'];
 
-const integer = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
-const decimal = new Intl.NumberFormat('es-CO', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const percent = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 });
 const countries = new Intl.DisplayNames(['es-CO'], { type: 'region' });
 
 const rank = (value: number | null | undefined) =>
   value == null ? '—' : `#${integer.format(value)}`;
-const duration = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 const flag = (code: string) =>
   String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 const span = (range: Range | null, format: (value: number) => string) =>
@@ -150,7 +143,7 @@ export function PlayerProfileView({ result }: { result: PlayerProfile }) {
         </p>
       </Section>
       <Section title='Sus 5 mejores plays'>
-        <ol className='flex flex-col gap-3'>
+        <ol aria-label='Sus 5 mejores plays' className='flex flex-col gap-3'>
           {result.topPlays.map((play) => (
             <li key={play.id} className='flex justify-between gap-3 text-sm'>
               <span>

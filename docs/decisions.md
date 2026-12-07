@@ -10,6 +10,87 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 006 · Listas "Para tu estilo" y "Robar pp" desde los jugadores cercanos del país (dic 2026)
+
+**Contexto.** El PR 3 agrega las dos primeras listas de mapas en `/u/[usuario]`, a partir del perfil
+(osu!path 002). Los mapas salen de los tops de los jugadores que están justo encima en el ranking
+del país: son mapas que alguien de un nivel parecido ya convirtió en pp. La API pide no pasar de 60
+peticiones por minuto, así que el número de llamadas por perfil manda en los umbrales.
+
+**Decisión.** Las reglas son funciones puras en `src/features/recommendations/rules.ts`:
+
+- **Jugadores cercanos:** los 40 que están por encima del jugador en el ranking de performance de
+  su país, del puesto anterior hacia arriba. Las páginas del ranking (de 50) salen del rank de país:
+  el puesto 971 lee las páginas 19 y 20. Sin rank de país, o en el puesto 1, no hay listas.
+- **Candidatos:** cada mapa de esos tops, agrupado por beatmap y mods de dificultad (NC cuenta como
+  DT; CL, SD, PF, NF y TD se ignoran), con cuántos tops lo tienen y un **pp de referencia: la
+  mediana** de sus pp. Se excluyen los sets que el jugador ya jugó: sus 1000 mapas más jugados (10
+  páginas, o hasta que se acaben) y su top 100.
+- **Shortlist para los atributos (40 llamadas como máximo):**
+  1. Primero, un filtro por estrellas base multiplicadas por un factor aproximado de sus mods (DT ×1,4,
+     HR ×1,1, HT ×0,75, EZ ×0,8): entre el piso del rango cómodo y el alcance de "Robar pp", con 0,5★
+     de holgura.
+  2. Hasta 20 cupos son para candidatos del estilo del jugador cuyo BPM y duración efectivos (que se
+     conocen sin atributos) ya caen en su zona.
+  3. El resto, para los que aparecen en más tops y, a igualdad, más pp.
+- **Estilo:** un jugador de DT recibe mapas con DT; uno nomod, mapas sin DT ni HT; uno mixto,
+  cualquiera. Solo DT acelera (×1,5 en BPM, ÷1,5 en duración), como en el perfil.
+- **"Para tu estilo":** mapas de su estilo que, con sus mods, caen en los tres rangos cómodos con
+  tolerancia: estrellas ±0,25, BPM ±5 % y duración de ×0,75 a ×1,5. Van primero los más cercanos
+  al centro de los rangos originales (las estrellas pesan el doble).
+- **"Robar pp":** mapas cuyo pp de referencia supera la play #50 del jugador (o la última, si su
+  top es más corto) y cuyas estrellas con mods no pasan del techo (estrellas del top 10) + 0,3★.
+  Van primero los que están en más tops y, a igualdad, los de más pp. No filtra por estilo.
+- Máximo 20 mapas por lista. Cada uno lleva una línea con el motivo y el link al set en osu.ppy.sh.
+
+**Consecuencia.** Medido con AlmeisZ (puesto 971 de Colombia): 2.071 candidatos, 16 mapas en "Para
+tu estilo" y 20 en "Robar pp". **Las franjas sin tolerancia dejaban "Para tu estilo" vacía**: el
+rango de percentil 25 a 75 es estrecho (BPM 187,5–198), y solo 6 de 227 candidatos de DT caían en
+las tres franjas sin tolerancia. Una lista en frío hace unas 92 llamadas (2 de ranking, 40 tops, 10
+de más jugados y 40 de atributos), además de las ~52 del perfil: más de las 60 por minuto que pide
+la API, aunque muy por debajo de su límite duro. Con el caché (osu!path 005), la segunda vez hace 2
+(el usuario y su top). Los umbrales se ajustan con jugadores reales.
+
+## osu!path 005 · Caché de la API de osu! con `unstable_cache`, por argumentos; reemplaza el caché de 002 (dic 2026)
+
+**Contexto.** 002 cacheaba los atributos con el fetch cache de Next, cuya clave incluye el header
+`Authorization`: cada token nuevo (uno por instancia, renovado cada día) volvía a llenar el caché.
+Las listas del PR 3 suman tops de 40 jugadores, sus mapas más jugados y el ranking del país. En Next
+16 hay dos caminos:
+
+- **`'use cache'`** exige activar `cacheComponents`, que cambia el modelo de render de toda la app:
+  prerender parcial, `<Activity>` en la navegación y datos del request (el `headers()` del nonce
+  en el layout raíz) dentro de Suspense. Además guarda en memoria por defecto, y la documentación
+  dice que en serverless las entradas típicamente no persisten entre peticiones y que no pasan de
+  un deploy al siguiente.
+- **`unstable_cache`** sigue en Next 16 (su documentación lo da por reemplazado por `'use cache'`).
+  Usa el caché de datos persistente de Next, el mismo del fetch cache, y la documentación lo
+  recomienda para datos que deben persistir entre deploys. Su clave son los argumentos de la
+  función.
+
+**Decisión.**
+
+- `src/lib/osu-api/server.ts` envuelve el cliente con `unstable_cache`, sin `cacheComponents`. La
+  clave es la función y sus argumentos, nunca el token:
+  - atributos por beatmap y mods: 7 días (no cambian);
+  - top de otro jugador, mapas más jugados y páginas del ranking: 1 día.
+- El usuario y el top propio no se cachean entre peticiones: pp y ranks cambian con cada play. El
+  top propio usa `cache` de React para pedirse una sola vez por petición, aunque lo lean el perfil
+  y las listas.
+- La clave incluye si es la API real o el snapshot (`OSU_API_MOCK`), para que nunca compartan
+  entradas.
+- Las peticiones a la API van con `cache: 'no-store'` y timeout de 10 s; el caché es el de
+  `unstable_cache`.
+
+**Consecuencia.** Medido en el build de producción con la API real:
+
+- Primera vez: el perfil aparece a los 10 s y las listas a los 20 s, cada uno con su esqueleto.
+- Segunda vez: 0,8 s.
+
+Si una versión futura de Next quita `unstable_cache`, el reemplazo es `'use cache: remote'` con un
+handler persistente, o activar `cacheComponents` en un PR propio que adapte el layout de la
+plantilla.
+
 ## osu!path 004 · Un PR por funcionalidad completa, con unas 800 líneas de código; reemplaza en parte a 005 (dic 2026)
 
 **Contexto.** El límite de 400 líneas (005) obligó a partir el perfil del jugador en dos PRs: uno

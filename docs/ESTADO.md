@@ -11,7 +11,14 @@
   `src/lib/osu-api`, atributos cacheados un día y modo `OSU_API_MOCK` con el snapshot de AlmeisZ.
   E2E del flujo crítico (a). ADR osu!path 002 a 004 (004: un PR por funcionalidad, ~800 líneas).
 
+- **PR 3 · listas de mapas.** "Para tu estilo" y "Robar pp" en `/u/[usuario]`, desde los tops de
+  los 40 jugadores justo encima en el ranking del país, sin los sets ya jugados. Hasta 20 mapas por
+  lista, con portada, dificultad, mods, estrellas con mods, BPM, duración, pp de referencia,
+  número de tops, motivo y link al set. Cargan después del perfil (Suspense). Caché de la API por
+  argumentos con `unstable_cache`. E2E del flujo crítico (b). ADR osu!path 005 y 006.
+
 ## Sigue
 
-- **PR 3 · feat: listas de mapas.** "Para tu estilo" y "Robar pp".
-- Después, PR 4 (descarga y "Para pulir", con E2E).
+- **PR 4 · feat: descarga y "Para pulir".** Comando de descarga copiable por lista, primera lista
+  "Para pulir" con la regla simple de aim/speed y E2E del flujo (c).
+- **Diseño final** de las pantallas, en un PR aparte.

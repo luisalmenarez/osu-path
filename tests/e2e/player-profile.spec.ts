@@ -12,5 +12,7 @@ test('types a username and sees the player profile', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Estilo: Jugador de DT' })).toBeVisible();
   await expect(page.getByRole('img', { name: /^Aim \d+ ?%, speed \d+ ?%$/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sus 5 mejores plays' })).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(5);
+  await expect(
+    page.getByRole('list', { name: 'Sus 5 mejores plays' }).getByRole('listitem'),
+  ).toHaveCount(5);
 });
