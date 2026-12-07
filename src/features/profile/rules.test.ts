@@ -6,6 +6,7 @@ import { scoreSchema } from '@/lib/osu-api/schema';
 
 import {
   aimShareTable,
+  axisGaps,
   buildProfile,
   MAPS_AIM_SHARE,
   mapsAimShare,
@@ -172,5 +173,51 @@ describe('scales of the radar and the range cards', () => {
       bpm: 0,
       stamina: 0,
     });
+  });
+});
+
+describe('axisGaps', () => {
+  const side = (aim: number, accuracy: number, bpm: number | null, length: number | null) => ({
+    axes: radarAxes(
+      {
+        aimShare: aim,
+        comfort: {
+          bpm: bpm === null ? null : { low: bpm, high: bpm },
+          length: length === null ? null : { low: length, high: length },
+        },
+      },
+      accuracy,
+    ),
+    accuracy,
+  });
+
+  it('gives the first player minus the second, axis by axis, in the radar order', () => {
+    expect(axisGaps(side(0.6, 97.7, 230, 70), side(0.64, 98.2, 218.4, 85.4))).toEqual([
+      { axis: 'aim', diff: -4 },
+      { axis: 'speed', diff: 4 },
+      { axis: 'accuracy', diff: -0.5 },
+      { axis: 'bpm', diff: 12 },
+      { axis: 'stamina', diff: -15 },
+    ]);
+  });
+
+  it('rounds like the text, so a gap that would read 0 is 0, never -0', () => {
+    const gaps = axisGaps(side(0.601, 97.71, 200.2, 60.3), side(0.6, 97.74, 200.4, 60.4));
+    expect(gaps.map(({ diff }) => Object.is(diff, -0))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(gaps.map(({ diff }) => diff)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it('has no gap for an axis one of them has no data for', () => {
+    const gaps = axisGaps(side(0.6, 97, null, 70), side(0.6, 97, 200, null));
+    expect(gaps.filter(({ diff }) => diff === null).map(({ axis }) => axis)).toEqual([
+      'bpm',
+      'stamina',
+    ]);
   });
 });

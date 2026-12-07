@@ -1,5 +1,5 @@
 import type { Format } from '@/lib/format';
-import type { ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
 
 /*
  * Every text of the site in Spanish (es-CO), the default language. en.ts has the same keys
@@ -181,6 +181,79 @@ export const es = {
           return `Del top de los ${v.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${f.pp(v.ppToBeat)}) y llegan hasta tu techo + ${f.stars(v.reach, 1)}; primero los de los mods que más juegas.`;
       }
     },
+  },
+  compare: {
+    headerLink: 'Comparar',
+    title: (first: string, second: string) => `${first} vs ${second}`,
+    metaDescription: (first: string, second: string) =>
+      `${first} frente a ${second}: pp, habilidades, rangos y los mapas de ${second} que ${first} no ha jugado, en osu!path.`,
+    fallbackTitle: 'Comparar jugadores',
+    alt: 'Dos cartas de jugador de osu!path, una frente a la otra',
+    loading: 'Cargando a los dos jugadores…',
+    form: {
+      title: 'Compara a dos jugadores',
+      intro:
+        'Pon tu usuario y el de otro jugador: verás sus habilidades lado a lado y los mapas de su top que tú no has jugado.',
+      first: 'Tu usuario de osu!',
+      second: 'El otro jugador',
+      submit: 'Comparar',
+    },
+    self: {
+      title: 'Compararme con…',
+      label: 'Usuario o link de otro jugador',
+      placeholder: 'Otro jugador',
+      submit: 'Comparar',
+    },
+    vs: 'vs',
+    swap: (first: string, second: string) => `Ver a ${second} frente a ${first}`,
+    you: 'Tú',
+    rival: 'Rival',
+    skills: 'Habilidades',
+    gaps: 'Diferencia por eje',
+    radar: (first: string, second: string, a: string, b: string) =>
+      `${first}: ${a}. ${second}: ${b}.`,
+    gap({ axis, diff }: AxisGap, f: Format): string {
+      if (diff === null) return 'Sin datos para comparar';
+      const n = Math.abs(diff);
+      const more = diff > 0;
+      switch (axis) {
+        case 'aim':
+        case 'speed':
+          return diff === 0
+            ? `Tu ${axis} pesa lo mismo`
+            : `Tu ${axis} pesa ${f.integer(n)} ${n === 1 ? 'punto' : 'puntos'} ${more ? 'más' : 'menos'}`;
+        case 'accuracy':
+          return diff === 0
+            ? 'Tienen la misma precisión'
+            : `Tu precisión es ${f.decimal(n, 1)} puntos más ${more ? 'alta' : 'baja'}`;
+        case 'bpm':
+          return diff === 0
+            ? 'Juegan al mismo BPM'
+            : `Juegas ${f.bpm(n)} más ${more ? 'rápido' : 'lento'}`;
+        case 'stamina':
+          return diff === 0
+            ? 'Sus mapas duran lo mismo'
+            : `Tus mapas duran ${f.duration(n)} ${more ? 'más' : 'menos'}`;
+      }
+    },
+    ranges: 'Rangos comparados',
+    maps: {
+      title: (name: string) => `Mapas de ${name} que tú no has jugado`,
+      sentence: (name: string) =>
+        `Del top de ${name}, los sets que no están entre tus más jugados; primero los que mejor encajan en tu rango de estrellas, BPM y duración. El pp es el de su play.`,
+      position: (n: number) => `#${n} en su top`,
+      empty: 'Ya jugaste todos los mapas de su top. Prueba con otro jugador.',
+      loading: 'Revisando tus mapas más jugados. La primera vez tarda unos segundos.',
+      unavailable: {
+        title: 'No pudimos armar la lista',
+        text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+      },
+    },
+    same: {
+      title: 'Es el mismo jugador',
+      text: 'Para comparar, elige a otro jugador.',
+    },
+    notFound: (name: string) => `No encontramos a ${name}`,
   },
   card: {
     playerCard: 'Carta de jugador',

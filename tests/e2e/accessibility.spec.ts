@@ -2,13 +2,16 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// The home and a player's page in both themes, checked with axe against WCAG 2.2 A and AA. The
-// osu! API answers from the AlmeisZ snapshot (OSU_API_MOCK in playwright.config.ts).
+// The home, a player's page and a comparison in both themes and languages, checked with axe
+// against WCAG 2.2 A and AA. The osu! API answers from the AlmeisZ and SCT_WyZN snapshots
+// (OSU_API_MOCK in playwright.config.ts).
 const PAGES = [
   ['inicio', '/'],
   ['jugador', '/u/AlmeisZ'],
+  ['comparar', '/comparar/AlmeisZ/SCT_WyZN'],
   ['home', '/en'],
   ['player', '/en/u/AlmeisZ'],
+  ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
 ] as const;
 const THEMES = ['dark', 'light'] as const;
 
@@ -23,6 +26,8 @@ for (const [name, path] of PAGES) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
       if (path.includes('/u/')) await expect(page.getByRole('tab').first()).toBeVisible();
+      // The comparison's maps stream in after the cards.
+      if (path.includes('/comparar/')) await expect(page.locator('[aria-busy]')).toHaveCount(0);
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

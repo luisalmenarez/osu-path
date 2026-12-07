@@ -135,6 +135,14 @@
 - **Mantenimiento de producción** (ADR osu!path 017):
   - Un cron diario de Vercel mantiene despierta la base de Supabase.
   - Cada vista previa usa su propia dirección como `SITE_URL`.
+- **Comparar jugadores** (ADR osu!path 018):
+  - `/comparar/[a]/[b]` (y `/en/…`): las dos cartas enfrentadas, el radar con los dos polígonos,
+    la diferencia por eje en palabras, los rangos en la misma escala y "Mapas de [b] que tú no has
+    jugado".
+  - Se llega con "Compararme con…" en el perfil y con "Comparar" en el encabezado (`/comparar`).
+  - Imagen Open Graph con las dos cartas y "vs".
+  - Una comparación en frío: 35 llamadas y unos 7,7 s (`bun run osu:calls <a> --vs <b>`).
+  - SCT_WyZN entra al snapshot del modo mock (`bun run osu:snapshot --rival SCT_WyZN`).
 
 ## Sigue
 

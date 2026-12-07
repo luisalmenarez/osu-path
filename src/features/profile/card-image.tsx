@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { ImageResponse } from 'next/og';
 
+import { CompareBanner } from '@/features/profile/components/card/CompareBanner';
 import {
   BANNER_SIZE,
   PlayerCardBanner,
@@ -89,6 +90,33 @@ export async function renderPlayerCard(
         fonts: FONTS,
         headers,
       });
+}
+
+/** The Open Graph banner of a comparison: both players' cards facing each other. */
+export async function renderCompareBanner(
+  players: [Pick<Ok, 'player' | 'profile'>, Pick<Ok, 'player' | 'profile'>],
+  locale: Locale,
+) {
+  const messages = getDictionary(locale);
+  const side = async ({ player, profile }: Pick<Ok, 'player' | 'profile'>) => ({
+    content: cardContent(player, profile, messages),
+    accuracy: {
+      label: messages.t.player.accuracy,
+      value: messages.f.percent(player.hit_accuracy, 2),
+    },
+    avatar: await avatarDataUrl(player.avatarUrl),
+  });
+  const [first, second] = await Promise.all([side(players[0]), side(players[1])]);
+  return new ImageResponse(
+    <CompareBanner
+      first={first}
+      second={second}
+      grain={GRAIN}
+      site={SITE}
+      footer={messages.t.card.findYourPath}
+    />,
+    { ...BANNER_SIZE, fonts: FONTS },
+  );
 }
 
 /** The Open Graph banner of a page without a card: no such player, or osu! didn't answer. */
