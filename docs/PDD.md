@@ -274,7 +274,7 @@ La métrica principal es si los jugadores que siguen las recomendaciones suben s
 
 ## Código abierto
 
-El proyecto vive en un repositorio público en GitHub desde el primer prototipo, con licencia por decidir (MIT es la candidata por ser simple y permisiva).
+El repositorio arranca privado en GitHub y se abre cuando el prototipo y el README estén listos, con licencia por decidir (MIT es la candidata por ser simple y permisiva).
 
 - **Repositorio:** un solo proyecto creado desde el boilerplate personal (template de GitHub), sin monorepo: páginas, scripts de Bun y features compartidos en el mismo repo.
 - **README:** qué hace, capturas del prototipo, cómo correrlo en local y cómo registrar una aplicación OAuth de osu!.

@@ -4,7 +4,17 @@ export const ROUTES = {
   settings: '/settings',
   login: '/login',
   register: '/register',
+  search: '/',
+  player: '/u',
 } as const;
 
 /** The pages anyone can open without a session. Everything else needs one. */
-export const PUBLIC_PATHS: readonly string[] = [ROUTES.login, ROUTES.register];
+export const PUBLIC_PATHS: readonly string[] = [
+  ROUTES.login,
+  ROUTES.register,
+  ROUTES.search,
+  ROUTES.player,
+];
+
+/** A player's profile page. */
+export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;

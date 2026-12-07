@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 // Only the fields osu!path uses, in the format of x-api-version 20220705; the rest is dropped.
 const int = z.number().int();
-const beatmap = z.object({ id: int, version: z.string(), difficulty_rating: z.number() });
+const beatmap = z.object({
+  id: int,
+  version: z.string(),
+  difficulty_rating: z.number(),
+  bpm: z.number(),
+  total_length: int,
+});
 const beatmapset = z.object({ id: int, artist: z.string(), title: z.string() });
 const player = z.object({ id: int, username: z.string(), country_code: z.string() });
 
@@ -12,6 +18,7 @@ export const tokenSchema = z.object({
 });
 
 export const userSchema = player.extend({
+  avatar_url: z.string(),
   statistics: z.object({ pp: z.number(), global_rank: int.nullish(), country_rank: int.nullish() }),
 });
 

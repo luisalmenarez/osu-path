@@ -14,6 +14,10 @@ const TOKEN_MARGIN_MS = 60_000; // renewed a minute early, so no request carries
 const MAX_RETRIES = 3; // after a 429: Retry-After, or 1, 2 and 4 s
 const PAGE_SIZE = 100;
 
+export type OsuUser = z.infer<typeof schema.userSchema>;
+export type OsuScore = z.infer<typeof schema.scoreSchema>;
+export type OsuAttributes = z.infer<typeof schema.attributesSchema>['attributes'];
+
 export class OsuApiError extends Error {
   constructor(
     readonly status: number,

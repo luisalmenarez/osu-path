@@ -11,7 +11,7 @@ lo demás.
 Web de código abierto que lee el perfil público de un jugador de osu! y le recomienda mapas "Para
 tu estilo" (DT o nomod), "Para pulir" y "Robar pp" (de jugadores cercanos en su país). Alcance y
 flujos críticos de la Fase 0: `docs/decisions.md` (osu!path 001); estado: `docs/ESTADO.md`. La API
-de osu! se usa solo por `src/features/osu-api` (sin React); sus credenciales nunca se imprimen. En la
+de osu! se usa solo por `src/lib/osu-api` (sin React); sus credenciales nunca se imprimen. En la
 Fase 0 no hay tablas nuevas ni login para ver perfiles.
 
 ## Comandos
@@ -201,8 +201,9 @@ se puede confirmar, no se publica.
 
 ### PR y documentación
 
-33. Un PR cambia menos de 400 líneas, sin contar lockfiles ni código generado. Si pasa, sugiere
-    cómo dividirlo.
+33. Un PR entrega una funcionalidad completa, con unas 800 líneas de código como referencia, sin
+    contar pruebas, fixtures, documentación, lockfiles ni código generado. Si pasa mucho de eso, se
+    avisa antes de abrirlo y se sugiere cómo dividirlo (`docs/decisions.md`, osu!path 004).
 34. Un componente de más de ~200 líneas o un hook de más de ~300 es una señal: pregunta si hay un
     subcomponente o un hook adentro. No es un rechazo.
 35. Un cambio de comportamiento actualiza la documentación en el mismo PR (README,

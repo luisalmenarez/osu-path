@@ -2,7 +2,7 @@
  * `bun run osu:check <username or id>`: checks the osu! credentials (OSU_CLIENT_ID and
  * OSU_CLIENT_SECRET, from the .env Bun loads, never printed) with a profile and its top 5.
  */
-import { createOsuClient } from '../src/features/osu-api/client';
+import { createOsuClient } from '../src/lib/osu-api/client';
 
 function fail(message: string): never {
   console.error(message);
