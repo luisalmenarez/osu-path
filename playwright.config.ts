@@ -33,6 +33,8 @@ export default defineConfig({
     url: `${BASE_URL}/api/health`,
     reuseExistingServer: !CI,
     timeout: 120_000,
+    // The osu! API from fixtures: no network calls (.env.example, OSU_API_MOCK).
+    env: { OSU_API_MOCK: 'true' },
     stdout: 'ignore',
     stderr: 'pipe',
   },

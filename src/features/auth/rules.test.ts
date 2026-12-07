@@ -7,10 +7,11 @@ describe('requiresSession', () => {
   it('lets the public pages through', () => {
     expect(requiresSession('/login')).toBe(false);
     expect(requiresSession('/register')).toBe(false);
+    expect(requiresSession('/')).toBe(false);
+    expect(requiresSession('/u/AlmeisZ')).toBe(false);
   });
 
-  it('protects every other page, the root included', () => {
-    expect(requiresSession('/')).toBe(true);
+  it('protects every other page', () => {
     expect(requiresSession('/dashboard')).toBe(true);
     expect(requiresSession('/settings')).toBe(true);
   });

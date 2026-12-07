@@ -10,6 +10,34 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 003 · Buscador y perfil públicos en `/` y `/u/[usuario]` (dic 2026)
+
+**Contexto.** El flujo crítico (a) de osu!path 001 es escribir un usuario y ver su perfil, sin
+login. La plantilla protege toda página salvo `/login` y `/register`, y `/` redirigía al dashboard.
+
+**Decisión.**
+
+- `/` (el buscador) y `/u` con todo lo que cuelga de él entran a `PUBLIC_PATHS`
+  (`src/config/routes.ts`), que es lo que lee `src/proxy.ts`. El login, el registro y el dashboard
+  siguen como en la plantilla.
+- El buscador es un formulario `GET` a `/u?usuario=…`, que funciona sin JavaScript. `/u` valida el
+  texto con `playerQuerySchema` y redirige a `/u/[usuario]`, o de vuelta a `/` si viene vacío. No
+  hace falta una Server Action: no se escribe nada.
+- `/u/[usuario]` es un Server Component que lee con `getPlayerProfile` (osu!path 002) y muestra
+  cuatro estados: el perfil, "No encontramos a ese jugador", "Aún no hay suficientes plays" (menos
+  de 10 scores) y "osu! no responde". Mientras llegan los datos, `loading.tsx` muestra un
+  esqueleto que respeta `prefers-reduced-motion`.
+- Los avatares pasan por el optimizador de imágenes de Next (`remotePatterns` para `a.ppy.sh` y
+  `osu.ppy.sh/images`), así el navegador solo carga imágenes del mismo origen y la CSP no se abre a
+  otro dominio. La bandera es el emoji del país más su nombre en es-CO (`Intl.DisplayNames`).
+- El E2E del flujo (a) corre con `OSU_API_MOCK=true`, que Playwright le pasa al servidor que
+  levanta, y busca "almeisz" en minúsculas para probar que el nombre no distingue mayúsculas.
+
+**Consecuencia.** Un jugador con un nombre solo de números se busca como ID (lo mismo que hace
+`osu:check`). Windows no dibuja los emojis de bandera y muestra las letras del país, pero el nombre
+del país sigue al lado. En local, `bun run test:e2e` reutiliza un `bun run dev` que ya esté
+corriendo; si corre contra la API real, el E2E falla porque el perfil no es el del snapshot.
+
 ## osu!path 002 · Perfil del jugador desde su top 100; el cliente de osu! pasa a `src/lib` (dic 2026)
 
 **Contexto.** El PR 2 calcula el perfil de juego de un jugador (estilo, rangos donde rinde, relación
