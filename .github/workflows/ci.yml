@@ -48,6 +48,9 @@ jobs:
       # Required in production (next build, next start). Nothing sets it in CI,
       # so the login counts every client together, which one test login fits.
       TRUSTED_IP_HEADER: x-forwarded-for
+      # Placeholders: no CI step calls the osu! API.
+      OSU_CLIENT_ID: '1'
+      OSU_CLIENT_SECRET: ci-only-not-a-secret
 
     steps:
       # Actions pinned by commit; the comment says the version. Full history so

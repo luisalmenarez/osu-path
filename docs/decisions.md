@@ -7,6 +7,54 @@ reemplazada. **Estándar v2.1** señala dónde la plantilla se aparta del están
 Un proyecto creado desde la plantilla conserva estas decisiones como su punto de partida y escribe
 las suyas encima.
 
+Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
+con las de la plantilla, que siguen abajo desde la 034.
+
+## osu!path 001 · Qué es osu!path, alcance de la Fase 0 y sus flujos críticos (dic 2026)
+
+**Contexto.** Los jugadores de osu! de nivel medio (1.000 a 6.000 pp) se estancan porque no saben
+qué jugar: eligen mapas por encima de su nivel, el "robar pp" del top de jugadores cercanos se hace
+abriendo perfiles uno por uno, y ninguna herramienta une el diagnóstico de habilidades con una lista
+de mapas para entrenar la debilidad dentro del propio estilo. La visión completa está en el
+[PDD](PDD.md).
+
+**Decisión.**
+
+- **Qué es.** Una web de código abierto que lee el perfil público de un jugador de osu! (standard)
+  y le recomienda mapas en tres listas: "Para tu estilo" (DT o nomod, estrellas, BPM y duración
+  donde rinde), "Para pulir" (la habilidad vecina que le falta, un poco por debajo de su techo) y
+  "Robar pp" (mapas del top de jugadores cercanos en su país). Cada mapa lleva la dificultad exacta,
+  los mods y un pp de referencia, y se excluyen los que el jugador ya jugó. No modifica ni automatiza
+  el juego.
+- **Alcance de la Fase 0, un prototipo con datos reales.** El perfil del jugador y las listas "Para
+  tu estilo", "Robar pp" y una primera "Para pulir" con una regla simple de aim/speed, con descarga
+  por un comando de Bun que se copia desde la lista. **Sin base de datos** (no se crean tablas; las
+  de la plantilla quedan como están) **y sin login para ver perfiles**: las páginas de perfil son
+  públicas. Se construye en cuatro PRs: arranque y cliente de la API, perfil, listas, y descarga con
+  "Para pulir".
+- **Flujos críticos, cada uno con su E2E** (llegan con las pantallas, en los PR 2 a 4):
+  1. Escribir un usuario y ver su perfil.
+  2. Ver las listas con dificultad, mods y pp de referencia.
+  3. Copiar el comando de descarga de una lista.
+- **Datos: la API oficial de osu! v2** con una aplicación OAuth y el flujo _client credentials_
+  (scope `public`), cuyas credenciales son `OSU_CLIENT_ID` y `OSU_CLIENT_SECRET`, obligatorias en
+  `src/lib/env.ts`. El cliente vive en `src/features/osu-api`, en TypeScript puro y sin React, para
+  que lo usen igual la app y los scripts de Bun. Guarda el token en memoria hasta un minuto antes de
+  que venza, valida con Zod solo los campos que usa y reintenta tres veces ante un 429 (espera
+  `Retry-After`, o 1, 2 y 4 s).
+- **`x-api-version: 20220705`** en toda petición. Es la versión que fija el formato actual del
+  objeto Score (`pp`, `accuracy`, `mods` como objetos con `acronym`, `ended_at`); sin el header la
+  API asume la versión 0 y responde el formato viejo. La única versión posterior que lista la
+  documentación, `20240529`, solo cambia `GET /rooms` y la propia documentación la marca como
+  temporal.
+- Textos de la interfaz en español (es-CO); código e identificadores en inglés.
+
+**Consecuencia.** La Fase 0 no guarda nada: cada perfil se pide a la API, que pide no pasar de unas
+60 peticiones por minuto, así que la caché y el seguimiento entre sesiones se deciden en la Fase 1
+con un ADR nuevo. Postgres local se publica en el puerto 5434 (`docker-compose.yml`, proyecto
+`osu-path`). El CI lleva valores de relleno para las variables de osu!, porque ningún paso llama a la
+API real; `bun run osu:check <usuario>` es la prueba manual de las credenciales.
+
 ## 034 · Migraciones sin atarse a una plataforma; reemplaza en parte a 010 (nov 2026)
 
 **Contexto.** 010 migraba dentro del build cuando `VERCEL_ENV=production`, que solo existe en

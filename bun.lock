@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "boilerplate",
+      "name": "osu-path",
       "dependencies": {
         "@better-auth/api-key": "^1.7.14",
         "@hono/swagger-ui": "^0.6.2",

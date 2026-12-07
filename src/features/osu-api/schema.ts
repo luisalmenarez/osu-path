@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+// Only the fields osu!path uses, in the format of x-api-version 20220705; the rest is dropped.
+const int = z.number().int();
+const beatmap = z.object({ id: int, version: z.string(), difficulty_rating: z.number() });
+const beatmapset = z.object({ id: int, artist: z.string(), title: z.string() });
+const player = z.object({ id: int, username: z.string(), country_code: z.string() });
+
+export const tokenSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: int.positive(),
+});
+
+export const userSchema = player.extend({
+  statistics: z.object({ pp: z.number(), global_rank: int.nullish(), country_rank: int.nullish() }),
+});
+
+export const scoreSchema = z.object({
+  id: int,
+  pp: z.number().nullable(),
+  accuracy: z.number(),
+  mods: z.array(z.object({ acronym: z.string() })),
+  ended_at: z.string(),
+  beatmap,
+  beatmapset,
+});
+
+export const mostPlayedSchema = z.object({ beatmap_id: int, count: int, beatmap, beatmapset });
+
+export const rankingSchema = z.object({
+  cursor: z.object({ page: int }).nullish(),
+  ranking: z.array(z.object({ pp: z.number(), global_rank: int.nullish(), user: player })),
+});
+
+export const attributesSchema = z.object({
+  attributes: z.object({
+    star_rating: z.number(),
+    aim_difficulty: z.number(),
+    speed_difficulty: z.number(),
+  }),
+});

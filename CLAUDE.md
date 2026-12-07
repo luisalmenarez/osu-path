@@ -6,6 +6,14 @@ archivo junto con `docs/decisions.md`, donde están las decisiones del proyecto 
 del estándar. Lo que una herramienta puede imponer ya lo imponen ESLint, Prettier y el CI; aquí va
 lo demás.
 
+## El proyecto: osu!path
+
+Web de código abierto que lee el perfil público de un jugador de osu! y le recomienda mapas "Para
+tu estilo" (DT o nomod), "Para pulir" y "Robar pp" (de jugadores cercanos en su país). Alcance y
+flujos críticos de la Fase 0: `docs/decisions.md` (osu!path 001); estado: `docs/ESTADO.md`. La API
+de osu! se usa solo por `src/features/osu-api` (sin React); sus credenciales nunca se imprimen. En la
+Fase 0 no hay tablas nuevas ni login para ver perfiles.
+
 ## Comandos
 
 - `bun run dev`: la app en <http://localhost:3000> (antes, `bun run db:up`).
