@@ -1,0 +1,551 @@
+# Decisiones (ADR-lite)
+
+Documento vivo. Cada decisión: contexto, decisión y consecuencia. Lo más reciente arriba. Una
+decisión no se edita: si cambia, se escribe una nueva que la reemplaza y la vieja se marca como
+reemplazada. **Estándar v2.1** señala dónde la plantilla se aparta del estándar, para actualizarlo.
+
+Un proyecto creado desde la plantilla conserva estas decisiones como su punto de partida y escribe
+las suyas encima.
+
+## 034 · Migraciones sin atarse a una plataforma; reemplaza en parte a 010 (nov 2026)
+
+**Contexto.** 010 migraba dentro del build cuando `VERCEL_ENV=production`, que solo existe en
+Vercel. Los proyectos pueden ir a Azure Container Apps, Fly o detrás de Cloudflare, donde la imagen
+se construye sin acceso a la base y las migraciones corren en un paso de release.
+**Decisión.**
+
+- `scripts/migrate.ts` (`bun run db:deploy`) corre `prisma migrate deploy` por `DIRECT_URL`, o por
+  `DATABASE_URL` si no hay otra, y se niega si esa URL es el pooler (puerto 6543 o
+  `pgbouncer=true`). Es la forma de migrar en cualquier plataforma con un paso de release.
+- `scripts/build.sh` migra antes de `next build` solo con `MIGRATE_ON_BUILD=true`, para una
+  plataforma que solo construye (Vercel), puesta solo en su ambiente de producción. Ya no mira
+  `VERCEL_ENV`.
+- De 010 sigue lo demás: en local y en CI el build no toca una base, un preview que comparte base
+  nunca migra, y una migración tiene que ser compatible con la versión anterior del código.
+
+**Consecuencia.** Cada proyecto decide, según su plataforma, cuál de los dos caminos usa (README,
+"Desplegar"). Un proyecto que ya está en Vercel tiene que agregar `MIGRATE_ON_BUILD=true` en
+Production, o deja de migrar.
+
+## 033 · Webhooks verificados con HMAC-SHA256, con un ejemplo cerrado por defecto (nov 2026)
+
+**Contexto.** Meta/WhatsApp, Stripe, GitHub o n8n avisan con un `POST` a una URL pública. Cualquiera
+puede llamar esa URL: lo que prueba que el evento viene del emisor es la firma del cuerpo con un
+secreto compartido. Comparar la firma con `===` filtra por tiempo cuántos caracteres acertó, y
+verificarla después de parsear el JSON firma algo distinto de lo que llegó.
+**Decisión.**
+
+- `verifySignature({ secret, header, prefix })` (`src/api/middleware/webhook-signature.ts`):
+  HMAC-SHA256 sobre los bytes crudos del cuerpo, antes de que nada los parsee. La comparación es en
+  tiempo constante (`timingSafeEqual`), y una firma de otro largo o que no es hex es un "no", sin
+  lanzar. Sin firma, o con una que no coincide, responde 401 `invalid_signature`. Un secreto de
+  menos de 32 caracteres hace fallar la construcción de la ruta: con uno vacío, cualquiera firmaría.
+- El orden: límite por IP (`IP_LIMIT` en `/api/webhooks/*`, como en `/api/v1/*`), firma y
+  validación del cuerpo. Así las peticiones falsas también cuentan, los eventos firmados no pasan
+  por otro contador, y un evento firmado pero mal formado es un 400.
+- `POST /api/webhooks/example` es el ejemplo (header `x-signature-256`, prefijo `sha256=`). Solo
+  existe si está `WEBHOOK_EXAMPLE_SECRET` (32 caracteres o más, validada en `env.ts`); sin ella, la
+  ruta da 404.
+- Responde 202 enseguida, porque el emisor reintenta si no recibe respuesta a tiempo. Lo que tarda
+  va en `after()` de `next/server`, como dice el comentario del handler.
+
+**Consecuencia.** Un webhook real copia el ejemplo con el header, el prefijo y el cuerpo de su
+emisor, y con su propia variable de secreto. Para Meta: header `x-hub-signature-256`, prefijo
+`sha256=`, el App Secret como secreto, y además el `GET` de verificación con `hub.verify_token`.
+La firma no protege de un reenvío: los emisores reintentan, así que el handler guarda el id de cada
+evento y no procesa dos veces el mismo (cada proyecto, con su tabla). Los emisores que firman también
+la hora (Stripe) permiten rechazar eventos viejos; eso se agrega por emisor.
+
+## 032 · Límite de intentos de la API sobre `rate_limits`; IP solo de `TRUSTED_IP_HEADER` (nov 2026)
+
+**Contexto.** El límite de Better Auth (015) solo cubre `/api/auth/*`. La API también necesita un
+tope por llamador, que compartan todas las instancias. Además, la plantilla no sabe dónde se va a
+hospedar (Azure Container Apps, Cloudflare, Vercel…), y cada plataforma escribe la IP del cliente
+en un header distinto. Un header que el cliente puede mandar él mismo, como `x-forwarded-for` sin
+un proxy que lo reescriba, deja saltarse cualquier límite por IP.
+**Decisión.**
+
+- `rateLimit({ name, max, windowSeconds })` (`src/api/middleware/rate-limit.ts`): ventana fija,
+  contada en la tabla `rate_limits` que ya usa Better Auth, con claves `api:<nombre>:<llamador>`
+  (`src/lib/rate-limit.ts`). Una sola sentencia `INSERT … ON CONFLICT (key) DO UPDATE …
+RETURNING` cuenta y lee el conteo, así que dos peticiones simultáneas no pasan las dos bajo el
+  tope (probado con 50 a la vez: conteos 1 a 50). Al pasarlo responde 429 `too_many_requests` en
+  Problem Details, con `Retry-After`; para eso `AppError` puede llevar headers.
+- Ventanas de hasta 60 segundos. Better Auth borra las filas de la tabla cuyo `lastRequest` es más
+  viejo que su ventana más larga (60 s). En las filas de la API, `lastRequest` guarda el inicio de
+  la ventana, así que con ventanas de hasta 60 s esa limpieza nunca corta un contador vivo, y además
+  borra los viejos. Un tope por hora necesita su propia tabla.
+- A quién se cuenta: la API key, o el usuario de una sesión (más sesiones no dan más peticiones),
+  cuando ya pasó `requireSession`; si no, la IP leída solo de `TRUSTED_IP_HEADER`, con la misma
+  configuración que Better Auth (`src/lib/client-ip.ts`); si no hay esa variable, a nadie. Un header
+  que el cliente puede falsificar nunca nombra el contador.
+- Dos límites montados: `IP_LIMIT` (600 por minuto por IP) en `/api/v1/*`, antes de revisar
+  credenciales, para que una ráfaga de llaves inventadas no llegue a la base; y `CALLER_LIMIT` (300
+  por minuto por llave o usuario) dentro de `requireSession`. Una ruta puede sumar uno propio más
+  estricto. El límite por llave del plugin (031) se apaga: lo reemplaza este.
+- `TRUSTED_IP_HEADER` es obligatoria en producción (`env.ts`). Sin ella, Better Auth no sabría
+  distinguir clientes y todo el login compartiría un contador: un solo cliente bloquearía a todos.
+- Como el de Better Auth, solo se activa en producción.
+
+**Consecuencia.** En producción, `TRUSTED_IP_HEADER` lleva el header de la plataforma:
+`cf-connecting-ip` en Cloudflare, `x-forwarded-for` en Vercel o en Azure Container Apps sin CDN
+delante (con una sola entrada; si llegan varias, la IP cuenta como desconocida, y para eso
+`trustedProxies` va en `src/lib/client-ip.ts`). Cada petición a `/api/v1` escribe hasta dos filas
+de `rate_limits`, más el `lastRequest` de la llave (031). Si un proyecto tiene mucho volumen, cambia
+el contador de `src/lib/rate-limit.ts` a Redis y el middleware sigue igual.
+
+## 031 · API keys de Better Auth para los sistemas externos (nov 2026)
+
+**Contexto.** n8n, una integración o el backend de un cliente llaman a la API sin una persona que
+inicie sesión. Una cookie de sesión no les sirve, y las cookies traen CSRF cuando las manda un
+navegador.
+**Decisión.**
+
+- El plugin `@better-auth/api-key` (en la 1.7 salió de `better-auth` a su propio paquete). Cada
+  llave pertenece a un usuario y actúa con sus permisos (`can()`): cada sistema tiene su propio
+  usuario. Se guarda solo el SHA-256 de la llave, con su prefijo `ak_` y sus primeros caracteres
+  para distinguirla. Vence a los 90 días por defecto, con un máximo de 365. Tabla `api_keys`, con
+  RLS.
+- Sin `enableSessionForAPIKeys`: con esa opción, `getSession()` acepta la llave en cualquier lado,
+  también en las páginas y en las Server Actions. Aquí las pantallas siguen solo con cookie, y la
+  llave solo la revisa el middleware de la API (`requireSession`, con `auth.api.verifyApiKey`).
+- Si llega `x-api-key` (no vacío), es la única credencial que se mira; una llave mala es un 401
+  `invalid_api_key`, aunque venga también una cookie válida. `verifyApiKey` responde "inválida"
+  ante cualquier error, también si la base está caída: el 401 solo se mantiene si la base responde
+  un `SELECT 1`; si no, es un 500 que se registra y va a Sentry.
+- Las escrituras con la cookie de sesión pasan por `csrf()` de Hono contra el origen de
+  `BETTER_AUTH_URL`. Las que llegan con llave no lo necesitan: otro sitio no puede hacer que el
+  navegador agregue el header.
+- Los endpoints HTTP del plugin están apagados dos veces: `disabledPaths` con los cinco de hoy, y
+  todo `/api/auth/api-key/*` responde 404 en la app de Hono, también los que traiga una versión
+  nueva. Las llaves se manejan desde la terminal: `bun run apikey:create`,
+  `apikey:list` y `apikey:revoke`, con las mismas opciones del plugin (`src/config/api-keys.ts`).
+- El límite por llave del plugin queda en 600 peticiones por minuto (por defecto son 10 al día), y
+  pasarlo es un 429.
+- `x-api-key` y `apiKey` están en la redacción de pino, y los mensajes de Better Auth pasan por
+  pino con solo el nombre y el código de cada error. Sentry no recibe headers (023). Un error nunca
+  repite la llave.
+- Excepción a la regla 13 (`CLAUDE.md`): `verifyApiKey` actualiza `lastRequest` de la llave en cada
+  petición, también en un `GET`, y borra las llaves vencidas. Es contabilidad del plugin, no estado
+  del negocio.
+
+**Consecuencia.** Para conectar un sistema: `bun run user:create` para su usuario,
+`bun run apikey:create --email … --name …` y la llave en su gestor de secretos. La llave se ve una
+sola vez. Una pantalla para que cada usuario gestione sus llaves es trabajo de cada proyecto, y
+pasa por volver a encender esos endpoints. `@better-auth/api-key` sube de versión junto con
+`better-auth`. Las apps móviles, donde inicia sesión una persona, son otro caso: el plugin `bearer`
+o el de Expo, por proyecto.
+
+## 030 · Hono para la API que se consume desde afuera; reemplaza en parte a 020 (nov 2026)
+
+**Contexto.** La plantilla tiene que servir también a proyectos que exponen una API: webhooks
+(Meta/WhatsApp), n8n, apps móviles o integraciones de clientes. `route()` (020) envolvía cada
+Route Handler por separado: sin documento OpenAPI y sin middleware que se componga (CORS, API keys,
+límite de intentos, firmas).
+**Decisión.**
+
+- **Server Actions para las pantallas de la app, Hono para lo que se consume desde afuera.** Las
+  pantallas leen con loaders `*-data.ts` y escriben con Server Actions (018); ninguna llama a la
+  API de Hono.
+- Una sola app de Hono, `src/api/app.ts`, montada en `src/app/api/[[...route]]/route.ts`. Corre en
+  Node, el runtime por defecto de Next; no hay export `runtime`, porque Cache Components lo
+  rechaza.
+- Better Auth se sirve desde ella en `/api/auth/*`, con su propio handler. Su límite de intentos
+  sigue igual (015): en un build de producción, tres intentos fallidos dan 401 y el cuarto, 429.
+- Hono reemplaza a `route()` y `authedRoute()`:
+  - `hono/request-id` conserva el `x-request-id` del cliente si es sano (hasta 100 caracteres) o
+    genera uno, y lo devuelve en la respuesta;
+  - un logger hijo de pino en `c.var.log`, con el `requestId`;
+  - `app.onError` traduce con el mismo `toAppError` a Problem Details y reporta los 5xx a Sentry;
+    también traduce los errores de Hono (JSON mal formado, cuerpo de más de 1 MB);
+  - `app.notFound` responde 404 en Problem Details.
+- Validación con `@hono/zod-openapi` (`createRoute`), que valida con Zod 4 y escribe el documento
+  OpenAPI con los mismos esquemas. El validador de Hono no recibe el idioma por cada parse, así que
+  su hook traduce al español los mensajes por defecto de Zod (`inSpanish`); los mensajes propios del
+  esquema quedan como están.
+- De 020 siguen `AppError`, `toAppError` y la respuesta única en Problem Details.
+
+**Consecuencia.** Un endpoint nuevo es un `createRoute()` con su handler en un router
+(`newRouter()`), montado en `src/api/app.ts`. Los endpoints de un feature van en
+`features/<feature>/api.ts`. Ningún Route Handler vive fuera del catch-all.
+**Estándar v2.1.** El estándar no nombra una capa de API: agregar Hono y la regla de Server Actions
+para las pantallas y Hono para los consumidores externos.
+
+## 029 · `CLAUDE.md` con las reglas para escribir y revisar código (nov 2026)
+
+**Contexto.** El estándar pide versionar las instrucciones para asistentes. El `CLAUDE.md` de
+GymPlate ya resumía el estándar en reglas numeradas y en un procedimiento de revisión, pero estaba
+mezclado con su dominio y con una sección de transición.
+**Decisión.** `CLAUDE.md` es el de GymPlate recortado a lo genérico: comandos, dónde va cada cosa,
+cómo revisar un PR, 36 reglas ajustadas a estas decisiones y el formato de la revisión. Empieza con
+`@AGENTS.md`, que escribe `next dev` y apunta a la documentación de la versión instalada de Next.
+El contexto personal o de la máquina va en `CLAUDE.local.md`, que git ignora.
+**Consecuencia.** Una sesión nueva arranca con las reglas del proyecto. Una regla que cambia se
+cambia aquí y en `docs/decisions.md`, en el mismo PR.
+
+## 028 · Estructura por features, sin dominio en la plantilla (nov 2026)
+
+**Contexto.** El estándar organiza el código por feature, con capas que no se mezclan. GymPlate
+trae el patrón `features/<x>/rules.ts` con su prueba al lado. Una plantilla que trae dominio se
+llena de decisiones que nadie validó para el proyecto nuevo.
+**Decisión.** `src/features/<feature>/` con `rules.ts` + `rules.test.ts`, `schema.ts`,
+`<feature>-data.ts`, `actions.ts` y `components/`. Los ejemplos son la infraestructura misma: `auth`
+(rutas públicas, callback seguro, contraseña mínima), `dashboard` (un loader) y `settings` (el
+tema). `src/config/` guarda rutas, navegación, permisos (un solo rol y ninguna acción) y el nombre
+del sitio (`site.ts`). No hay seeds, marca ni datos de ningún proyecto.
+**Consecuencia.** El primer feature del proyecto sigue el mismo molde que los ejemplos. Los roles y
+los permisos los define cada proyecto en `src/config/permissions.ts`, con una prueba por rol.
+
+## 027 · Dependabot semanal con siete días de espera (nov 2026)
+
+**Contexto.** El estándar pide actualizaciones semanales que pasen por el pipeline, nunca a mano, y
+una espera antes de instalar versiones recién publicadas (Shai-Hulud, septiembre de 2025).
+**Decisión.** `.github/dependabot.yml` (de GymPlate): los lunes a las 8:00 de Bogotá, con
+`cooldown` de 7 días, igual que `minimumReleaseAge` en `bunfig.toml`. Minors y patches vienen
+agrupados; cada major viene en su propio PR. Las majors que estas decisiones retienen a propósito
+(ESLint 10, TypeScript 7, Prisma 8, `@types/node` fuera de la LTS) se ignoran: entran con su ADR. Las
+acciones de GitHub se actualizan agrupadas, fijadas por SHA.
+**Consecuencia.** Cada actualización es un PR que corre el CI completo, E2E incluido.
+
+## 026 · Headers de seguridad fijos y CSP con nonce en `proxy.ts` (nov 2026)
+
+**Contexto.** El estándar fija los headers de OWASP y un CSP por proyecto, con nonce generado en
+`proxy.ts` y `frame-ancestors 'none'`. GymPlate ya lo resolvió y dejó dos lecciones. La primera: Zod
+prueba si puede compilar con `new Function` la primera vez que parsea un objeto, y el CSP lo
+reporta como violación en cada carga. La segunda: una violación nueva pasa inadvertida si ninguna
+prueba la busca.
+**Decisión.** Los headers fijos van en `next.config.ts`, para que cubran también `/api` y los
+assets: HSTS sin `preload`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`,
+COOP y `X-Robots-Tag: noindex`. El CSP va en `src/proxy.ts`, con un nonce nuevo por petición:
+`strict-dynamic`, sin `eval` salvo en `next dev`, y `connect-src` abierto al origen de Sentry solo
+si hay DSN. El layout raíz pasa el nonce a next-themes. `src/lib/zod-jitless.ts` se importa primero
+en el navegador. `tests/fixtures/csp-guard.ts` (de GymPlate) hace fallar cualquier prueba E2E que
+viole la política, y ESLint obliga a las specs a importar `test` desde ahí.
+**Consecuencia.** Todas las páginas se renderizan por petición, que es lo que exige un nonce. Un
+tercero nuevo (captcha, analítica, CDN) entra agregando su origen en
+`src/lib/content-security-policy.ts`, y el E2E falla hasta que se agregue. Antes de publicar, los
+headers se verifican con Mozilla Observatory.
+
+## 025 · Playwright con un solo smoke test: login → dashboard (nov 2026)
+
+**Contexto.** El estándar pide definir los flujos críticos al arrancar y probarlos de punta a punta.
+En la plantilla, el único flujo es entrar.
+**Decisión.** `tests/e2e/smoke.spec.ts`: una página privada sin sesión manda al login; con
+credenciales buenas se llega al dashboard con su sidebar. El usuario de prueba lo crea
+`tests/fixtures/global-setup.ts` con el mismo `bun run user:create`. En CI corre contra el build de
+producción y el Postgres de servicio; en local, contra `next dev` y el Postgres de Docker.
+**Consecuencia.** Cada proyecto lista sus flujos críticos en su primer ADR y suma una prueba por
+flujo. El smoke test también cubre en CI el límite de intentos, que solo se activa en producción.
+
+## 024 · CI en GitHub Actions con Postgres de servicio; Lefthook en local (nov 2026)
+
+**Contexto.** El estándar pide que el pipeline falle si fallan lint, typecheck, formato, pruebas,
+build, el escaneo de secretos o la auditoría, y que no haya merge en rojo. GymPlate trae el escaneo
+con gitleaks y la auditoría con lista de excepciones justificadas. trk corre sus pruebas contra un
+Postgres de servicio.
+**Decisión.** `.github/workflows/ci.yml` corre en cada PR, con un solo job `checks` y un Postgres
+17 desechable. Los pasos:
+
+- gitleaks (binario oficial verificado por checksum);
+- `bun run audit` (`scripts/audit.sh`, que respeta `.github/audit-ignore.txt`);
+- lint, typecheck, `format:check`, pruebas y build;
+- `prisma migrate deploy` y `db:check-rls`, que falla si una tabla queda sin RLS.
+
+Las acciones van fijadas por SHA y los permisos son mínimos (`contents: read`). `main` exige el
+check en verde. Lefthook formatea y revisa los archivos en stage antes de cada commit.
+**Consecuencia.** Cada paso es un script de `package.json`, así que un fallo se reproduce en local.
+Una entrada en `audit-ignore.txt` necesita la evidencia de que el paquete no llega a producción.
+El hook acelera; la barrera es el CI.
+
+## 023 · Sentry conectado pero apagado hasta que exista `SENTRY_DSN` (nov 2026)
+
+**Contexto.** El estándar pide Sentry desde el primer despliegue, sin datos personales y con los
+source maps subidos y no publicados. Una plantilla no tiene cuenta de Sentry, y en un proyecto de
+cliente la cuenta es del cliente.
+**Decisión.** `@sentry/nextjs` queda conectado en todos los puntos:
+
+- `instrumentation.ts`: `init` y `onRequestError`;
+- `instrumentation-client.ts`: `init` y las transiciones de ruta;
+- `route()`: reporta los 500 que él mismo responde;
+- `error.tsx` y `global-error.tsx`: reportan los errores del cliente con `useReportError`.
+
+Solo arranca si existe `SENTRY_DSN`: sin él, cada llamada no hace nada. `next.config.ts` pasa el
+DSN al navegador como `NEXT_PUBLIC_SENTRY_DSN` (un DSN es público). Sentry 11 reemplazó
+`sendDefaultPii` por `dataCollection`, y sus valores por defecto recogen usuario, cookies, headers
+y bodies: `src/config/sentry.ts` los apaga todos. Los source maps se suben solo con
+`SENTRY_AUTH_TOKEN` y se borran después.
+**Consecuencia.** Encender Sentry es poner `SENTRY_DSN` (y `SENTRY_ORG`, `SENTRY_PROJECT` y
+`SENTRY_AUTH_TOKEN` para los source maps). Solo `env.ts` y `env-public.ts` leen `process.env`, y el
+lint lo impone.
+**Estándar v2.1.** El estándar lo quiere activo desde el primer despliegue (sección 11); aquí se
+activa con una variable.
+
+## 022 · Fechas con zona horaria explícita, de `APP_TIMEZONE` (nov 2026)
+
+**Contexto.** El estándar pide que las fechas viajen en ISO 8601 y que la conversión a la hora local
+(por defecto `America/Bogota`) ocurra solo en la presentación. Los helpers de GymPlate usaban un
+offset fijo en minutos, lo que deja la zona fija y falla en las zonas con horario de verano.
+**Decisión.** `src/lib/dates.ts` trae los helpers genéricos de GymPlate, reescritos sobre `Intl` con
+una zona IANA que siempre se pasa explícita. El servidor usa `env.APP_TIMEZONE`, validada en
+`env.ts` (por defecto `America/Bogota`), y un Client Component la recibe como prop. Las columnas
+`@db.Date` se leen por su día UTC (`calendarDay`). Quedaron fuera los helpers de dominio de
+GymPlate (saludo por hora, cronómetro, semana de entrenamiento).
+**Consecuencia.** Ninguna función depende de la zona del proceso (Vercel corre en UTC). Un proyecto
+en otra zona solo cambia una variable. Una zona por usuario, si algún día hace falta, se pasa en
+lugar de `APP_TIMEZONE`.
+
+## 021 · pino con redacción e identificador de correlación (nov 2026)
+
+**Contexto.** El estándar prohíbe `console` y pide logs JSON con redacción de credenciales y datos
+personales, y un `x-request-id` en cada log y en cada respuesta de error. GymPlate todavía usa
+`console`.
+**Decisión.** `src/lib/logger.ts` con pino: nivel `info` en producción, `debug` en desarrollo y
+`silent` en pruebas. Redacta contraseñas, tokens, `authorization`, cookies, correos, teléfonos y
+documentos en cualquier nivel del objeto. `route()` crea un logger hijo por petición con su
+`requestId`. Ante un 500 se registra solo el tipo del error (`name`, `code`), como hacía
+`api-errors.ts` en GymPlate: el texto de un error de la base puede traer los argumentos de la
+consulta.
+**Consecuencia.** Un error se encuentra en los logs por el `requestId` que recibió el cliente. Next
+deja pino fuera del bundle por defecto.
+
+## 020 · `route()` con `AppError` y Problem Details como respuesta de error única (nov 2026)
+
+**Contexto.** En trk, `route()` envolvía cada Route Handler y traducía cualquier error a una sola
+forma de respuesta. El estándar pide que esa forma sea Problem Details (RFC 9457), con el
+identificador de correlación.
+**Decisión.** `src/lib/route.ts` trae `route()` y `authedRoute()` (que responde 401 sin sesión, porque
+el proxy no cubre `/api`). Lo que el handler lance se traduce en `src/lib/api-errors.ts`:
+
+- un `AppError` sale con su estado y su `code`;
+- un `ZodError` es un 400 con los mensajes de cada campo en `errors`;
+- un P2002 de Prisma es un 409;
+- cualquier otra cosa es un 500 que no filtra nada.
+
+El cuerpo es `application/problem+json`, con `type`, `title`, `status`, `detail`, `code` y
+`requestId`. `src/lib/validation.ts` (de GymPlate) valida el body, los search params y los
+formularios con los mensajes de Zod en español.
+**Consecuencia.** Un Route Handler nuevo es `export const GET = route(async (ctx) => …)`, y ningún
+handler arma una respuesta de error a mano. `/api/health` (liveness) y `/api/v1/me` son los
+ejemplos.
+
+## 019 · Shell privado con sidebar propio y estados de error en cada nivel (nov 2026)
+
+**Contexto.** El bloque `sidebar` de shadcn son unas 700 líneas y trae `useEffect` dentro de
+`components/ui`, lo que rompería la regla de efectos. En trk quedaron faltando `error.tsx`,
+`global-error.tsx` y `not-found.tsx`.
+**Decisión.** `AppShell` (`src/components/layouts/`) es un sidebar hecho con tokens: lateral en
+tablet y escritorio, barra superior en el teléfono. Los enlaces salen de `src/config/navigation.ts`,
+y cerrar sesión lo compone el layout privado, que también exige la sesión. `error.tsx`,
+`global-error.tsx` y `not-found.tsx` muestran qué pasó y qué hacer; un error del servidor muestra su
+`digest` como código, nunca su mensaje.
+**Consecuencia.** Una sección nueva es una entrada en `NAVIGATION` y una carpeta en
+`src/app/(private)/`. `global-error.tsx` sigue el tema del sistema, porque reemplaza al layout raíz.
+
+## 018 · Server Components con loaders `*-data.ts` y Server Actions, sin TanStack Query (nov 2026)
+
+**Contexto.** Los proyectos que arrancan de la plantilla son apps con un solo consumidor: su propia
+interfaz. GymPlate carga datos con loaders `*-data.ts` en el servidor.
+**Decisión.** La carga ocurre en Server Components, a través de un loader
+`src/features/<x>/<x>-data.ts` con `server-only` que verifica la sesión y devuelve solo los campos
+que la vista muestra. Las escrituras son Server Actions (`actions.ts`). No hay TanStack Query.
+**Consecuencia.** El estado del servidor no vive en el cliente ni en un store. Si una vista necesita
+datos que cambian sin recargar (polling, tiempo real), entra TanStack Query por ADR.
+**Estándar v2.1.** Reemplaza TanStack Query en cliente y `queries.ts` (secciones 3, 6 y 7).
+
+## 017 · Vitest para lógica pura y rutas (nov 2026)
+
+**Contexto.** El estándar pide probar primero las reglas de negocio, con la prueba al lado del
+archivo. GymPlate ya corre Vitest 5.
+**Decisión.** Vitest 5 en entorno `node`, con los alias de `tsconfig`. Las pruebas viven junto a su
+archivo (`rules.ts` → `rules.test.ts`) y cubren lógica pura y Route Handlers. Las de punta a punta
+son de Playwright.
+**Consecuencia.** Una prueba de Vitest no levanta Next ni una base. Lo que necesite Postgres se
+prueba con Playwright o con una suite aparte cuando aparezca el primer repositorio.
+**Estándar v2.1.** El estándar dice Vitest 4 (sección 3).
+
+## 016 · `proxy.ts` como filtro grueso (nov 2026)
+
+**Contexto.** Next.js 16 reemplazó `middleware.ts` por `proxy.ts`. El estándar recuerda
+CVE-2025-29927: una app que solo verifica en el middleware queda expuesta si alguien se lo salta.
+**Decisión.** `src/proxy.ts` solo revisa que exista la cookie de sesión y manda al login, con
+`callbackUrl`, a quien no la tiene. Todo es privado salvo `PUBLIC_PATHS` (`src/config/routes.ts`).
+La verificación de verdad la hacen `requireSession()` en el layout privado y cada loader, Server
+Action y Route Handler.
+**Consecuencia.** Una página nueva queda protegida por defecto. `safeCallbackPath` cierra el open
+redirect: solo acepta rutas de la propia app.
+
+## 015 · Better Auth con email y contraseña, registro cerrado (nov 2026)
+
+**Contexto.** El estándar fija Better Auth con el adaptador de Prisma. Los proyectos arrancan con
+pocos usuarios, que se crean a mano. Better Auth solo aplica su límite de intentos a las peticiones
+que pasan por su handler (`/api/auth/*`): una Server Action que llama a `auth.api.signInEmail` se
+lo salta.
+**Decisión.** Email y contraseña (mínimo 12 caracteres), en una cookie HttpOnly y SameSite=Lax.
+El registro está cerrado salvo `AUTH_SIGNUP_ENABLED=true`, y `bun run user:create` crea usuarios
+desde la terminal con el mismo hash de Better Auth. El formulario de login envía con el cliente de
+Better Auth a su endpoint, que limita a 3 intentos cada 10 segundos por IP. Los contadores se
+guardan en la base (`rate_limits`) para que los compartan todas las instancias. Cerrar sesión es
+una Server Action que borra la sesión en el servidor.
+**Consecuencia.** El login no es una Server Action, a diferencia del resto de las escrituras. El
+mismo esquema de Zod valida el formulario en el navegador. El límite solo se activa en producción.
+**Estándar v2.1.** El estándar pide React Hook Form + Zod en formularios (sección 7). El login es
+un formulario de dos campos validado con el esquema del feature; RHF entra con el primer
+formulario que lo necesite.
+
+## 014 · Tema claro y oscuro con next-themes (nov 2026)
+
+**Contexto.** La interfaz tiene que respetar el tema del sistema y dejar que la persona elija otro,
+sin que la página parpadee al cargar.
+**Decisión.** `next-themes` pone la clase `.dark` en `<html>` antes de hidratar, con `system` por
+defecto. Cada token tiene su valor en `:root` y en `.dark`. El script que inyecta acepta el nonce
+del Content-Security-Policy.
+**Consecuencia.** Un componente no sabe en qué tema está: usa tokens. La preferencia queda en el
+navegador (`localStorage`), no en la base.
+
+## 013 · shadcn (Radix, preset Nova) encima de los tokens (nov 2026)
+
+**Contexto.** El estándar fija shadcn/ui con Radix y lucide. La versión actual del CLI importa
+`cn` de un paquete nuevo (`cn` 0.5) y se instala a sí mismo como dependencia de producción, con
+Babel, ts-morph y un servidor MCP adentro.
+**Decisión.** shadcn con Radix y el preset Nova (lucide y Geist). Los átomos viven en
+`src/components/ui/`. `cn()` está en `src/lib/utils.ts`, con `clsx` y `tailwind-merge` (las
+librerías probadas), y ESLint rechaza `import … from 'cn'`. El CLI `shadcn` y `tw-animate-css` son
+dependencias de desarrollo: solo aportan CSS que se compila en el build.
+**Consecuencia.** Después de `bunx shadcn@latest add <componente>`, `bun run lint --fix` ordena los
+imports y el lint señala el `cn` que haya que cambiar.
+
+## 012 · Tailwind 4 CSS-first con tokens semánticos (nov 2026)
+
+**Contexto.** El estándar pide definir los tokens en un solo lugar con `@theme` y no escribir
+valores sueltos en los componentes. Una regla así se olvida si no la impone una herramienta.
+**Decisión.** Tailwind 4 sin archivo de configuración: `src/app/globals.css` define los tokens
+semánticos (`background`, `foreground`, `primary`, `muted`…) en `:root` y `.dark`, y los expone con
+`@theme inline`. ESLint rechaza en `src/` la paleta de Tailwind (`bg-red-500`, `text-white`), los
+colores arbitrarios (`bg-[#fff]`, `text-[oklch(…)]`) y los hex sueltos. `docs/DESIGN.md` es la
+plantilla del sistema de diseño, con el formato de trk.
+**Consecuencia.** Cambiar la identidad de un proyecto es cambiar `globals.css`. Un color nuevo es un
+token nuevo con su valor claro y oscuro.
+
+## 011 · Zod 4 y `src/lib/env.ts` que valida el entorno al arrancar (nov 2026)
+
+**Contexto.** El estándar pide validar con una sola herramienta las entradas, las respuestas
+externas y las variables de entorno, y que la app falle al iniciar si falta una variable, no a
+mitad de una petición.
+**Decisión.** Zod 4. `src/lib/env.ts` es el único lector de `process.env` en `src/`, con
+`server-only`. Valida todo al importarse, y el error nombra cada variable que falló sin mostrar su
+valor. `.env.example` documenta cada variable en una línea.
+**Consecuencia.** Una variable nueva se agrega en tres lugares a la vez: el esquema de `env.ts`,
+`.env.example` y, si hace falta en producción, la guarda de `scripts/build.sh`.
+
+## 010 · `prisma migrate deploy` solo en el build de producción (nov 2026)
+
+**Contexto.** En Vercel, los previews pueden compartir base de datos con producción o entre ellos:
+migrar en un preview aplicaría la migración de un PR sin mergear a una base real.
+**Decisión.** `scripts/build.sh` corre `prisma migrate deploy` solo con `VERCEL_ENV=production`.
+Antes de migrar revisa que existan `DATABASE_URL` y `DIRECT_URL`, y se niega a migrar si
+`DIRECT_URL` apunta al pooler (puerto 6543 o `pgbouncer=true`).
+**Consecuencia.** En local y en CI el build nunca toca una base. Una migración tiene que ser
+compatible con la versión anterior del código, porque entra justo antes de publicar la nueva.
+
+## 009 · Primera migración con RLS activado y sin políticas (nov 2026)
+
+**Contexto.** Supabase publica las tablas de `public` por su API REST, y la anon key es
+semipública. La app no usa esa API: todo pasa por Prisma, conectado con el rol dueño de las tablas,
+que no está sujeto a RLS.
+**Decisión.** La migración `init` activa RLS sin políticas en todas las tablas y les quita a `anon`
+y `authenticated` todos los privilegios, también los de las tablas futuras. Los roles se revisan
+antes de tocarlos, así que la migración también corre en el Postgres local y en el de CI.
+**Consecuencia.** Por la API de Supabase no sale ninguna fila. Toda tabla nueva activa RLS en su
+propia migración, y el CI falla si alguna queda sin él.
+
+## 008 · Postgres 17 en Docker para local y pruebas, Supabase en producción (nov 2026)
+
+**Contexto.** El estándar fija Postgres con Supabase como proveedor. Las pruebas tienen que correr
+contra un Postgres real y desechable, sin depender de una cuenta.
+**Decisión.** `docker-compose.yml` con Postgres 17, la misma versión mayor de Supabase y del
+servicio de CI. En producción, `DATABASE_URL` es el pooler de Supabase (modo transacción) y
+`DIRECT_URL` la conexión directa, que solo usan las migraciones (`prisma.config.ts`).
+**Consecuencia.** `bun run db:up` es lo único que hace falta para tener base en local. Cada
+ambiente tiene su propia base.
+
+## 007 · Prisma 7 con `@prisma/adapter-pg` (nov 2026)
+
+**Contexto.** El estándar fija Prisma 7 con el generador `prisma-client`. GymPlate ya corre así en
+producción, con un singleton por proceso.
+**Decisión.** Prisma 7, el generador `prisma-client` con salida en `src/generated/prisma` (ignorada
+por git, la regenera el `postinstall`) y el adaptador `pg`. `src/lib/prisma.ts` es el único
+cliente, con `server-only`. `prisma-errors.ts` lee los códigos P2002 y P2003 sin importar el
+runtime. En npm, el tag `latest` de `prisma` ya apunta a la 8 RC: las dependencias se fijan en
+`^7`.
+**Consecuencia.** Prisma 8 entra por ADR después de su versión final. Los postinstall de `prisma` y
+`@prisma/engines` quedan bloqueados, y el CLI baja su motor de migraciones la primera vez que lo
+usa.
+
+## 006 · Un solo `docs/decisions.md` (nov 2026)
+
+**Contexto.** El estándar pide `docs/adr/` con un archivo numerado por decisión. En trk, un solo
+archivo con decisiones cortas se leyó y se mantuvo mejor.
+**Decisión.** Las decisiones viven en este archivo, con el formato de trk.
+**Consecuencia.** Una decisión es una búsqueda en un archivo. Si el archivo crece demasiado, se
+parte por año.
+**Estándar v2.1.** Reemplaza `docs/adr/` (secciones 6 y 16).
+
+## 005 · Conventional Commits, PRs de menos de 400 líneas y merge commit (nov 2026)
+
+**Contexto.** El historial tiene que contar qué entró y en qué PR, y cada PR se tiene que poder
+revisar en una sentada.
+**Decisión.** Commits y títulos de PR con Conventional Commits en inglés. Menos de 400 líneas por
+PR sin contar lockfiles ni código generado. Merge commit al integrar: el repositorio tiene squash
+y rebase desactivados. Las ramas mergeadas no se borran solas: se limpian a mano cada cierto
+tiempo.
+**Consecuencia.** Cada commit de la rama queda en el historial, así que los commits de la rama
+también cuentan: un mensaje por cambio con sentido, no «wip».
+**Estándar v2.1.** Reemplaza el squash a `main` (sección 14).
+
+## 004 · ESLint 9 con las reglas de arquitectura de GymPlate, y Prettier (nov 2026)
+
+**Contexto.** El estándar dice que lo que una herramienta puede imponer no se redacta como regla en
+prosa. GymPlate ya impone sus reglas de arquitectura con ESLint, sin excepciones.
+**Decisión.** `eslint.config.mjs` trae las reglas de Next.js y las del estándar:
+
+- `useEffect` solo en `src/hooks/`;
+- `export default` solo donde Next.js lo exige;
+- sin barrels ni `../` entre módulos;
+- un feature no importa de otro;
+- sin `any` ni `console`;
+- promesas manejadas, con lint que usa tipos;
+- accesibilidad (`jsx-a11y`) y orden de imports.
+
+Prettier formatea con la configuración del estándar (comillas simples, 100 columnas). ESLint se
+queda en la 9 aunque ya salió la 10: `eslint-config-next` 16 se publica y se prueba contra la 9.
+**Consecuencia.** El estilo no se discute en revisión. Una regla nueva entra a la configuración, no
+a un documento. El paso a ESLint 10 queda para cuando `eslint-config-next` lo soporte.
+
+## 003 · TypeScript 6 estricto con `noUncheckedIndexedAccess` (nov 2026)
+
+**Contexto.** El estándar exige `strict` y `noUncheckedIndexedAccess`. trk sumó
+`noImplicitOverride` y `verbatimModuleSyntax`, que hacen explícitos los `override` y los imports de
+tipos. TypeScript 7, el compilador reescrito en Go, ya salió, pero el lint con tipos todavía
+depende de la API de TypeScript 6.
+**Decisión.** TypeScript 6 con las opciones de trk. `typecheck` corre `next typegen` antes de
+`tsc`, para que también revise que páginas y layouts exporten lo que Next espera.
+**Consecuencia.** Un índice de arreglo o de registro es `T | undefined` y se estrecha. El salto a
+TypeScript 7 se hace con su propio ADR cuando `typescript-eslint` lo soporte.
+
+## 002 · Bun como gestor y ejecutor; Node 24 LTS en producción (nov 2026)
+
+**Contexto.** El estándar fija Bun en local, CI y despliegue, y Node LTS como runtime. GymPlate
+fijó Bun 1.3; trk y esta máquina ya están en Bun 1.4.
+**Decisión.** Bun 1.4.4 fijado en `.bun-version` y Node 24 en `.nvmrc` y en `engines`.
+`bunfig.toml` espera siete días antes de instalar una versión nueva, y `trustedDependencies` empieza
+vacío: los scripts de instalación de las dependencias no corren.
+**Consecuencia.** `bun run` respeta el `#!/usr/bin/env node` de cada herramienta, así que Next,
+ESLint y Vitest corren sobre Node. Toda adición a `trustedDependencies` se justifica en su PR.
+
+## 001 · Next.js 16 con App Router y React 19, una sola app (nov 2026)
+
+**Contexto.** La plantilla arranca proyectos propios y de clientes con una sola interfaz web y su
+backend. El estándar reserva el monorepo para tres o más apps que comparten dominio.
+**Decisión.** Una sola app de Next.js 16 (App Router, `proxy.ts`) con React 19, sin monorepo.
+**Consecuencia.** Front y servidor salen en un solo despliegue. Si un proyecto crece a varias apps,
+la división se decide en su propio ADR.

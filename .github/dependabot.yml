@@ -1,0 +1,60 @@
+# Weekly dependency updates, as the standard requires: nothing is updated by
+# hand outside the pipeline. PRs target the default branch and go through CI
+# like any other PR.
+#
+# cooldown mirrors bunfig.toml's minimumReleaseAge: a release has to be 7 days
+# old before Dependabot proposes it. Majors come one per PR so each breaking
+# change gets its own review; minors and patches come grouped.
+
+version: 2
+updates:
+  - package-ecosystem: 'bun'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '08:00'
+      timezone: 'America/Bogota'
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      # First, so these two never land apart: the plugin follows better-auth's version.
+      better-auth:
+        patterns: ['better-auth', '@better-auth/*']
+      production-minor-patch:
+        dependency-type: 'production'
+        update-types: ['minor', 'patch']
+      development-minor-patch:
+        dependency-type: 'development'
+        update-types: ['minor', 'patch']
+    ignore:
+      # Majors the decisions hold back on purpose (docs/decisions.md): each
+      # one comes in with its own ADR, not with a weekly update.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '08:00'
+      timezone: 'America/Bogota'
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore(ci)'
+    groups:
+      actions:
+        patterns: ['*']

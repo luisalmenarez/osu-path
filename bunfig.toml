@@ -1,0 +1,8 @@
+# Bun configuration (standard v2.1, section 10: dependencies).
+# Dependency install scripts are blocked unless the package is listed in
+# trustedDependencies (package.json). That list starts empty; every addition
+# is justified in its PR.
+
+[install]
+# Don't resolve versions published less than 7 days ago (seconds).
+minimumReleaseAge = 604800

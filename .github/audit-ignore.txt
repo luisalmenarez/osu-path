@@ -1,0 +1,14 @@
+# Advisories that `bun run audit` skips. One GHSA ID per line; the rest of the
+# line and every `#` line are ignored by scripts/audit.sh.
+#
+# Rule to add an entry: the vulnerable package must not ship to production.
+# The evidence goes next to it: the package doesn't appear in the files Next
+# traces for deployment (.next/**/*.nft.json after `next build`), so it only
+# runs on developer machines and in CI, on trusted input. Example:
+#
+#   # eslint -> minimatch -> brace-expansion (lint only), checked 2026-11-05
+#   GHSA-xxxx-xxxx-xxxx
+#
+# Remove an entry as soon as `bun run audit` stops reporting it (Dependabot
+# bumps the parent package). A new high or critical advisory fails CI until it
+# is fixed or justified here.

@@ -1,0 +1,37 @@
+# dependencies
+/node_modules
+
+# testing
+/coverage
+/playwright-report
+/test-results
+/playwright/.cache
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# generated
+/src/generated/
+
+# env files: only .env.example is versioned
+.env
+.env*.local
+
+# local notes and machine-specific settings
+*.local.md
+.vscode/settings.json
+.claude/settings.local.json
+/.claude/worktrees/
+
+# misc
+.DS_Store
+*.pem
+*.log
+.vercel
+
+# database dumps (may contain personal data: never commit)
+*.dump
+*.sql.gz

@@ -1,0 +1,13 @@
+# Git hooks (standard v2.1, section 4): they speed things up, CI is the
+# barrier. Install once per clone with `bunx lefthook install`.
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{ts,tsx,mts,mjs,js,json,css,md,yml,yaml}'
+      run: bunx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint:
+      glob: '*.{ts,tsx,mts,mjs}'
+      run: bunx eslint --fix {staged_files}
+      stage_fixed: true
