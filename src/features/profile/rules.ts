@@ -22,6 +22,9 @@ export type Play = {
   attributes: { stars: number; aim: number; speed: number } | null;
 };
 export type Range = { low: number; high: number };
+export type Skill = 'aim' | 'speed' | 'stamina';
+/** Points (out of 100) aim must lead speed by, or the other way round, to be the skill to polish. */
+const SKILL_GAP = 10;
 export type StyleKind = 'dt' | 'nomod' | 'mixed';
 export type Profile = ReturnType<typeof buildProfile>;
 
@@ -89,6 +92,9 @@ export function buildProfile(plays: Play[]) {
     weight,
   }));
   const aimWeight = aimShares.reduce((sum, { weight }) => sum + weight, 0);
+  const lengths = weighted.map(({ play, weight }) => ({ value: play.length / rate(play), weight }));
+  const aimShare =
+    aimWeight > 0 ? aimShares.reduce((sum, s) => sum + s.value * s.weight, 0) / aimWeight : null;
   const top10 = plays
     .slice(0, 10)
     .flatMap((play) => (play.attributes ? [play.attributes.stars] : []));
@@ -100,15 +106,42 @@ export function buildProfile(plays: Play[]) {
       bpm: comfortRange(
         weighted.map(({ play, weight }) => ({ value: play.bpm * rate(play), weight })),
       ),
-      length: comfortRange(
-        weighted.map(({ play, weight }) => ({ value: play.length / rate(play), weight })),
-      ),
+      length: comfortRange(lengths),
     },
-    aimShare:
-      aimWeight > 0 ? aimShares.reduce((sum, s) => sum + s.value * s.weight, 0) / aimWeight : null,
+    medianLength: weightedPercentile(lengths, 0.5),
+    aimShare,
+    nextStep: nextStep(aimShare),
     ceiling: {
       bestPp: Math.max(0, ...plays.map((play) => play.pp ?? 0)),
       top10Stars: top10.length > 0 ? top10.reduce((a, b) => a + b, 0) / top10.length : null,
     },
+  };
+}
+
+/**
+ * The skill next to the player's, v1: speed when aim leads it by SKILL_GAP points or more, aim
+ * when speed does, and stamina (longer maps) when they are even.
+ */
+export function nextStep(aimShare: number | null): { skill: Skill; title: string; reason: string } {
+  const aim = Math.round((aimShare ?? 0.5) * 100);
+  const speed = 100 - aim;
+  if (aim - speed >= SKILL_GAP) {
+    return {
+      skill: 'speed',
+      title: 'Sube tu speed',
+      reason: `Tu aim (${aim} %) le saca ${aim - speed} puntos a tu speed (${speed} %): los mapas que piden más speed te dan el siguiente salto.`,
+    };
+  }
+  if (speed - aim >= SKILL_GAP) {
+    return {
+      skill: 'aim',
+      title: 'Sube tu aim',
+      reason: `Tu speed (${speed} %) le saca ${speed - aim} puntos a tu aim (${aim} %): los mapas que piden más aim te dan el siguiente salto.`,
+    };
+  }
+  return {
+    skill: 'stamina',
+    title: 'Aguanta mapas más largos',
+    reason: `Tu aim y tu speed están parejos (${aim} % y ${speed} %): el siguiente paso es sostener tu nivel en mapas más largos.`,
   };
 }

@@ -5,7 +5,8 @@ import { cache } from 'react';
 
 import { env } from '@/lib/env';
 
-import { createOsuClient, OsuApiError } from './client';
+import type { OsuApi } from './api';
+import { createOsuClient } from './client';
 import { mockFetch } from './mock-fetch';
 
 /*
@@ -16,7 +17,6 @@ import { mockFetch } from './mock-fetch';
 
 const DAY_SECONDS = 86_400;
 const TIMEOUT_MS = 10_000;
-const PARALLEL_CALLS = 5;
 
 const client = createOsuClient({
   clientId: env.OSU_CLIENT_ID,
@@ -41,13 +41,13 @@ const cached = {
   attributes: forDays('attributes', 7),
 };
 
-export const osu = {
+export const osu: OsuApi = {
   /** Never cached: pp and ranks change with every play. */
   getUser: client.getUser,
   /** The player's own top, fresh, and fetched once per request for the profile and the lists. */
   getBestScores: cache((userId: number) => client.getBestScores(userId)),
   /** Another player's top, kept a day. */
-  getCachedBestScores: unstable_cache(
+  getNearbyBestScores: unstable_cache(
     (userId: number) => client.getBestScores(userId),
     cached.best.keyParts,
     cached.best.options,
@@ -69,25 +69,3 @@ export const osu = {
     cached.attributes.options,
   ),
 };
-
-/** Attributes, or null for a beatmap the API has none for (404). */
-export function attributesOrNull(beatmapId: number, mods: string[]) {
-  return osu.getBeatmapAttributes(beatmapId, mods).catch((error: unknown) => {
-    if (error instanceof OsuApiError && error.status === 404) return null;
-    throw error;
-  });
-}
-
-/** Runs `task` over `items`, a few at a time, so a cold page doesn't flood the API. */
-export async function inBatches<T, R>(items: T[], task: (item: T) => Promise<R>) {
-  const results: R[] = [];
-  for (let start = 0; start < items.length; start += PARALLEL_CALLS) {
-    results.push(...(await Promise.all(items.slice(start, start + PARALLEL_CALLS).map(task))));
-  }
-  return results;
-}
-
-/** An error that means "osu! didn't answer": the loaders show a state for it instead of failing. */
-export const isUnavailable = (error: unknown): error is Error =>
-  error instanceof OsuApiError ||
-  (error instanceof Error && ['TimeoutError', 'AbortError', 'TypeError'].includes(error.name));

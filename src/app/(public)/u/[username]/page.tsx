@@ -6,6 +6,7 @@ import { PlayerProfileView } from '@/features/profile/components/PlayerProfileVi
 import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerParamSchema } from '@/features/profile/schema';
 import { MapLists, MapListsSkeleton } from '@/features/recommendations/components/MapLists';
+import { listsInput } from '@/features/recommendations/load-lists';
 
 export default async function PlayerPage({ params }: PageProps<'/u/[username]'>) {
   const query = playerParamSchema.safeParse((await params).username);
@@ -22,14 +23,9 @@ export default async function PlayerPage({ params }: PageProps<'/u/[username]'>)
       {result.status === 'ok' ? (
         <Suspense fallback={<MapListsSkeleton />}>
           <MapLists
-            input={{
-              userId: result.player.id,
-              countryCode: result.player.countryCode,
-              countryRank: result.player.country_rank,
-              style: result.profile.style.kind,
-              comfort: result.profile.comfort,
-              ceilingStars: result.profile.ceiling.top10Stars,
-            }}
+            username={result.player.username}
+            nextStep={result.profile.nextStep}
+            input={listsInput(result.player, result.profile)}
           />
         </Suspense>
       ) : null}
