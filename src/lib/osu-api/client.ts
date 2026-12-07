@@ -134,6 +134,11 @@ export function createOsuClient(options: {
       const data = await api(schema.rankingSchema, `/rankings/osu/performance?${query}`);
       return { players: data.ranking, nextPage: data.cursor?.page ?? null };
     },
+    /** Up to 50 beatmaps by ID, with their set; the ones osu! no longer has are left out. */
+    async getBeatmaps(ids: number[]) {
+      const query = new URLSearchParams(ids.map((id) => ['ids[]', String(id)]));
+      return (await api(schema.beatmapsSchema, `/beatmaps?${query}`)).beatmaps;
+    },
     /** Star rating, aim and speed of a beatmap with the given mods (acronyms, such as DT). */
     async getBeatmapAttributes(beatmapId: number, mods: string[] = []) {
       const path = `/beatmaps/${beatmapId}/attributes`;

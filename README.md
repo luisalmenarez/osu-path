@@ -60,7 +60,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    play (o tres) para llegar, con la ponderación de osu!.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-019). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+021). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
 ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local
@@ -123,7 +123,8 @@ Lo que no se pudo bajar queda listado con su link a osu.ppy.sh, para bajarlo a m
 ### Cómo está hecho
 
 Next.js 16 (App Router) con React 19, TypeScript, Tailwind 4 y Bun. Publicado en Vercel, con
-Supabase (Postgres) para el ritmo de llamadas que comparten las instancias. Vitest y Playwright
+Supabase (Postgres) para el ritmo de llamadas que comparten las instancias y el catálogo de mapas,
+que crece con cada perfil que se abre. Vitest y Playwright
 (con axe) en el CI. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
