@@ -39,6 +39,15 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...VALID, SITE_URL: '' })).toThrow(/SITE_URL/);
   });
 
+  it("takes Supabase's pooler URL from Vercel's integration when DATABASE_URL isn't set", () => {
+    const pooler = 'postgres://user:pass@pooler.supabase.com:6543/postgres?pgbouncer=true';
+    expect(parseEnv({ ...VALID, POSTGRES_PRISMA_URL: pooler }).DATABASE_URL).toBe(pooler);
+    expect(
+      parseEnv({ ...VALID, DATABASE_URL: 'postgresql://a@b/c', POSTGRES_PRISMA_URL: pooler })
+        .DATABASE_URL,
+    ).toBe('postgresql://a@b/c');
+  });
+
   it('refuses a database URL that is not Postgres', () => {
     expect(() => parseEnv({ ...VALID, DATABASE_URL: 'mysql://x@y/z' })).toThrow(/DATABASE_URL/);
   });

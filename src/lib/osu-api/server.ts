@@ -8,11 +8,13 @@ import { env } from '@/lib/env';
 import type { OsuApi } from './api';
 import { createOsuClient, type UserLookup } from './client';
 import { mockFetch } from './mock-fetch';
+import { sharedOsuLimiter } from './shared-limiter';
 
 /*
  * The osu! API for the app's loaders, with Next's data cache keyed by the arguments, never by the
  * token (docs/decisions.md, osu!path 005 and 011). The client is one per server instance, so its token
- * serves every request until it expires.
+ * serves every request until it expires; its pace is shared by every instance through Postgres
+ * when there is one (osu!path 016).
  */
 
 const DAY_SECONDS = 86_400;
@@ -22,8 +24,9 @@ const TIMEOUT_MS = 10_000;
 const client = createOsuClient({
   clientId: env.OSU_CLIENT_ID,
   clientSecret: env.OSU_CLIENT_SECRET,
-  // The snapshot never reaches osu!: no pace to keep.
+  // The snapshot never reaches osu!: no pace to keep. Without a database, the instance's own.
   rateLimit: env.OSU_API_MOCK ? null : undefined,
+  limiter: !env.OSU_API_MOCK && env.DATABASE_URL ? sharedOsuLimiter() : undefined,
   fetch: env.OSU_API_MOCK
     ? mockFetch
     : (input, init) =>

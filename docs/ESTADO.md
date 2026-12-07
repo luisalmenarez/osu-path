@@ -104,12 +104,16 @@
   - Texto de ejemplo del buscador más corto, comando de descarga con nombres en inglés y snapshot
     del modo mock al día (`bun run osu:snapshot`).
 
+- **Publicado en Vercel con Supabase** (ADR osu!path 016): <https://osu-path.vercel.app>.
+  - `main` publica a producción y cada PR tiene su vista previa.
+  - Las migraciones corren en el despliegue.
+  - El limitador de llamadas a osu! se comparte entre instancias por Postgres, con TLS verificado
+    contra la CA de Supabase.
+
 ## Sigue
 
-- **Publicación** en Vercel con Supabase (PR 13) y repo listo para abrir (PR 14).
+- **Repo listo para abrir** (PR 14): README, licencia, CONTRIBUTING y revisión del historial.
 
 ## Pendiente antes de abrir el repo
 
-- **Para el PR de publicación:** si el sitio queda en serverless, el limitador de llamadas a osu!
-  (`src/lib/osu-api/rate-limit.ts`) debe guardar su conteo en Postgres para que valga entre
-  instancias. Hoy cada instancia lleva el suyo.
+Nada pendiente por ahora.

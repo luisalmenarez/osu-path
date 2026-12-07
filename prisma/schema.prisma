@@ -11,5 +11,17 @@ datasource db {
   provider = "postgresql"
 }
 
-// No models yet: Better Auth and its tables left with the template's private area
-// (docs/decisions.md, osu!path 015). Postgres stays for what the server instances share.
+// osu!path has no users (docs/decisions.md, osu!path 015). Postgres holds what the server
+// instances share: the pace of the calls to osu! (osu!path 016).
+
+// ─── OSU! API PACE ──────────────────────────────────────────────────────────
+// One row per bucket ("osu-api"): the tokens left (negative while calls wait in line for their
+// slot) and when they were last counted, in ms. Written in one atomic statement by
+// src/lib/osu-api/shared-limiter.ts; no business data, so no createdAt.
+model OsuRateBucket {
+  name      String @id
+  tokens    Float
+  updatedMs BigInt @map("updated_ms")
+
+  @@map("osu_rate_buckets")
+}
