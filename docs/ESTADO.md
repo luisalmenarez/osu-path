@@ -165,6 +165,11 @@
     osu!; sin base, el sitio sigue igual.
   - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
     `bun run catalog:seed`.
+- **Meta realista** (ADR osu!path 022): la página de cercanos abre con el mejor puesto que el
+  jugador alcanza con 3 plays como su mejor (hasta 3 páginas más del ranking, caché de un día).
+  - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
+    siguiente cifra redonda.
+  - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
 
 ## Sigue
 

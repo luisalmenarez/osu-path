@@ -220,7 +220,15 @@ export const en: Dictionary = {
     place: (country: string) => `Your place in ${country}`,
     loading: "Reading your country's ranking…",
     goal: 'Your goal',
-    goalName: (rank: number, f: Format) => (rank === 1 ? 'Country #1' : `Top ${f.integer(rank)}`),
+    goalName: (rank: number, round: boolean, f: Format) =>
+      rank === 1 ? 'Country #1' : round ? `Top ${f.integer(rank)}` : `Rank ${f.rank(rank)}`,
+    realistic: 'Realistic goal',
+    realisticNote: (pp: string) => `As far as 3 plays like your best (${pp}) take you.`,
+    realisticFallback:
+      "3 plays like your best don't pass anyone yet: this is your next round rank.",
+    likeBest: (pp: string) => `With plays like your best (${pp})`,
+    about: (n: string) => `about ${n}`,
+    tooMany: 'not enough',
     missing: 'You need',
     goalAt: (rank: string, pp: string) => `Rank ${rank} has ${pp} today.`,
     progress: (share: string) => `You're at ${share} of the goal's pp`,

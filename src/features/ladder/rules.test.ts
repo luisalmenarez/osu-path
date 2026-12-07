@@ -7,9 +7,15 @@ import {
   estimateRank,
   goalChoices,
   goalSlot,
+  isMilestone,
+  nextRankingPage,
+  outOfReach,
+  playsLike,
   ppForGain,
   ppGain,
   ppMissing,
+  realisticRank,
+  realisticTarget,
   validGoal,
   weightedPp,
 } from './rules';
@@ -125,5 +131,66 @@ describe('estimated rank', () => {
 
   it('has no estimate without ranks', () => {
     expect(estimateRank(3000, [])).toBeNull();
+  });
+});
+
+describe('realistic goal', () => {
+  // A ladder of 3,000 ranks, 1 pp apart: rank r has 6000 - r pp.
+  const ppAt = (rank: number) => 6000 - rank;
+  const page = (n: number) =>
+    Array.from({ length: 50 }, (_, i) => (n - 1) * 50 + i + 1).map((rank) => ({
+      rank,
+      pp: ppAt(rank),
+    }));
+  const player = { rank: 971, pp: 5029.5 };
+
+  it('aims at what three plays like the best add', () => {
+    expect(realisticTarget(TOP, 3000)).toBeCloseTo(3000 + ppGain(TOP, [TOP[0]!, TOP[0]!, TOP[0]!]));
+    expect(realisticTarget([], 100)).toBe(100);
+  });
+
+  it('takes the best known rank it passes, never the player or below', () => {
+    const anchors = [...page(20), player];
+    expect(realisticRank(5045.5, anchors, 971)).toBe(955);
+    expect(realisticRank(5030.5, anchors, 971)).toBe(970);
+    expect(realisticRank(5029.9, anchors, 971)).toBeNull();
+  });
+
+  it('reads pages until the rank is pinned: interpolating, or extrapolating above what it knows', () => {
+    const read = new Set([20]);
+    const anchors = [...page(20).filter((a) => a.rank < 971), player];
+    // Above page 20: extrapolate with its slope (1 pp per rank) to rank 831, page 17.
+    expect(nextRankingPage(5169.5, anchors, 971, read)).toBe(17);
+    const more = [...anchors, ...page(17)];
+    expect(nextRankingPage(5169.5, more, 971, new Set([20, 17]))).toBeNull(); // 831 < 830's pp
+    // Between pages 17 and 20, the interpolation lands on 18.
+    expect(nextRankingPage(5100.5, more, 971, new Set([20, 17]))).toBe(18);
+  });
+
+  it('stops when it passes no one, or when it reaches #1', () => {
+    const anchors = [...page(20).filter((a) => a.rank < 971), player];
+    expect(nextRankingPage(5029.6 - 1, anchors, 971, new Set([20]))).toBeNull();
+    expect(nextRankingPage(99_999, [...page(1), player], 971, new Set([1]))).toBeNull();
+  });
+});
+
+describe('the way to the goal', () => {
+  it('hides a single play worth more than twice the best', () => {
+    expect(outOfReach(371, 185)).toBe(true);
+    expect(outOfReach(370, 185)).toBe(false);
+  });
+
+  it('counts the plays like the best that reach a gain', () => {
+    const best = TOP[0]!;
+    const count = playsLike(TOP, 100, best)!;
+    expect(ppGain(TOP, Array<number>(count).fill(best))).toBeGreaterThanOrEqual(100);
+    expect(ppGain(TOP, Array<number>(count - 1).fill(best))).toBeLessThan(100);
+    expect(playsLike(TOP, 0, best)).toBe(0);
+    expect(playsLike(TOP, 1_000_000, best)).toBeNull();
+  });
+
+  it('knows the round ranks', () => {
+    expect(isMilestone(500)).toBe(true);
+    expect(isMilestone(942)).toBe(false);
   });
 });
