@@ -35,7 +35,10 @@ vista previa apuntaban a otra versión.
   - Los workflows de colaboradores externos piden aprobación antes de correr.
   - Secret scanning con push protection, y alertas y actualizaciones de seguridad de Dependabot.
     Sin estas últimas, el grupo `security` de `dependabot.yml` no hacía nada.
-  - La regla de `main` sigue igual.
+  - La regla de `main` sigue igual: solo merge commit, `checks` obligatorio, sin force-push ni
+    borrado. Además se apagó `require_extra_approval_for_unattributed_changes`, que GitHub había
+    agregado por su cuenta: es una aprobación obligatoria, y el dueño no puede aprobar sus propios
+    PRs.
 
 **Consecuencia.**
 
