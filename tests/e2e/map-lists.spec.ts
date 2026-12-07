@@ -18,7 +18,7 @@ test('sees "Para tu estilo" and "Robar pp" with difficulty, mods and reference p
     // The cover's chips (mods), the difficulty, stars with mods and the reference pp.
     await expect(first.getByText(/^(NM|[A-Z]{2}( [A-Z]{2})*)$/)).toBeVisible();
     await expect(first).toContainText(/\d+,\d{2}★ con mods/);
-    await expect(first).toContainText(/\d+\spp$/);
+    await expect(first.getByRole('link')).toContainText(/\d+\spp$/);
     await expect(first.getByRole('link')).toHaveAttribute('href', /osu\.ppy\.sh\/beatmapsets\/\d+/);
   }
   // Up to 20, as many as the measured candidates allow (docs/decisions.md, osu!path 011).

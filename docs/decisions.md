@@ -62,6 +62,62 @@ solo se lee por argumentos y no se puede consultar por filtros.
   Si llega a pesar, se borran los tops viejos por `updated_at`.
 - Si la base no responde, el catálogo deja de crecer y el sitio sigue.
 
+## osu!path 020 · Descarga de mapas desde el navegador, directo de los mirrors; el comando pasa a segundo plano (dic 2026)
+
+**Contexto.** Bajar los mapas recomendados pedía la terminal (`bun run maps:download`, osu!path
+007), y la mayoría de los jugadores no la usa. La descarga no puede pasar por nuestro servidor: por
+el ancho de banda, porque los mirrors bloquean por IP (una función de Vercel comparte IP con
+muchas) y para no redistribuir mapas.
+
+**Decisión.**
+
+- **El navegador del jugador baja los `.osz` directo de los mirrors.** Botón **Descargar** en
+  cada tarjeta (sobre la portada, al lado del link, no adentro: un botón no puede vivir en un
+  link) y **Descargar todos (N)** arriba de cada lista.
+- **Qué mirrors permiten leer la descarga desde el navegador (CORS),** probado el 7 de diciembre
+  de 2026 con `Origin: https://osu-path.vercel.app` y con `http://localhost:3000`:
+
+  | Mirror                                | CORS                                                        | Resultado                                                                                                                             |
+  | ------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+  | osu.direct (`/api/d/<set>`)           | Refleja el origen, también en el 302 a `storage.osu.direct` | El zip llega y empieza por "PK". **Principal.**                                                                                       |
+  | nerinyan (`api.nerinyan.moe/d/<set>`) | `*`, también en el 302 a `dl.nerinyan.moe`                  | Respondía 404 a todos los sets probados. Queda de respaldo.                                                                           |
+  | beatconnect (`/b/<set>`)              | Fijo en otro origen (`collections.osustuff.ri.mk`)          | El navegador lo bloquea. Fuera.                                                                                                       |
+  | catboy.best (`/d/<set>`)              | No se pudo medir                                            | Claro Colombia lo bloquea: su DNS devuelve un certificado de `escudo-claro.claro.com.co`. Fuera de la web; el script lo sigue usando. |
+
+- **Cómo se baja:** `fetch` a osu.direct y, si falla, a nerinyan, cada uno con un tope de 2
+  minutos. El archivo solo vale si empieza por "PK"; se guarda desde memoria con un link `blob:`
+  y el nombre `<set> <título>.osz`. Si ningún mirror da un zip, el botón pasa a **Enlace directo**
+  a osu.direct, que el jugador abre con su clic.
+- **CSP:** `connect-src` suma solo `https://osu.direct`, `https://storage.osu.direct`,
+  `https://api.nerinyan.moe` y `https://dl.nerinyan.moe`. Una prueba unitaria revisa que todo
+  mirror de `download.ts` esté en la política.
+- **"Descargar todos":**
+  - Baja los mapas de la pestaña activa que faltan, uno tras otro, con 1 s entre cada uno, y
+    muestra "Descargando 3 de 12".
+  - Antes de empezar avisa que el navegador puede pedir permiso para descargar varios archivos.
+  - Se puede cancelar; cambiar de pestaña o de página también la cancela.
+  - Un mapa que falla no la detiene: al final dice cuántos no se pudieron y se reintentan con el
+    botón de su tarjeta.
+  - N cuenta solo los que faltan; con todos bajados el botón dice "Todos descargados".
+- **Lo descargado se recuerda en el navegador:** `localStorage` (`osu-path:downloaded`, con
+  try/catch; sin almacenamiento, dura la visita), con un check en la tarjeta y sincronizado entre
+  pestañas. No reemplaza el registro `.descargados.txt` del script: cada uno conoce solo sus
+  descargas.
+- **El comando pasa a un desplegable** debajo de la lista: "¿Usas la terminal?" / "Using the
+  terminal?", con "Copiar comando". El flujo crítico (c) de osu!path 001 lo abre primero.
+- **Texto junto a los botones:** los mapas vienen de mirrors de la comunidad, el `.osz` se abre en
+  osu! con doble clic, y la tarjeta abre la página oficial del mapa para bajarlo con sesión. Por
+  debajo de `sm` suma que los `.osz` se importan en osu! de computador.
+- **Insignias de rango rellenas** (de paso): fondo del color del rango y letras en el token nuevo
+  `grade-ink` (blanco en claro, `#140F1F` en oscuro); todos los pares dan 5,8:1 o más.
+
+**Consecuencia.** Bajar un mapa no necesita la terminal ni pasa por nuestro servidor. Medido con
+la API real: un set de 13 MB llegó en 3,7 s; un primer intento a un set en frío tardó más de 2
+minutos, de ahí el tope por mirror. Cada `.osz` se arma en memoria antes de guardarse (decenas de
+MB por set). Si osu.direct cambia su CORS o cierra, la web cae al respaldo y al enlace directo; la
+lista se cambia en `download.ts` y en el CSP. El aviso del celular depende del ancho, no del
+dispositivo.
+
 ## osu!path 019 · Jugadores cercanos y meta en `/u/[usuario]/cercanos`, con la caché de "Robar pp" y una página más del ranking (dic 2026)
 
 **Contexto.** El jugador quiere ver dónde está frente a los de su país y cuánto le falta para su
