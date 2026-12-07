@@ -23,12 +23,26 @@
   `bun run maps:download` (sets sueltos o `--user … --list estilo|pulir|robar`) y botón "Copiar
   comando" en cada lista. E2E del flujo crítico (c). ADR osu!path 007. **Con esto cierra la Fase 0.**
 
+## Fase 1 · Diseño
+
+- **PR 5 · diseño aprobado.**
+  - Tokens de los mockups en los dos temas (oscuro por defecto), Fredoka y Nunito, fondo con
+    luces y grano, encabezado de vidrio y pie con el aviso de no afiliación.
+  - Inicio con buscador (usuario o link), ejemplos y "Cómo funciona".
+  - Jugador en bento: carta con tilt, radar, rangos, techo, siguiente paso, mejores plays, y
+    listas en pestañas con portadas reales y "Copiar comando".
+  - ADR osu!path 008.
+
 ## Sigue
 
-- **PR 5 · diseño final** de las pantallas.
+- **Carta para compartir** (`docs/design/mockups/carta.html`) y "Descargar mi carta".
+- **Inglés** y el selector ES/EN.
 
 ## Pendiente antes de abrir el repo
 
 - Bajar las llamadas a la API en frío: hoy un perfil con sus listas hace unas 144 la primera vez,
   más de las 60 por minuto que pide osu!.
 - Actualizar Next.js (16.4.3) por la vulnerabilidad conocida que avisa al arrancar.
+- Calibrar la regla del siguiente paso contra el promedio de aim/speed de los mapas del rango del
+  jugador, no contra 50/50: casi todos los mapas tienen más aim que speed, así que hoy la regla tiende
+  a pedir speed.

@@ -145,3 +145,46 @@ export function nextStep(aimShare: number | null): { skill: Skill; title: string
     reason: `Tu aim y tu speed están parejos (${aim} % y ${speed} %): el siguiente paso es sostener tu nivel en mapas más largos.`,
   };
 }
+
+/** The fixed scales of the range cards and the radar (docs/design/mockups/jugador.html). */
+export const SCALES = {
+  stars: { min: 3, max: 7 },
+  bpm: { min: 120, max: 260 },
+  length: { min: 0, max: 180 },
+  accuracy: { min: 90, max: 100 },
+} as const;
+type Scale = { min: number; max: number };
+
+/** Where a value sits on a scale, from 0 to 1. */
+export const onScale = (value: number, { min, max }: Scale) =>
+  Math.min(1, Math.max(0, (value - min) / (max - min)));
+
+/** A range on a scale, as the left edge and the width of its bar (fractions of the track). */
+export function spanOnScale(range: Range, scale: Scale) {
+  const left = onScale(range.low, scale);
+  return { left, width: onScale(range.high, scale) - left };
+}
+
+const middle = (range: Range | null) => (range ? (range.low + range.high) / 2 : null);
+
+/**
+ * The radar's five axes, each from 0 to 1 on the same scales as the cards: aim and speed are their
+ * share; accuracy is the account's, on 90–100 %; BPM and stamina, the middle of their comfort range.
+ */
+export function radarAxes(
+  profile: { aimShare: number | null; comfort: { bpm: Range | null; length: Range | null } },
+  accuracy: number,
+) {
+  const aim = profile.aimShare ?? 0.5;
+  const bpm = middle(profile.comfort.bpm);
+  const length = middle(profile.comfort.length);
+  return {
+    aim,
+    speed: 1 - aim,
+    accuracy: onScale(accuracy, SCALES.accuracy),
+    bpm: bpm === null ? 0 : onScale(bpm, SCALES.bpm),
+    stamina: length === null ? 0 : onScale(length, SCALES.length),
+    bpmValue: bpm,
+    lengthValue: length,
+  };
+}

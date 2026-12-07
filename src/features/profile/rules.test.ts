@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 import type { OsuAttributes } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 
-import { buildProfile, nextStep, type Play, toPlay, weightedPercentile } from './rules';
+import {
+  buildProfile,
+  nextStep,
+  type Play,
+  radarAxes,
+  SCALES,
+  spanOnScale,
+  toPlay,
+  weightedPercentile,
+} from './rules';
 
 const play = (mods: string[], extra: Partial<Play> = {}): Play => ({
   pp: 100,
@@ -76,5 +85,37 @@ describe('nextStep', () => {
     expect(nextStep(0.4)).toMatchObject({ skill: 'aim', title: 'Sube tu aim' });
     expect(nextStep(0.5)).toMatchObject({ skill: 'stamina', title: 'Aguanta mapas más largos' });
     expect(nextStep(null).skill).toBe('stamina');
+  });
+});
+
+describe('scales of the radar and the range cards', () => {
+  it('places a range on its scale, clamped to the track', () => {
+    expect(spanOnScale({ low: 4.78, high: 5.3 }, SCALES.stars)).toEqual({
+      left: expect.closeTo(0.445, 3),
+      width: expect.closeTo(0.13, 3),
+    });
+    expect(spanOnScale({ low: 100, high: 300 }, SCALES.bpm)).toEqual({ left: 0, width: 1 });
+  });
+
+  it('puts aim and speed as their share, accuracy on 90–100 % and BPM and stamina at the middle of their range', () => {
+    const axes = radarAxes(
+      { aimShare: 0.61, comfort: { bpm: { low: 188, high: 198 }, length: { low: 35, high: 67 } } },
+      97.7,
+    );
+    expect(axes).toEqual({
+      aim: 0.61,
+      speed: expect.closeTo(0.39, 5),
+      accuracy: expect.closeTo(0.77, 5),
+      bpm: expect.closeTo((193 - 120) / 140, 5),
+      stamina: expect.closeTo(51 / 180, 5),
+      bpmValue: 193,
+      lengthValue: 51,
+    });
+    expect(radarAxes({ aimShare: null, comfort: { bpm: null, length: null } }, 85)).toMatchObject({
+      aim: 0.5,
+      accuracy: 0,
+      bpm: 0,
+      stamina: 0,
+    });
   });
 });

@@ -8,12 +8,18 @@ test('sees "Para tu estilo" and "Robar pp" with difficulty, mods and reference p
   await page.goto('/u/AlmeisZ');
   await expect(page.getByRole('heading', { level: 1, name: 'AlmeisZ' })).toBeVisible();
 
-  for (const name of ['Para tu estilo', 'Robar pp']) {
-    await expect(page.getByRole('heading', { name })).toBeVisible();
+  for (const [name, param] of [
+    ['Para tu estilo', 'estilo'],
+    ['Robar pp', 'robar'],
+  ] as const) {
+    await page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?lista=${param}`));
     const first = page.getByRole('list', { name }).getByRole('listitem').first();
-    // Artist - title [difficulty], then +mods · stars★ · BPM · length · ~pp.
-    await expect(first.getByRole('link')).toHaveText(/ - .+ \[.+\]$/);
-    await expect(first).toContainText(/\+[A-Z]+ · \d+,\d{2}★ · \d+ BPM · \d+:\d{2} · ~\d+ pp/);
+    // The cover's chips (mods), the difficulty, stars with mods and the reference pp.
+    await expect(first.getByText(/^(NM|[A-Z]{2}( [A-Z]{2})*)$/)).toBeVisible();
+    await expect(first).toContainText(/\d+,\d{2}★ con mods/);
+    await expect(first).toContainText(/\d+ pp$/);
+    await expect(first.getByRole('link')).toHaveAttribute('href', /osu\.ppy\.sh\/beatmapsets\/\d+/);
   }
   await expect(page.getByRole('list', { name: 'Robar pp' }).getByRole('listitem')).toHaveCount(20);
 });

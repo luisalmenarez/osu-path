@@ -19,7 +19,12 @@ export const tokenSchema = z.object({
 
 export const userSchema = player.extend({
   avatar_url: z.string(),
-  statistics: z.object({ pp: z.number(), global_rank: int.nullish(), country_rank: int.nullish() }),
+  statistics: z.object({
+    pp: z.number(),
+    global_rank: int.nullish(),
+    country_rank: int.nullish(),
+    hit_accuracy: z.number(),
+  }),
 });
 
 export const scoreSchema = z.object({

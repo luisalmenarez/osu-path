@@ -1,0 +1,127 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+import type { KeyboardEvent } from 'react';
+
+import type { ListName } from '@/features/recommendations/rules';
+import { cn } from '@/lib/utils';
+
+import { CopyCommand } from './CopyCommand';
+import { MapCard, type MapCardData } from './MapCard';
+
+export type TabList = {
+  name: ListName;
+  label: string;
+  sentence: string;
+  command: string;
+  maps: MapCardData[];
+};
+
+const isList = (lists: TabList[], value: string | null) =>
+  lists.find((list) => list.name === value);
+
+/**
+ * "Mapas para ti": the three lists as glass tabs. The chosen one lives in the URL (?lista=pulir),
+ * changed in place with history.replaceState, which Next keeps in step with useSearchParams: the
+ * server is never asked again. Arrow keys, Home and End move between tabs.
+ */
+export function MapListsTabs({ lists }: { lists: TabList[] }) {
+  const params = useSearchParams();
+  const current = isList(lists, params.get('lista')) ?? lists[0]!;
+
+  function select(name: ListName, focus = false) {
+    window.history.replaceState(null, '', `?lista=${name}${window.location.hash}`);
+    if (focus) document.getElementById(`tab-${name}`)?.focus();
+  }
+
+  function move(event: KeyboardEvent<HTMLButtonElement>) {
+    const index = lists.indexOf(current);
+    const next = {
+      ArrowRight: index + 1,
+      ArrowLeft: index - 1 + lists.length,
+      Home: 0,
+      End: lists.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(lists[next % lists.length]!.name, true);
+  }
+
+  return (
+    <section id='mapas' aria-labelledby='mapas-titulo' className='flex scroll-mt-24 flex-col gap-5'>
+      <div className='flex flex-wrap items-end justify-between gap-4'>
+        <h2 id='mapas-titulo' className='m-0 text-[30px] font-semibold'>
+          Mapas para ti
+        </h2>
+        <div
+          role='tablist'
+          aria-label='Listas de mapas'
+          className='glass flex max-w-full gap-1 overflow-x-auto rounded-full border border-border p-1'
+        >
+          {lists.map((list) => {
+            const selected = list === current;
+            return (
+              <button
+                key={list.name}
+                id={`tab-${list.name}`}
+                type='button'
+                role='tab'
+                aria-selected={selected}
+                aria-controls={`panel-${list.name}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => select(list.name)}
+                onKeyDown={move}
+                className={cn(
+                  'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-bold sm:gap-2 sm:px-[18px] sm:text-[15px] whitespace-nowrap transition-[background-color,color] duration-200 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
+                  selected
+                    ? 'bg-primary text-primary-foreground shadow-[0_8px_24px_-8px_var(--glow-primary)]'
+                    : 'text-muted-foreground',
+                )}
+              >
+                {list.label}
+                <span className='rounded-full bg-count px-2 py-0.5 text-xs font-extrabold'>
+                  {list.maps.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div
+        id={`panel-${current.name}`}
+        role='tabpanel'
+        aria-labelledby={`tab-${current.name}`}
+        tabIndex={0}
+        className='flex flex-col gap-5 rounded-tile focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
+      >
+        <div className='flex flex-wrap items-center justify-between gap-4'>
+          <p className='m-0 max-w-[640px] text-base leading-[1.45] text-muted-foreground'>
+            {current.sentence}
+          </p>
+          <CopyCommand command={current.command} />
+        </div>
+        {current.maps.length === 0 ? (
+          <p className='tile m-0 px-6 py-10 text-center text-muted-foreground'>
+            Por ahora no hay mapas para esta lista. Vuelve después de unas sesiones: los tops de los
+            jugadores cercanos cambian.
+          </p>
+        ) : (
+          <ul
+            aria-label={current.label}
+            className='m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5 p-0'
+          >
+            {current.maps.map((map, index) => (
+              <li
+                key={map.key}
+                className='flex animate-rise flex-col [&>a]:flex-1'
+                style={{ animationDelay: `${Math.min(index, 8) * 0.04}s` }}
+              >
+                <MapCard map={map} index={index} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

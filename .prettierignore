@@ -8,3 +8,5 @@ next-env.d.ts
 
 # Snapshots of the osu! API, captured by script (src/lib/osu-api/fixtures).
 src/lib/osu-api/fixtures/
+# The approved design (README and mockups), exactly as it came.
+docs/design/

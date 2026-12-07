@@ -5,14 +5,12 @@ import { expect, test } from '../fixtures/csp-guard';
 test('types a username and sees the player profile', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Escribe tu usuario de osu!').fill('almeisz');
-  await page.getByRole('button', { name: 'Ver perfil' }).click();
+  await page.getByRole('button', { name: 'Ver mi ruta' }).click();
 
   await expect(page).toHaveURL(/\/u\/almeisz$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AlmeisZ' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Estilo: Jugador de DT' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /^Aim \d+ ?%, speed \d+ ?%$/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sus 5 mejores plays' })).toBeVisible();
-  await expect(
-    page.getByRole('list', { name: 'Sus 5 mejores plays' }).getByRole('listitem'),
-  ).toHaveCount(5);
+  await expect(page.getByText('Jugador de DT', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Radar: aim \d+ %, speed \d+ %/ })).toBeVisible();
+  const plays = page.getByRole('list', { name: 'Tus mejores plays' });
+  await expect(plays.getByRole('listitem')).toHaveCount(5);
 });

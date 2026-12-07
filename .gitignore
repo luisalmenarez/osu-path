@@ -26,6 +26,9 @@ next-env.d.ts
 .claude/settings.local.json
 /.claude/worktrees/
 
+# Design screenshots taken locally (docs/design/capturas): compared, never committed
+/docs/design/capturas/
+
 # misc
 .DS_Store
 *.pem

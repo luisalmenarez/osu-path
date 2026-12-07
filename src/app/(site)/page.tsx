@@ -1,0 +1,204 @@
+import Link from 'next/link';
+
+import { SiteHeader } from '@/components/layouts/site/SiteHeader';
+import { playerPath } from '@/config/routes';
+import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
+import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
+import { MapCard } from '@/features/recommendations/components/MapCard';
+
+/** Profiles to try, by name only: the chips never call the API. */
+const EXAMPLES = ['AlmeisZ', 'SCT_WyZN', 'WakaWakaEP'];
+
+/** Fixed example data for the floating preview, drawn with the real components. */
+const PREVIEW = {
+  axes: {
+    aim: 0.61,
+    speed: 0.39,
+    accuracy: 0.776,
+    bpm: 0.521,
+    stamina: 0.283,
+    bpmValue: 193,
+    lengthValue: 51,
+  },
+  map: {
+    key: 'preview',
+    setId: 0,
+    beatmapId: 0,
+    title: 'Audrey',
+    version: "Kyairie's Hard",
+    mods: ['DT', 'HD'],
+    stars: 5.02,
+    refPp: 174,
+  },
+};
+
+const STEPS = [
+  [
+    'Leemos tu top 100',
+    'Tus mejores plays dicen si eres de DT o nomod, en qué estrellas y BPM rindes, y si tu fuerte es el aim o el speed.',
+  ],
+  [
+    'Miramos a quienes están cerca',
+    'Revisamos el top de los jugadores de tu país justo por encima de ti y sacamos los mapas que tú no has jugado.',
+  ],
+  [
+    'Te damos tu ruta',
+    'Tres listas con la dificultad y los mods exactos: para tu estilo, para pulir lo que te falta y para robar pp.',
+  ],
+];
+
+function Preview() {
+  return (
+    // Decoration: hidden from assistive tech and inert, so its card link is never focused.
+    <div aria-hidden inert className='relative hidden h-[500px] min-[1080px]:block'>
+      <svg
+        width='520'
+        height='520'
+        viewBox='0 0 520 520'
+        className='absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] opacity-50'
+      >
+        <circle
+          cx='260'
+          cy='260'
+          r='250'
+          fill='none'
+          stroke='var(--glow-primary)'
+          strokeWidth='2'
+        />
+        <circle
+          cx='260'
+          cy='260'
+          r='180'
+          fill='none'
+          stroke='var(--glow-highlight)'
+          strokeWidth='2'
+        />
+        <circle
+          className='origin-center animate-approach [transform-box:fill-box]'
+          cx='260'
+          cy='260'
+          r='110'
+          fill='none'
+          stroke='var(--primary)'
+          strokeWidth='3'
+        />
+      </svg>
+      <div className='absolute right-0 bottom-5 w-[290px] animate-float [animation-delay:-2s]'>
+        <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
+          <MapCard map={PREVIEW.map} index={1} />
+        </div>
+      </div>
+      <div className='absolute top-2.5 left-2.5 w-[360px] animate-float'>
+        <div className='gradient-border flex flex-col gap-[18px] rounded-[28px] p-6 shadow-[var(--tile-shadow),0_40px_100px_-36px_var(--glow-primary)] [transform:perspective(1200px)_rotateY(14deg)_rotateX(6deg)_rotateZ(-3deg)]'>
+          <div className='flex items-center gap-3.5'>
+            <div className='size-16 rounded-full bg-brand p-[3px]'>
+              <div className='grid size-full place-items-center rounded-full bg-muted'>
+                <span className='text-gradient font-heading text-[28px] font-bold'>A</span>
+              </div>
+            </div>
+            <div>
+              <div className='font-heading text-[28px] leading-none font-bold'>AlmeisZ</div>
+              <span className='mt-1.5 inline-block rounded-full bg-primary px-2.5 py-1 text-xs font-extrabold text-primary-foreground'>
+                Jugador de DT
+              </span>
+            </div>
+          </div>
+          <div className='grid grid-cols-2 gap-2.5'>
+            <div className='rounded-2xl bg-muted px-3.5 py-3'>
+              <div className='text-xs font-bold text-muted-foreground'>Performance</div>
+              <div className='font-heading text-2xl font-bold text-primary'>3.137 pp</div>
+            </div>
+            <div className='rounded-2xl bg-muted px-3.5 py-3'>
+              <div className='text-xs font-bold text-muted-foreground'>Colombia</div>
+              <div className='font-heading text-2xl font-bold'>#971</div>
+            </div>
+          </div>
+          <SkillsRadar axes={PREVIEW.axes} accuracy={97.8} compact />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The home page (docs/design/mockups/inicio.html): the search, examples and how it works. */
+export default function HomePage() {
+  return (
+    <>
+      <SiteHeader
+        actions={
+          <a
+            href='#como'
+            className='inline-flex min-h-11 items-center px-3.5 font-bold text-muted-foreground no-underline hover:text-primary'
+          >
+            Cómo funciona
+          </a>
+        }
+      />
+      <main className='relative z-[1]'>
+        <section className='mx-auto grid max-w-[1344px] grid-cols-1 items-center gap-12 px-4 pt-16 pb-12 sm:px-8 min-[1080px]:grid-cols-2'>
+          <div className='flex animate-rise flex-col gap-[22px]'>
+            <span className='glass self-start rounded-full border border-border px-3.5 py-[7px] text-sm font-extrabold text-highlight'>
+              Para jugadores de osu!standard
+            </span>
+            <h1 className='m-0 text-[clamp(40px,9vw,60px)] leading-[1.04] font-bold text-balance'>
+              Descubre qué mapa jugar para <span className='text-gradient'>subir tu pp</span>
+            </h1>
+            <p className='m-0 max-w-[540px] text-[19px] leading-normal text-muted-foreground'>
+              Leemos tu perfil, entendemos cómo juegas y te damos mapas nuevos: de tu estilo, para
+              pulir lo que te falta y los que farmean los jugadores cerca de tu puesto.
+            </p>
+            <PlayerSearch variant='hero' />
+            <p className='m-0 text-sm text-muted-foreground'>
+              También puedes pegar el link de tu perfil.
+            </p>
+            <div className='flex flex-col gap-2.5'>
+              <h2 className='m-0 font-sans text-[13px] font-extrabold tracking-[.08em] text-muted-foreground uppercase'>
+                O prueba con
+              </h2>
+              <ul className='m-0 flex list-none flex-wrap gap-2.5 p-0'>
+                {EXAMPLES.map((name, index) => (
+                  <li key={name}>
+                    <Link
+                      href={playerPath(name)}
+                      className='glass flex min-h-11 items-center gap-2.5 rounded-full border border-border py-1.5 pr-4 pl-1.5 font-extrabold text-foreground no-underline transition-[transform,border-color] duration-200 hover:-translate-y-[3px] hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
+                    >
+                      <span
+                        className={`grid size-[34px] place-items-center rounded-full border-2 bg-muted font-heading text-[15px] font-bold ${index % 2 ? 'border-highlight text-highlight' : 'border-primary text-primary'}`}
+                      >
+                        {name.charAt(0)}
+                      </span>
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <Preview />
+        </section>
+        <section
+          id='como'
+          aria-labelledby='como-titulo'
+          className='mx-auto flex max-w-[1344px] scroll-mt-24 flex-col gap-6 px-4 pt-6 pb-20 sm:px-8'
+        >
+          <h2 id='como-titulo' className='m-0 text-[30px] font-semibold'>
+            Cómo funciona
+          </h2>
+          <ol className='m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4 p-0'>
+            {STEPS.map(([title, text], index) => (
+              <li key={title} className='tile flex flex-col gap-3 p-7'>
+                <span className='size-12 rounded-full bg-brand p-0.5'>
+                  <span className='grid size-full place-items-center rounded-full bg-card font-heading text-xl font-bold'>
+                    {index + 1}
+                  </span>
+                </span>
+                <h3 className='m-0 text-[21px] font-semibold'>{title}</h3>
+                <p className='m-0 leading-normal text-muted-foreground'>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+    </>
+  );
+}

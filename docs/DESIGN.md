@@ -1,93 +1,63 @@
 ---
-name: <proyecto>
-description: <Una frase: a qué se parece la interfaz y qué sensación busca. Por ejemplo, «Sobria y densa como un panel de administración; nada en pantalla necesita explicación».>
-version: '<nombre de la versión>, <fecha>'
+name: osu!path
+description: 'Oscura, con brillo y profundidad, como la pantalla de un juego de ritmo: vidrio, glow, grano y el rosado y el cian de osu!.'
+version: 'Diseño aprobado, diciembre de 2026'
 colors:
-  # Los valores viven en src/app/globals.css (:root y .dark). Aquí va el rol de cada token.
+  # Los valores viven en src/app/globals.css (:root es el claro, .dark el oscuro).
   background: 'Fondo de la página'
   foreground: 'Texto principal'
-  card: 'Tarjetas y paneles'
-  muted: 'Fondos secundarios'
-  muted-foreground: 'Texto secundario y metadatos'
-  primary: 'Acción principal: un solo botón primario por vista'
-  destructive: 'Acciones que borran o no se pueden deshacer'
-  border: 'Bordes y separadores, siempre decorativos'
-  ring: 'Foco visible'
-  sidebar: 'Fondo del menú lateral'
+  card: 'Superficie de los tiles y las tarjetas'
+  muted: 'Segunda superficie: cifras, pistas de las barras, chips'
+  muted-foreground: 'Texto suave y metadatos'
+  primary: 'Rosado: la acción principal, el pp y la pestaña elegida'
+  highlight: 'Cian: el segundo acento (speed, precisión, estrellas con mods)'
+  border: 'Líneas y bordes'
+  ring: 'Foco visible (cian)'
 fonts:
-  sans: 'Geist (next/font/google)'
-  mono: 'Geist Mono (next/font/google)'
-radius: '0.625rem (--radius)'
+  heading: 'Fredoka 500, 600 y 700 (next/font/google): títulos y cifras'
+  sans: 'Nunito 400, 600, 700 y 800 (next/font/google): texto'
+radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los pills'
 ---
 
-<!--
-Plantilla del sistema de diseño, con el formato del DESIGN.md de trk. Un proyecto nuevo la llena
-cuando define su identidad y la mantiene al día en el mismo PR que cambia la interfaz. Mientras no
-la llene, la interfaz usa los tokens neutros de shadcn (preset Nova) que trae la plantilla.
--->
-
-# Sistema de diseño: <proyecto>
-
-## Por qué esta versión
-
-<Qué problema resuelve la interfaz y qué decisiones la definen. Si reemplaza una versión anterior,
-qué no funcionó y qué se cambió.>
-
-Las preguntas que la pantalla principal responde de un vistazo:
-
-1. **<pregunta>** <qué la responde>.
-2. **<pregunta>** <qué la responde>.
+# Sistema de diseño: osu!path
 
 ## Archivos de referencia
 
-- `src/app/globals.css`: los tokens, con su valor claro y oscuro.
-- `docs/design/`: maquetas y capturas (escritorio a 1440, tablet a 1024, teléfono a 390).
+- `docs/design/mockups/`: los mockups aprobados (inicio, jugador oscuro y claro, carta). Se suben tal
+  cual llegaron y Prettier no los toca.
+- `src/app/globals.css`: los tokens, con su valor claro y oscuro, y las utilidades `tile`,
+  `gradient-border`, `glass`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
+- `docs/design/capturas/`: capturas locales de comparación (fuera de git).
 
 ## Colores
 
-El contraste se mide contra `background`, salvo que se indique otra cosa. Meta: WCAG 2.2 AA.
+| Token                 | Claro                                        | Oscuro                  | Rol                                    |
+| --------------------- | -------------------------------------------- | ----------------------- | -------------------------------------- |
+| `background`          | `#F5F2FA`                                    | `#0C0A14`               | Fondo                                  |
+| `card`                | `#FFFFFF`                                    | `#15121F`               | Tiles y tarjetas                       |
+| `muted`               | `#F2EEF8`                                    | `#1E1A2C`               | Segunda superficie                     |
+| `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`    | Encabezado, pestañas y chips de vidrio |
+| `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)` | Líneas                                 |
+| `foreground`          | `#1B1726`                                    | `#F5F2FB`               | Texto                                  |
+| `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`               | Texto suave                            |
+| `primary`             | `#D6246F`                                    | `#FF5EA8`               | Rosado                                 |
+| `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`               | Texto sobre rosado                     |
+| `highlight`           | `#0E7C99`                                    | `#3DD6F5`               | Cian                                   |
+| `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`   | Glow rosado                            |
+| `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`  | Glow cian                              |
+| `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`   | Luz de ambiente rosada                 |
+| `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`  | Luz de ambiente cian                   |
+| `grain`               | `.035`                                       | `.07`                   | Opacidad del grano                     |
+| `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                   | Arte de un mapa sin portada            |
+| `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                   | Chips y degradado sobre la portada     |
 
-| Token              | Claro     | Oscuro    | Rol                   | Contraste |
-| ------------------ | --------- | --------- | --------------------- | --------- |
-| `background`       | `<oklch>` | `<oklch>` | Fondo de la página    | —         |
-| `foreground`       | `<oklch>` | `<oklch>` | Texto principal       | `<x:1>`   |
-| `muted-foreground` | `<oklch>` | `<oklch>` | Texto secundario      | `<x:1>`   |
-| `primary`          | `<oklch>` | `<oklch>` | Acción principal      | `<x:1>`   |
-| `destructive`      | `<oklch>` | `<oklch>` | Acciones destructivas | `<x:1>`   |
-
-**Reglas:**
-
-- **Un significado por color.** La selección, la pestaña actual y el hover no toman prestado un
-  color de estado.
-- **Nunca un color suelto en un componente.** ESLint rechaza la paleta de Tailwind (`bg-red-500`,
-  `text-white`) y los valores arbitrarios (`bg-[#fff]`). Un color nuevo es un token nuevo en
-  `globals.css`, con su valor claro y oscuro, y una fila en esta tabla.
-- **Las píldoras de estado llevan siempre su etiqueta**: el color nunca es la única señal.
-
-## Tipografía
-
-- **Familias:** <Geist en todo; Geist Mono para códigos, horas y cifras en tablas>.
-- **Cifras:** tabulares en todo número que se compara.
-- **Tamaños:** h1 <px / peso>; títulos de sección <px / peso>; cuerpo <px>; metadatos <px>.
-
-## Layout
-
-- **Escritorio y tablet:** <menú lateral fijo a la izquierda, contenido con ancho máximo>.
-- **Teléfono:** <el menú pasa a una barra superior o inferior>. Margen lateral de 16 px y sin
-  scroll horizontal.
-- **Áreas táctiles:** 24×24 px como mínimo; 44×44 px en los controles principales del teléfono.
-
-## Componentes
-
-<Los componentes propios y cuándo se usa cada uno. Los átomos son los de shadcn en
-`src/components/ui/`; aquí solo va lo que el proyecto decide encima de ellos.>
+**Reglas:** el rosado es la acción y el pp; el cian, el segundo acento. El arte de las portadas es
+oscuro en los dos temas, como las portadas que reemplaza. Ningún color va suelto en un componente:
+ESLint lo rechaza.
 
 ## Movimiento
 
-- Solo `transform` y `opacity`, nunca `width`, `height` ni `margin`.
-- Duración <ms> y curva <cubic-bezier>.
-- Con `prefers-reduced-motion`, nada se anima (`globals.css`).
-
-## Estados
-
-Toda vista tiene sus estados de carga, vacío y error, con un texto que dice qué pasó y qué hacer.
+Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece
+(`animate-grow`), anillo de aproximación del logo (`animate-approach`), flotación de la vista previa
+(`animate-float`) y tilt 3D solo en la carta del jugador. Todo se apaga con
+`prefers-reduced-motion`; el tilt además solo responde al mouse.

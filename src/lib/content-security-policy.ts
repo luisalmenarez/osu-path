@@ -48,7 +48,8 @@ export function contentSecurityPolicy({ nonce, dev, https, sentryOrigin }: Polic
       ...(dev ? ["'unsafe-eval'"] : []),
     ],
     ['style-src', "'self'", "'unsafe-inline'"],
-    ['img-src', "'self'", 'data:', 'blob:'],
+    // osu! avatars and beatmap covers load straight from osu!, without Next's image optimizer.
+    ['img-src', "'self'", 'data:', 'blob:', 'https://a.ppy.sh', 'https://assets.ppy.sh'],
     ['font-src', "'self'"],
     ['connect-src', "'self'", ...(sentryOrigin ? [sentryOrigin] : [])],
     ['frame-src', "'none'"],
