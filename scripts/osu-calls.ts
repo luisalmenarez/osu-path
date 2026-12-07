@@ -1,7 +1,8 @@
 /*
  * `bun run osu:calls <username> [--out lists.json]`: a profile and its lists as a cold page would
  * load them, against the real osu! API, with every call counted by kind and the time it took.
- * --out saves the lists and the next step, to compare two versions of the rules. Needs
+ * --out saves the lists and the next step, to compare two versions of the rules. Every attribute
+ * it measures goes to scripts/data/map-attributes.json, for `bun run osu:reference`. Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  */
 import { writeFile } from 'node:fs/promises';
@@ -11,6 +12,7 @@ import { loadProfile } from '../src/features/profile/load-profile';
 import { listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
 import { plainApi } from '../src/lib/osu-api/api';
 import { createOsuClient } from '../src/lib/osu-api/client';
+import { addToStore, attributesKey, type StoredAttributes } from './attribute-store';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -35,14 +37,28 @@ const KINDS: [string, RegExp][] = [
   ['atributos', /\/attributes$/],
 ];
 const calls = new Map<string, number>();
+const measured: StoredAttributes = {};
 const client = createOsuClient({
   clientId,
   clientSecret,
-  fetch: (input, init) => {
+  fetch: async (input, init) => {
     const path = new URL(String(input)).pathname;
     const kind = KINDS.find(([, pattern]) => pattern.test(path))?.[0] ?? path;
     calls.set(kind, (calls.get(kind) ?? 0) + 1);
-    return fetch(input, init);
+    const response = await fetch(input, init);
+    const beatmap = /\/beatmaps\/(\d+)\/attributes$/.exec(path)?.[1];
+    if (beatmap && response.ok) {
+      const { mods } = JSON.parse(String(init?.body)) as { mods: string[] };
+      const { attributes: a } = (await response.clone().json()) as {
+        attributes: { star_rating: number; aim_difficulty: number; speed_difficulty: number };
+      };
+      measured[attributesKey(Number(beatmap), mods)] = [
+        a.star_rating,
+        a.aim_difficulty,
+        a.speed_difficulty,
+      ];
+    }
+    return response;
   },
 });
 // Like the app (src/lib/osu-api/server.ts): the player's own top once for the profile and lists.
@@ -73,6 +89,10 @@ console.log(
 );
 console.log(
   `Siguiente paso: ${profile.profile.nextStep.title} — ${profile.profile.nextStep.reason}`,
+);
+const stored = await addToStore(measured);
+console.log(
+  `${Object.keys(measured).length} atributos medidos; ${stored} guardados para osu:reference`,
 );
 
 if (values.out && lists.status === 'ok') {

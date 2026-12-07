@@ -6,33 +6,59 @@ import {
   decimal,
   duration,
   formatBpm,
-  formatPercent,
   formatPp,
   formatStars,
   integer,
   sharePercents,
+  sharesText,
 } from '@/lib/format';
 import type { OsuScore } from '@/lib/osu-api/client';
 
 /** Players right above the player in their country ranking whose tops are read, one call each. */
-export const NEARBY_PLAYERS = 10;
+export const NEARBY_PLAYERS = 15;
 /** Players per page of the API's country ranking. */
 export const RANKING_PAGE_SIZE = 50;
 /** Candidates that get attributes with their mods (one API call each), and how they're shared. */
-export const ATTRIBUTE_CANDIDATES = 26;
-const SLOTS = { style: 9, polish: 8 }; // "Robar pp" gets the rest
+export const ATTRIBUTE_CANDIDATES = 41;
+const SLOTS = { style: 14, polish: 12 }; // "Robar pp" gets the rest
 /** "Para pulir": stars with mods this far below the bottom of the comfort range. */
 const POLISH_BELOW = { most: 0.8, least: 0.2 };
+/** "Para pulir" aims for at least this many maps, loosening its margin when it falls short. */
+export const POLISH_MIN = 8;
+/**
+ * How "Para pulir" loosens: a step at a time, down to `most` below the maps of the range (aim or
+ * speed share) or below the player's median length (stamina, in seconds).
+ */
+export const POLISH_LOOSEN = {
+  share: { step: 0.01, most: 0.06 },
+  stamina: { step: 5, most: 30 },
+};
 export const LIST_SIZE = 20;
 /** How far above the ceiling (top 10 stars with mods) "Robar pp" reaches. */
 const STEAL_REACH = 0.3;
 /** Slack of the star estimate made before asking for attributes. */
 const ESTIMATE_SLACK = 0.25;
 /**
- * Star multipliers, only to shortlist before the real attributes. DT's is the median of 377
- * candidates (80 % of them between 1.39 and 1.48, osu!path 011); the rest are rough.
+ * Star multipliers, only to shortlist before the real attributes: the median ratio of stars with
+ * mods to base stars of the measured candidates, by mods (osu!path 013). HD counts: it raises the
+ * stars too. A combination without its own is the product of its mods'.
  */
-const STAR_FACTOR: Record<string, number> = { DT: 1.44, HR: 1.1, HT: 0.75, EZ: 0.8 };
+const STAR_FACTOR: Record<string, number> = {
+  DT: 1.403, // 83 maps, 80 % between 1.38 and 1.44
+  HD: 1.066, // 63 maps, 1.04–1.09
+  DTHD: 1.461, // 135 maps, 1.43–1.49
+  HDHR: 1.119, // 7 maps
+  HR: 1.05,
+  HT: 0.75,
+  EZ: 0.8,
+};
+/** The stars a candidate would have with its mods, before measuring them. */
+export function estimateStars(baseStars: number, mods: string[]): number {
+  const key = mods.filter((mod) => mod !== 'NC').join('');
+  const factor =
+    STAR_FACTOR[key] ?? mods.reduce((product, mod) => product * (STAR_FACTOR[mod] ?? 1), 1);
+  return baseStars * factor;
+}
 /** How far outside the comfort ranges "Para tu estilo" still accepts a map. */
 const TOLERANCE = { stars: 0.25, bpm: 0.05, shorter: 0.75, longer: 1.5 };
 /** Mods that don't change difficulty or pp enough to split a map in two candidates. */
@@ -208,8 +234,7 @@ function demand(m: RatedCandidate, player: PlayerContext): number {
 export function shortlist(candidates: Candidate[], player: PlayerContext): Candidate[] {
   const comfortLow = player.comfort.stars?.low ?? 0;
   const comfortHigh = player.comfort.stars?.high ?? Infinity;
-  const estimate = (c: Candidate) =>
-    c.mods.reduce((stars, mod) => stars * (STAR_FACTOR[mod] ?? 1), c.baseStars);
+  const estimate = (c: Candidate) => estimateStars(c.baseStars, c.mods);
   const inStars = (c: Candidate, low: number, high: number) =>
     estimate(c) >= low - ESTIMATE_SLACK && estimate(c) <= high + ESTIMATE_SLACK;
   const zone = zoneOf(player.comfort);
@@ -287,23 +312,37 @@ export function styleList(rated: RatedCandidate[], player: PlayerContext) {
  */
 export function polishList(rated: RatedCandidate[], player: PlayerContext) {
   const low = player.comfort.stars?.low ?? 0;
-  const maps = rated
-    .filter((m) => m.stars >= low - POLISH_BELOW.most && m.stars <= low - POLISH_BELOW.least)
-    .filter((m) => demand(m, player) > 0)
-    .sort((a, b) => demand(b, player) - demand(a, player));
+  const byDemand = onePerSet(
+    rated
+      .filter((m) => m.stars >= low - POLISH_BELOW.most && m.stars <= low - POLISH_BELOW.least)
+      .sort((a, b) => demand(b, player) - demand(a, player)),
+  );
+  // More than the maps of the range first; short of POLISH_MIN, a step less each time.
+  const { step, most } = player.skill === 'stamina' ? POLISH_LOOSEN.stamina : POLISH_LOOSEN.share;
+  let floor = 0;
+  let maps = byDemand.filter((m) => demand(m, player) > floor);
+  while (maps.length < POLISH_MIN && floor - step >= -most - 1e-9) {
+    floor -= step;
+    maps = byDemand.filter((m) => demand(m, player) > floor);
+  }
+  const median = duration(player.medianLength ?? 0);
   const why = (m: RatedCandidate) => {
+    const more = demand(m, player) > 0;
     if (player.skill === 'stamina') {
-      return `Dura ${duration(m.length)}, más que tu mediana de ${duration(player.medianLength ?? 0)}`;
+      return `Dura ${duration(m.length)}, ${more ? 'más que' : 'cerca de'} tu mediana de ${median}`;
     }
-    const share = player.skill === 'aim' ? m.aim : m.speed;
-    return `El ${formatPercent((100 * share) / (m.aim + m.speed))} de su dificultad es ${player.skill}, más que en los mapas de tu rango`;
+    const [share, range] = sharePercents(
+      skillShare(m, player.skill),
+      referenceShare(player, player.skill),
+    );
+    return more
+      ? `El ${share} de su dificultad es ${player.skill}, más que en los mapas de tu rango`
+      : `El ${share} de su dificultad es ${player.skill}, cerca del ${range} de los mapas de tu rango`;
   };
-  return onePerSet(maps)
-    .slice(0, LIST_SIZE)
-    .map((m) => ({
-      ...m,
-      reason: `${why(m)}, a ${formatStars(m.stars)}: un poco por debajo de tu zona.`,
-    }));
+  return maps.slice(0, LIST_SIZE).map((m) => ({
+    ...m,
+    reason: `${why(m)}, a ${formatStars(m.stars)}: un poco por debajo de tu zona.`,
+  }));
 }
 
 /**
@@ -361,7 +400,7 @@ const starsRange = (low: number, high: number) =>
 /** The sentence above each list: what it holds, from the same rules that made it. */
 export function listSentence(
   list: ListName,
-  maps: { aim: number; speed: number }[],
+  maps: { aim: number; speed: number; length: number }[],
   player: PlayerContext & { nearby: number },
 ): string {
   const { stars, bpm, length } = player.comfort;
@@ -375,14 +414,26 @@ export function listSentence(
   if (list === 'pulir') {
     const low = stars?.low ?? 0;
     const below = `Un poco por debajo de tu zona (${starsRange(low - POLISH_BELOW.most, low - POLISH_BELOW.least)})`;
+    // Loosened to reach POLISH_MIN, some maps only come close: then it says how far they go.
     if (player.skill === 'stamina') {
-      return `${below} y más largos que la mediana de tu top (${duration(player.medianLength ?? 0)}), para sostener tu nivel más tiempo.`;
+      const median = player.medianLength ?? 0;
+      const lengths = maps.map((m) => m.length);
+      if (lengths.some((length) => length <= median)) {
+        return `${below} y de duración cercana o mayor que la mediana de tu top (${duration(median)}): van de ${duration(Math.min(...lengths))} a ${duration(Math.max(...lengths))}, para sostener tu nivel más tiempo.`;
+      }
+      return `${below} y más largos que la mediana de tu top (${duration(median)}), para sostener tu nivel más tiempo.`;
     }
     const skill = player.skill;
     const range = referenceShare(player, skill);
-    const most = Math.max(...maps.map((m) => skillShare(m, skill)));
+    const shares = maps.map((m) => skillShare(m, skill));
     if (maps.length === 0) {
       return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango, donde es el ${sharePercents(range, range)[0]} de la dificultad.`;
+    }
+    const least = Math.min(...shares);
+    const most = Math.max(...shares);
+    if (least <= range) {
+      const [from, to, theirs] = sharesText([least, most, range]);
+      return `${below}, los que más ${SKILL_NAMES[skill]} piden: ahí los mapas de tu rango tienen el ${theirs} de la dificultad, y estos van del ${from} al ${to}.`;
     }
     const [top, theirs] = sharePercents(most, range);
     return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango: ahí es el ${theirs} de la dificultad, y estos mapas llegan al ${top}.`;

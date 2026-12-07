@@ -82,10 +82,20 @@
   - "Para pulir" usa la misma referencia.
   - AlmeisZ sale stamina, SCT_WyZN aim y WakaWakaEP speed.
 
+- **Listas completas otra vez** (ADR osu!path 013):
+  - 80 llamadas por perfil en frío (unos 20 s), con 15 jugadores cercanos y 41 candidatos
+    medidos.
+  - Atributos guardados 30 días.
+  - "Para pulir" con mínimo 8 mapas, aflojando el margen de a poco.
+  - La estimación cuenta que HD sube las estrellas.
+  - `bun run osu:reference` recalcula la tabla del siguiente paso.
+
 ## Sigue
 
 - **Inglés** y el selector ES/EN.
 
 ## Pendiente antes de abrir el repo
 
-Nada pendiente por ahora.
+- **Para el PR de publicación:** si el sitio queda en serverless, el limitador de llamadas a osu!
+  (`src/lib/osu-api/rate-limit.ts`) debe guardar su conteo en Postgres para que valga entre
+  instancias. Hoy cada instancia lleva el suyo.

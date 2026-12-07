@@ -4,7 +4,9 @@ import type { OsuAttributes } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 
 import {
+  aimShareTable,
   buildProfile,
+  MAPS_AIM_SHARE,
   mapsAimShare,
   nextStep,
   type Play,
@@ -60,10 +62,11 @@ describe('buildProfile', () => {
       play(['DT', 'HD'], { baseStars: 4, attributes: { stars: 6, aim: 3, speed: 1 } }),
     ];
     const starsOf = starEstimator(rated);
-    // DT's ratios are 1.43 and 1.5: their median, 1.46, times the base stars.
-    expect(starsOf(play(['NC'], { baseStars: 4, attributes: null }))).toBeCloseTo(5.857, 3);
-    expect(starsOf(play(['HD'], { baseStars: 4.2, attributes: null }))).toBe(4.2);
-    expect(starsOf(play(['HR'], { baseStars: 4.2, attributes: null }))).toBeNull();
+    // NC is DT, with DT's own ratio (5 / 3.5); DT+HD has its own (1.5): HD raises stars too.
+    expect(starsOf(play(['NC'], { baseStars: 4, attributes: null }))).toBeCloseTo(5.714, 3);
+    expect(starsOf(play(['HD', 'DT'], { baseStars: 4, attributes: null }))).toBe(6);
+    expect(starsOf(play(['SD'], { baseStars: 4.2, attributes: null }))).toBe(4.2);
+    expect(starsOf(play(['HD'], { baseStars: 4.2, attributes: null }))).toBeNull();
     expect(starsOf(rated[0]!)).toBe(5);
   });
 
@@ -85,7 +88,7 @@ describe('buildProfile', () => {
     expect(profile.ceiling.top10Stars).toBeCloseTo(5.09, 2);
     expect(profile.medianLength).toBeCloseTo(56, 0);
     // 61 % of aim against 62,1 % in the maps of 4,78–5,30★: even, so longer maps.
-    expect(profile.aimReference).toBe(0.621);
+    expect(profile.aimReference).toBe(mapsAimShare(profile.comfort.stars));
     expect(profile.nextStep.skill).toBe('stamina');
   });
 });
@@ -94,10 +97,24 @@ describe('nextStep', () => {
   const RANGE = { low: 4.8, high: 5.3 };
 
   it('compares the aim share with the maps of the range, by 0.5★ of stars with mods', () => {
-    expect(mapsAimShare(RANGE)).toBe(0.621); // middle 5.05★
-    expect(mapsAimShare({ low: 4, high: 4.4 })).toBe(0.627); // below the data: nearest bucket
-    expect(mapsAimShare({ low: 6, high: 7 })).toBe(0.641);
-    expect(mapsAimShare(null)).toBe(0.627);
+    const at = (stars: number) => MAPS_AIM_SHARE.findLast((bucket) => stars >= bucket.from)!.share;
+    expect(MAPS_AIM_SHARE[0]?.from).toBe(0);
+    expect(mapsAimShare(RANGE)).toBe(at(5.05)); // the middle of the range
+    expect(mapsAimShare({ low: 9, high: 10 })).toBe(MAPS_AIM_SHARE.at(-1)!.share);
+    expect(mapsAimShare(null)).toBe(MAPS_AIM_SHARE[0]!.share);
+  });
+
+  it('builds the table by 0.5★, joining a bucket with too few maps to the next', () => {
+    const maps = (stars: number, count: number, aim: number) =>
+      Array.from({ length: count }, () => ({ stars, aim, speed: 1 - aim }));
+    const table = aimShareTable(
+      [...maps(3.2, 2, 0.7), ...maps(4.1, 4, 0.6), ...maps(4.6, 3, 0.62), ...maps(5.7, 1, 0.9)],
+      { bucket: 0.5, minMaps: 3 },
+    );
+    expect(table).toEqual([
+      { from: 0, share: 0.6, maps: 6 }, // 3–3.5★ had 2: it joins 4–4.5★, and starts at 0
+      { from: 4.5, share: 0.62, maps: 4 }, // 5.5★ had 1: the last joins the one below
+    ]);
   });
 
   it('polishes speed when the aim share is clearly above the maps of the range', () => {

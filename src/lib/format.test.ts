@@ -10,6 +10,7 @@ import {
   formatRank,
   formatStars,
   sharePercents,
+  sharesText,
 } from './format';
 
 describe('duration', () => {
@@ -50,5 +51,12 @@ describe('sharePercents', () => {
   it('shows one decimal only when the two shares round to the same whole', () => {
     expect(sharePercents(0.41, 0.39)).toEqual(['41\u00a0%', '39\u00a0%']);
     expect(sharePercents(0.394, 0.39)).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
+  });
+});
+
+describe('sharesText', () => {
+  it('uses one decimal for all when any two round to the same whole', () => {
+    expect(sharesText([0.35, 0.45, 0.379])).toEqual(['35\u00a0%', '45\u00a0%', '38\u00a0%']);
+    expect(sharesText([0.376, 0.45, 0.379])).toEqual(['37,6\u00a0%', '45,0\u00a0%', '37,9\u00a0%']);
   });
 });

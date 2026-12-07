@@ -10,6 +10,71 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 013 · 80 llamadas en frío para listas completas, "Para pulir" con mínimo 8 y la tabla del siguiente paso por comando; reemplaza en parte a 011 y 012 (dic 2026)
+
+**Contexto.** Con 60 llamadas (011) las listas quedaron cortas. SCT_WyZN tenía 1 mapa en "Para
+pulir"; WakaWakaEP, 7 en "Para tu estilo" y 10 en "Robar pp". Se prefieren listas completas,
+aunque cuesten más llamadas la primera vez. Con las respuestas guardadas de AlmeisZ, SCT_WyZN y
+WakaWakaEP comparé repartos de unas 80 llamadas.
+
+**Decisión.**
+
+- **80 llamadas por perfil en frío:**
+  - Fijas: token 1, usuario 1, top 1, ranking 1, más jugados hasta 10 y atributos del perfil 10.
+  - Para las listas: 15 jugadores cercanos y 41 candidatos medidos (14 para tu estilo, 12 para
+    pulir y los demás para robar).
+  - Probé otros repartos:
+    - 10 cercanos y 46 candidatos dejaba a WakaWakaEP en 16 en "Robar pp".
+    - 20 cercanos y 36 candidatos dejaba a AlmeisZ en 4 en "Para tu estilo".
+- **HD sube las estrellas:**
+  - En los atributos actuales de osu!, HD sola multiplica las estrellas por 1,066 (63 mapas, entre
+    1,04 y 1,09), DT por 1,403 y DT+HD por 1,461.
+  - La preselección trataba HD como neutra, y los candidatos de pulir con HD caían fuera de la
+    franja al medirlos. Ahora usa un factor por combinación de mods (`estimateStars`).
+  - El perfil también cuenta HD entre los mods que cambian estrellas.
+- **Ritmo:**
+  - El limitador pasa de ventana deslizante a un balde de 60 que se recarga a 1 por segundo.
+  - Una ráfaga de 60 sale de una vez y una larga se mantiene en 60 por minuto, como antes.
+  - Con la ventana, las llamadas 61 a 80 esperaban casi un minuto (63 s el perfil completo); con el
+    balde, unos 20 s.
+- **Atributos guardados 30 días** en vez de 7: las estrellas de un mapa rankeado casi nunca
+  cambian, así que el costo se paga una vez.
+- **"Para pulir" con mínimo 8 mapas** (`POLISH_MIN`) cuando hay candidatos en su franja:
+  - Si con "más que los mapas de tu rango" no alcanzan, el margen se afloja 1 punto a la vez, hasta
+    6 puntos por debajo de la referencia. Para stamina, 5 s a la vez, hasta 30 s por debajo de la
+    mediana.
+  - El orden sigue siendo por cuánto piden la habilidad.
+  - Las frases dicen la verdad en los dos casos. Un mapa que no supera la referencia dice "cerca del
+    X % de los mapas de tu rango". Si la lista se aflojó, su frase dice "los que más aim piden… van
+    del X % al Y %".
+- **La tabla del siguiente paso se recalcula con un comando:**
+  - Pasa a `src/features/profile/maps-aim-share.json`.
+  - `bun run osu:reference` la vuelve a escribir con los atributos medidos en
+    `scripts/data/map-attributes.json` (`aimShareTable`, tramos de 0,5★, mínimo 30 mapas por tramo),
+    sin llamar a osu!.
+  - `bun run osu:calls <usuario>` agrega a ese archivo los atributos que mide. La caché de datos de
+    Next no se puede leer desde un script ni existe en serverless, por eso los scripts guardan la
+    suya.
+  - **Cuándo correrlo:** después de medir con `osu:calls` jugadores de otros rangos de estrellas o
+    de otros países, cuando osu! cambie el cálculo de estrellas, y antes de cambiar `SKILL_MARGIN`.
+    El cambio de la tabla va en su propio PR, con el antes y el después del siguiente paso de
+    algunos jugadores.
+
+**Consecuencia.**
+
+- AlmeisZ en frío con la API real: 80 llamadas, el perfil en 2,0 s y con las listas en 20,2 s
+  (antes 60 llamadas y 7,9 s).
+- Listas con las respuestas de la API real del mismo día:
+
+  | Jugador    | Para tu estilo | Para pulir | Robar pp |
+  | ---------- | -------------- | ---------- | -------- |
+  | AlmeisZ    | 7 → 12         | 9 → 15     | 17 → 20  |
+  | SCT_WyZN   | 12 → 16        | 1 → 8      | 19 → 20  |
+  | WakaWakaEP | 7 → 15         | 4 → 8      | 10 → 20  |
+
+- Un segundo perfil en frío dentro del mismo minuto espera al limitador más tiempo. El limitador
+  es por instancia del servidor: en serverless no vale entre instancias (pendiente en ESTADO).
+
 ## osu!path 012 · Siguiente paso contra los mapas del rango del jugador, no contra 50/50; reemplaza en parte a 002 y 007 (dic 2026)
 
 **Contexto.** La regla v1 (007) pedía speed si el aim del jugador le sacaba 10 puntos a su speed,

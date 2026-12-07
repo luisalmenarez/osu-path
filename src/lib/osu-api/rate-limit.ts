@@ -1,7 +1,8 @@
 /**
- * At most `limit` calls in any `windowMs`: a caller past it waits until the oldest call in the
- * window leaves it. Callers take turns in order, so none is starved. One per client: in the app,
- * one per server instance (docs/decisions.md, osu!path 011).
+ * A bucket of `limit` calls that refills at `limit` per `windowMs`, one at a time: a burst of up
+ * to `limit` goes at once, and a long one keeps to `limit` per window. Past it, a caller waits
+ * for the next call to refill. Callers take turns in order, so none is starved. One per client:
+ * in the app, one per server instance (docs/decisions.md, osu!path 011 and 013).
  */
 export function createRateLimiter(options: {
   limit: number;
@@ -11,18 +12,21 @@ export function createRateLimiter(options: {
 }) {
   const now = options.now ?? Date.now;
   const sleep = options.sleep ?? ((ms: number) => new Promise((done) => setTimeout(done, ms)));
-  const starts: number[] = [];
+  const perMs = options.limit / options.windowMs;
+  let tokens = options.limit;
+  let updated = now();
   let queue: Promise<void> = Promise.resolve();
 
   async function take() {
     for (;;) {
       const time = now();
-      while (starts.length > 0 && starts[0]! <= time - options.windowMs) starts.shift();
-      if (starts.length < options.limit) {
-        starts.push(time);
+      tokens = Math.min(options.limit, tokens + (time - updated) * perMs);
+      updated = time;
+      if (tokens >= 1) {
+        tokens -= 1;
         return;
       }
-      await sleep(starts[0]! + options.windowMs - time);
+      await sleep(Math.ceil((1 - tokens) / perMs));
     }
   }
 

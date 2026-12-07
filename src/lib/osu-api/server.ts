@@ -45,7 +45,8 @@ const cached = {
   best: forDays('best', 1),
   mostPlayed: forDays('most-played', 1),
   ranking: forDays('ranking', 1),
-  attributes: forDays('attributes', 7),
+  // A ranked map's stars almost never change: the cost is paid once (osu!path 013).
+  attributes: forDays('attributes', 30),
 };
 
 export const osu: OsuApi = {
@@ -79,7 +80,7 @@ export const osu: OsuApi = {
     cached.ranking.keyParts,
     cached.ranking.options,
   ),
-  /** A beatmap's attributes with some mods don't change: a week, whatever the token. */
+  /** A beatmap's attributes with some mods: 30 days, whatever the token. */
   getBeatmapAttributes: unstable_cache(
     (beatmapId: number, mods: string[]) => client.getBeatmapAttributes(beatmapId, mods),
     cached.attributes.keyParts,
