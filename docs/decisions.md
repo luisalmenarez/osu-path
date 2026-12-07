@@ -10,7 +10,129 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 024 · "Descargar todos" pregunta una sola vez: carpeta en Chromium, un .zip en los demás; reemplaza en parte a 020 (dic 2026)
+## osu!path 027 · Fondo y anillos sin repintar: grano PNG fijo y animaciones infinitas en la GPU (dic 2026)
+
+**Contexto.** El sitio publicado parpadeaba, rápido y corto, al hacer scroll y también en reposo.
+Trazas de Performance en Chrome (pantalla de 120 Hz, 1440 px) en producción:
+
+- **En reposo**, /u/AlmeisZ hacía un recálculo de estilo, un layout y un raster en cada cuadro
+  (1280 en 10,8 s). La causa: el anillo de aproximación del logo (y los del inicio y de la tarjeta
+  del puesto) animaba `transform` y `opacity` sobre un `<circle>` de SVG. Chrome no lleva a la GPU
+  la animación de ningún elemento SVG, ni siquiera del `<svg>` raíz, así que la corre en el hilo
+  principal y repinta. El logo vive dentro del encabezado de vidrio (`backdrop-filter`), que
+  vuelve a desenfocar lo que tiene debajo.
+- **Al hacer scroll**, el grano era un `feTurbulence` de SVG sobre toda la altura de la página
+  (más de 5000 px en /mapas), dentro de la capa del documento. Cada repintado del documento
+  volvía a calcular el ruido. /u/AlmeisZ bajaba a 83 fps, con un cuadro de 218 ms y 14 de más de
+  20 ms.
+
+Las luces de ambiente (degradados radiales) se pintan una vez y no aparecieron en las trazas.
+
+**Decisión.**
+
+- **Grano:** la misma textura PNG de 128 px de la carta (`card/grain.png`, osu!path 010), como
+  utilidad `grain` de `globals.css`, en una capa `fixed` del tamaño de la ventana: el scroll no la
+  repinta. El ruido PNG es opaco y el de `feTurbulence` era translúcido. Para que se vea igual,
+  el token `--grain` baja de 0,07 a 0,022 en oscuro y de 0,035 a 0,011 en claro, medido como la
+  diferencia de luminancia entre píxeles vecinos sobre el fondo (2,39 contra 2,33).
+- **Anillos infinitos:** el anillo animado va en su propio `<svg>`, dentro de un `<span>` que
+  lleva `animate-approach`. Chrome anima una caja HTML en el compositor, sin estilo, layout ni
+  pintura por cuadro. Los anillos quietos siguen en su SVG.
+- **Fuera de pantalla se pausan:** `PauseOffscreen` (`components/shared`, con el hook
+  `use-pause-offscreen`) marca su caja con `data-offscreen` mientras no se ve, con un
+  `IntersectionObserver`. Una regla de `globals.css` fuera de las capas pone
+  `animation-play-state: paused` (dentro de una capa, el shorthand `animation` de las utilidades
+  la devolvía a `running`). La usan la ilustración del inicio, la tarjeta del puesto y el
+  medallón de la comparación. El logo no la necesita: el encabezado siempre está a la vista.
+- **Encabezado:** se queda con su `backdrop-filter`. Sin la animación del logo y sin el ruido
+  debajo, ya no fuerza repintados en reposo.
+- **Menos movimiento:** la regla de `prefers-reduced-motion` suma `animation-iteration-count: 1`.
+  Un anillo infinito de 0,01 ms mostraba un cuadro al azar en cada repintado.
+- **Prueba:** `tests/e2e/repaint.spec.ts` revisa que no haya `feTurbulence` ni animaciones
+  infinitas sobre elementos SVG, y que el anillo de la tarjeta del puesto se pause fuera de
+  pantalla y vuelva a correr al verse. Falla contra el main anterior.
+
+**Consecuencia.**
+
+- Medido en Chrome real con la build de producción, antes en producción y después en local:
+  - **/u/AlmeisZ en reposo:** de unos 118 commits por segundo, cada uno con layout y raster, a
+    unos 16, sin layout ni raster.
+  - **/u/AlmeisZ con scroll:** de 83 a 124 fps; el peor cuadro, de 218 a 15 ms.
+  - **/mapas en reposo:** sin layout ni raster (antes, uno de cada uno por cuadro).
+  - **/mapas con scroll:** se queda en 120 fps; el peor cuadro, de 26 a 16 ms; los rasters, de
+    764 a 196.
+- Una animación infinita nueva va sobre una caja HTML, nunca sobre un elemento SVG, y dentro de
+  `PauseOffscreen` si puede salir de la pantalla.
+- El grano ya no es ruido continuo: la textura se repite cada 128 px, como en la carta.
+
+## osu!path 026 · Navegación: "mi perfil" en una cookie, migas de pan y pestañas del jugador (dic 2026)
+
+**Contexto.** Con perfil, cercanos, comparación y catálogo, el sitio ya es una app: cuesta saber
+dónde se está, volver un nivel y tener a mano el propio perfil. No hay cuentas (osu!path 015), y
+la página de cada jugador repetía botones sueltos ("Jugadores cercanos y meta", "Volver al
+perfil", "Todos los mapas").
+
+**Decisión.**
+
+- **"Mi perfil" sin cuentas:**
+  - "Este soy yo" en la carta del jugador guarda una cookie `osu-path-me` con `id:nombre` (un
+    año, `httpOnly`, `sameSite: lax`). Nada más: ni datos personales ni nada de osu!. Es una
+    preferencia, como el idioma: cualquiera puede decir que es cualquiera, y no abre nada que no
+    sea público.
+  - La escriben dos Server Actions (`features/me/actions.ts`): `rememberMe`, con el formulario
+    validado por Zod, y `forgetMe`. Al ser la acción de un `<form>`, Next devuelve la página ya
+    con el encabezado nuevo en la misma respuesta, y funciona sin JavaScript.
+  - Con "mi perfil", el encabezado muestra el avatar y el nombre (en el celular, solo el avatar).
+    Al tocarlo se abre un menú con Mi perfil, Cercanos y meta, Compararme con… y "Dejar de ser
+    este jugador". Es una divulgación (botón con `aria-expanded` y una `nav` de links), no un
+    `role="menu"`, porque son links de navegación. Se cierra con Escape (el foco vuelve al botón),
+    al tocar afuera o al elegir. En el celular ocupa el ancho de la pantalla debajo del
+    encabezado.
+  - En la carta del jugador guardado, el botón dice "Eres tú" y no hace nada. Salir se hace desde
+    el menú.
+  - Los links del menú usan el nombre guardado. Si el jugador se cambia el nombre, osu! todavía
+    lo encuentra por el viejo, y volver a tocar "Este soy yo" lo actualiza.
+  - **Unificada con "Para mi nivel"** (osu!path 024): `/mapas` usa "mi perfil" cuando existe, y
+    si no, el último jugador buscado (la cookie `osu-path-player` del proxy, que se queda para
+    quien no ha dicho quién es).
+  - El encabezado (`components/layouts`) lee la cookie y compone el menú del feature `me`, como
+    lo haría `app/`. La carta del perfil no importa de `me`: recibe el botón como `action`, y lo
+    compone la página.
+- **Migas de pan** en toda página que no sea el inicio (`components/layouts/site/Breadcrumbs.tsx`):
+  - Ejemplos: Inicio › AlmeisZ › Cercanos y meta; Inicio › Mapas › Monochrome Butterfly;
+    Inicio › Comparar › AlmeisZ vs SCT_WyZN. Desde la pestaña Comparar de un jugador:
+    Inicio › AlmeisZ › Comparar.
+  - Marcado accesible: `nav` con `aria-label` ("Migas de pan" o "Breadcrumb"), una lista
+    ordenada, y la página actual sin link y con `aria-current="page"`.
+  - Para buscadores, el mismo camino como `BreadcrumbList` de schema.org en JSON-LD, con
+    direcciones absolutas desde `SITE_URL` (`src/lib/breadcrumbs.ts`, con pruebas). El JSON se
+    escapa para que un nombre con `</script>` no cierre la etiqueta. Es un bloque de datos: el
+    navegador no lo ejecuta, y el CSP no se queja (lo vigila `csp-guard` en los E2E).
+  - En el celular queda solo "‹ [nivel anterior]", con área táctil de 44 px.
+  - Reemplazan a "Todos los mapas" de la página del mapa.
+- **Pestañas del jugador:** Resumen | Cercanos y meta | Comparar, en `/u/[usuario]`,
+  `/u/[usuario]/cercanos`, `/comparar?a=[usuario]` y `/comparar/[a]/[b]` (las del primero).
+  - Son links entre páginas, con `aria-current="page"` en la actual. No son `role="tab"`: no
+    cambian un panel dentro de la página. Usan el mismo control segmentado que el orden del
+    catálogo.
+  - "Comparar" abre el formulario de dos jugadores con el primero ya escrito. La página
+    `/comparar?a=…` muestra las pestañas de ese jugador.
+  - Reemplazan a "Jugadores cercanos y meta" de la carta (su lugar lo toma "Este soy yo") y a
+    "Volver al perfil" de cercanos. "Compararme con…" del perfil se queda: es un formulario, no un
+    botón suelto.
+- El avatar con inicial de respaldo pasa de `features/ladder` a `components/shared/Avatar.tsx`,
+  porque ahora también lo usa el encabezado.
+
+**Consecuencia.**
+
+- Siempre se sabe dónde se está y se vuelve un nivel con un toque, también en el celular.
+- "Mi perfil" vive en un solo navegador. En otro dispositivo hay que volver a decir quién se es.
+- Las páginas con encabezado leen una cookie más, pero ya se renderizaban por petición por el
+  nonce del CSP, así que no cambia la caché.
+- La página de carga del jugador trae su propio encabezado. Si se abre el menú mientras carga,
+  se cierra cuando llega la página.
+
+## osu!path 025 · "Descargar todos" pregunta una sola vez: carpeta en Chromium, un .zip en los demás; reemplaza en parte a 020 (dic 2026)
 
 **Contexto.** "Descargar todos" (osu!path 020) guardaba cada `.osz` con un link `blob:`. Con el
 navegador configurado para preguntar dónde guardar, una lista de 20 mapas abría 20 diálogos.
@@ -51,6 +173,58 @@ memoria crece con la lista (unos 10 a 30 MB por set) hasta guardar, y cambiar de
 página pierde lo bajado sin guardar. Si la persona elige la carpeta Songs, osu! (stable) importa
 los `.osz` al abrirse o con F5; osu!lazer los importa arrastrándolos. Si Safari o Firefox suman
 `showDirectoryPicker`, toman el camino de la carpeta sin cambiar nada.
+
+## osu!path 024 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
+
+**Contexto.** Con el catálogo (osu!path 021) hay algo que recorrer sin buscar a un jugador. Hacen
+falta una página para filtrarlo y otra por mapa, con el mismo sistema de diseño y en los dos
+idiomas.
+
+**Decisión.**
+
+- **Rutas:** `/mapas` y `/mapas/[setId]`, y en inglés `/en/mapas`, con el mismo segmento en los
+  dos idiomas como `/u` (osu!path 014). Traducir el segmento (`/en/maps`) pedía reescrituras en
+  el proxy por una sola palabra. El encabezado lleva un link "Mapas" (solo el ícono en el
+  celular, para que quepa en una fila).
+- **Filtros en la URL**, para compartirlos (`?min=4.8&max=5.3&mods=dt&orden=pp`):
+  - Estrellas con mods, BPM efectivo y duración (`m:ss` o segundos) como rangos; mods (sin mods,
+    DT, HR o HD); habilidad (más aim y más speed pasados los cuartiles de los mapas, 0,651 y
+    0,586, como el siguiente paso; más largos desde 2:00); orden por popularidad (tops, luego
+    pp), estrellas o pp; y `pagina` de 48 en 48.
+  - `features/maps/schema.ts` los valida con Zod. Un valor que no se entiende se ignora, sin
+    error, así un link editado a mano igual muestra el catálogo.
+  - El formulario es un GET, así que funciona sin JavaScript. Con JavaScript deja fuera de la
+    URL los campos vacíos, y una píldora de mods o de habilidad aplica de una vez. En el celular
+    los filtros se pliegan detrás de un botón con cuántos hay puestos.
+- **Se filtra en memoria** (`features/maps/rules.ts`, funciones puras con sus pruebas): la página
+  lee el catálogo entero en cada visita (566 filas hoy), y "más aim" es una razón entre dos
+  columnas que Prisma no expresa. Pasadas unas 20 000 filas, el filtro va a SQL (un
+  `shortcut:` en `maps-data.ts` lo marca).
+- **Un mapa por set** en la cuadrícula: el primero en el orden elegido, como en las listas.
+- **"Para mi nivel":** el proxy guarda en una cookie (`osu-path-player`, un año) lo que se buscó
+  en `/u?usuario=…`, igual que guarda el idioma. `/mapas` la valida, lee ese perfil (caché de 15
+  minutos) y muestra un link con su rango cómodo de estrellas, BPM y duración, redondeado hacia
+  afuera, y los mods de su estilo (DT, sin mods o cualquiera). Va en Suspense: un perfil en frío
+  no frena el catálogo. El link nombra al jugador, porque puede ser otro que el visitante buscó.
+- **Página por set:** portada ancha, título, artista y mapper. Sus dificultades con las
+  estrellas de cada combinación de mods; cada una abre su radar y sus cifras (`?b=…&m=DT`). El
+  radar del mapa (aim, speed, BPM y duración) usa las escalas del radar del jugador, que pasan a
+  `src/lib/skill-scales.ts`. También lista los 30 mejores tops con su pp (cada jugador enlaza a
+  su perfil en osu!path), y lleva el link a osu!. Un set que no está en el catálogo dice que aún
+  no lo tenemos y enlaza a osu!.
+- **Las tarjetas de mapa llevan a esta página:** la `MapCard` de las listas (con su botón de
+  descarga) enlaza aquí, y el catálogo, la comparación y el inicio la usan desde `app/`. Las filas de "Tus mejores plays" siguen yendo a osu!,
+  porque las plays 11 a 50 no se miden y no están en el catálogo.
+- **Descarga:** la página del mapa reutiliza el botón de la descarga desde el navegador
+  (osu!path 020) junto al link a osu!.
+
+**Consecuencia.**
+
+- Se puede recorrer el sitio sin buscar a nadie, y una búsqueda con filtros se comparte con el
+  link.
+- Si la base no está, `/mapas` y la página de un mapa muestran que el catálogo no está
+  disponible; el resto del sitio sigue igual.
+- Las pruebas E2E dependen de la semilla del catálogo, que el CI aplica con `db:deploy`.
 
 ## osu!path 023 · La comparación habla con los nombres de los dos jugadores; reemplaza en parte a 018 (dic 2026)
 

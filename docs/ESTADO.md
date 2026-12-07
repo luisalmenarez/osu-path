@@ -173,7 +173,28 @@
 - **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
   imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
   BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
-- **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 024):
+- **Explorar mapas** (ADR osu!path 024):
+  - `/mapas` (y `/en/mapas`), con un link en el encabezado: cuadrícula de mapas con filtros de
+    estrellas con mods, BPM, duración, mods y habilidad, y orden por popularidad, estrellas o pp.
+    Los filtros van en la URL.
+  - "Para mi nivel" aplica el rango cómodo del último jugador buscado.
+  - `/mapas/[set]`: portada, dificultades con estrellas por mods, radar del mapa con las escalas
+    del jugador, en qué tops aparece y con cuánto pp, el botón de descarga y el link a osu!.
+  - Las tarjetas de mapa de las listas llevan a esa página.
+
+- **Navegación** (ADR osu!path 026):
+  - "Este soy yo" en la carta guarda al jugador en una cookie (solo ID y nombre). El encabezado
+    muestra su avatar y un menú con Mi perfil, Cercanos y meta, Compararme con… y "Dejar de ser
+    este jugador". En su propia carta dice "Eres tú". "Para mi nivel" usa ese jugador si existe.
+  - Migas de pan en toda página que no sea el inicio, con `BreadcrumbList` para buscadores. En
+    el celular quedan como "‹ nivel anterior".
+  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador. Salen los botones
+    "Jugadores cercanos y meta", "Volver al perfil" y "Todos los mapas".
+- **Sin parpadeo** (ADR osu!path 027): el grano pasa a la textura PNG de la carta en una capa fija,
+  y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
+  fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
+  en reposo.
+- **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 025):
   - Chromium pide la carpeta una vez y escribe cada `.osz` apenas llega; los demás bajan en
     segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).
   - Progreso con el tamaño ("Bajando 3 de 20 · 45 MB"), cancelar, y los que fallan listados con su

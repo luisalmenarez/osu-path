@@ -1,8 +1,10 @@
 import { CloudOff } from 'lucide-react';
 
+import { mapPath } from '@/config/routes';
 import { getRivalMaps } from '@/features/recommendations/recommendations-data';
 import type { PlayerContext, RivalPlay } from '@/features/recommendations/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
+import { localePath } from '@/lib/i18n/locales';
 
 import { MapCard } from './MapCard';
 
@@ -54,7 +56,10 @@ export async function RivalMaps({
               map={{
                 key: map.key,
                 setId: map.setId,
-                beatmapId: map.beatmapId,
+                href: localePath(
+                  messages.locale,
+                  mapPath(map.setId, { id: map.beatmapId, mods: map.mods.join('') }),
+                ),
                 title: map.title,
                 version: map.version,
                 mods: map.mods,

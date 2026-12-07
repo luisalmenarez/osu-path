@@ -1,17 +1,13 @@
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-
+import { Avatar } from '@/components/shared/Avatar';
+import { PauseOffscreen } from '@/components/shared/PauseOffscreen';
 import type { Messages } from '@/lib/i18n/dictionaries';
-
-import { Avatar } from './Avatar';
 
 const eyebrow = 'text-xs font-extrabold tracking-[.08em] uppercase';
 
-/** Who the page is about and their place in the country, with the way back to their profile. */
+/** Who the page is about and their place in the country (their tabs lead back to the profile). */
 export function PlaceCard({
   player,
   country,
-  profileHref,
   messages: { t, f },
 }: {
   player: {
@@ -23,7 +19,6 @@ export function PlaceCard({
     pp: number;
   };
   country: string;
-  profileHref: string;
   messages: Messages;
 }) {
   return (
@@ -32,25 +27,30 @@ export function PlaceCard({
       className='gradient-border relative flex animate-rise flex-col gap-6 overflow-hidden rounded-card p-6 shadow-[var(--tile-shadow),0_40px_100px_-40px_var(--glow-primary)] sm:p-7 min-[1001px]:col-span-5'
     >
       {/* osu!'s approach circles, closing in on the rank. */}
-      <svg
-        aria-hidden
-        width='260'
-        height='260'
-        viewBox='0 0 300 300'
-        className='pointer-events-none absolute -right-[70px] -bottom-[80px] opacity-[.3]'
-      >
-        <circle cx='150' cy='150' r='140' fill='none' stroke='var(--primary)' strokeWidth='3' />
-        <circle cx='150' cy='150' r='96' fill='none' stroke='var(--highlight)' strokeWidth='3' />
-        <circle
-          cx='150'
-          cy='150'
-          r='52'
-          fill='none'
-          stroke='var(--primary)'
-          strokeWidth='3'
-          className='origin-center animate-approach [transform-box:fill-box]'
-        />
-      </svg>
+      <PauseOffscreen className='pointer-events-none absolute -right-[70px] -bottom-[80px] size-[260px] opacity-[.3]'>
+        <svg
+          aria-hidden
+          width='260'
+          height='260'
+          viewBox='0 0 300 300'
+          className='absolute inset-0'
+        >
+          <circle cx='150' cy='150' r='140' fill='none' stroke='var(--primary)' strokeWidth='3' />
+          <circle cx='150' cy='150' r='96' fill='none' stroke='var(--highlight)' strokeWidth='3' />
+        </svg>
+        {/* On an HTML box of its own, so the GPU runs the ring (osu!path 027). */}
+        <span className='absolute inset-0 animate-approach'>
+          <svg
+            aria-hidden
+            width='260'
+            height='260'
+            viewBox='0 0 300 300'
+            className='absolute inset-0'
+          >
+            <circle cx='150' cy='150' r='52' fill='none' stroke='var(--primary)' strokeWidth='3' />
+          </svg>
+        </span>
+      </PauseOffscreen>
       <div className='flex items-center gap-4'>
         <span className='rounded-full bg-brand p-[3px] shadow-[0_0_28px_var(--glow-primary)]'>
           <Avatar src={player.avatarUrl} name={player.username} size={68} />
@@ -95,13 +95,6 @@ export function PlaceCard({
           </div>
         ))}
       </dl>
-      <Link
-        href={profileHref}
-        className='glass relative mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-border px-[18px] text-[15px] font-extrabold text-foreground no-underline hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
-      >
-        <ArrowLeft aria-hidden className='size-4' />
-        {t.ladder.back}
-      </Link>
     </section>
   );
 }

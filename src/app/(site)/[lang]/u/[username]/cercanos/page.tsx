@@ -2,6 +2,8 @@ import { CloudOff, Crown, UserRoundX } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
+import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { StateTile } from '@/components/shared/StateTile';
 import { playerNearbyPath, playerPath } from '@/config/routes';
@@ -119,6 +121,12 @@ export default async function NearbyPage({
   const result = query.success
     ? await getPlayerProfile(query.data)
     : { status: 'not-found' as const };
+  const name =
+    result.status === 'ok' || result.status === 'few-scores'
+      ? result.player.username
+      : query.success
+        ? query.data
+        : username;
   const countryRank = result.status === 'ok' ? (result.player.country_rank ?? null) : null;
   const asked = goalParamSchema.safeParse(meta);
   // Without a goal in the URL (or with one that isn't above the player), the realistic one.
@@ -132,13 +140,24 @@ export default async function NearbyPage({
       <SiteHeader locale={locale} path={playerNearbyPath(query.success ? query.data : username)}>
         <PlayerSearch variant='header' locale={locale} />
       </SiteHeader>
-      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-9 pb-[72px] sm:px-8'>
+      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-6 pb-[72px] sm:px-8'>
+        <div className='flex flex-col gap-4'>
+          <Breadcrumbs
+            locale={locale}
+            trail={[
+              { label: name, href: localePath(locale, playerPath(name)) },
+              { label: t.nav.nearby, href: localePath(locale, playerNearbyPath(name)) },
+            ]}
+          />
+          {result.status === 'ok' ? (
+            <PlayerTabs locale={locale} name={name} current='nearby' />
+          ) : null}
+        </div>
         {result.status === 'ok' ? (
           <div className='grid grid-cols-1 gap-4 min-[1001px]:grid-cols-12'>
             <PlaceCard
               player={{ ...result.player, countryRank }}
               country={f.country(result.player.countryCode)}
-              profileHref={localePath(locale, playerPath(result.player.username))}
               messages={messages}
             />
             {countryRank && goal ? (

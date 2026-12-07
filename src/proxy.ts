@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { isSitePath, ROUTES } from '@/config/routes';
+import { isSitePath, PLAYER_COOKIE, ROUTES } from '@/config/routes';
 import {
   contentSecurityPolicy,
   newNonce,
@@ -91,11 +91,27 @@ function routeLocale(request: NextRequest): NextResponse | { locale: Locale; rew
   return { locale: DEFAULT_LOCALE, rewrite: inside };
 }
 
+/**
+ * A search (/u?usuario=…) is remembered for a year, so /mapas can offer that player's level
+ * ("Para mi nivel"). Only the text typed: the page validates it when it reads it.
+ */
+function rememberSearch(request: NextRequest, response: NextResponse) {
+  const query = request.nextUrl.searchParams.get('usuario')?.trim();
+  if (!query || splitLocale(request.nextUrl.pathname).path !== ROUTES.player) return;
+  response.cookies.set(PLAYER_COOKIE, query.slice(0, 200), {
+    path: '/',
+    maxAge: YEAR_SECONDS,
+    sameSite: 'lax',
+  });
+}
+
 /** Every page gets its language (routeLocale) and its Content-Security-Policy. */
 export default function proxy(request: NextRequest): NextResponse {
   const routed = routeLocale(request);
-  if (routed instanceof NextResponse) return routed;
-  return withPolicy(request, routed.locale, routed.rewrite);
+  const response =
+    routed instanceof NextResponse ? routed : withPolicy(request, routed.locale, routed.rewrite);
+  rememberSearch(request, response);
+  return response;
 }
 
 export const config = {

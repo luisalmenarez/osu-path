@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { OsuAttributes } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 import { scoreSchema } from '@/lib/osu-api/schema';
+import { SCALES } from '@/lib/skill-scales';
 
 import {
   aimShareTable,
@@ -13,7 +14,6 @@ import {
   nextStep,
   type Play,
   radarAxes,
-  SCALES,
   spanOnScale,
   starEstimator,
   toPlay,

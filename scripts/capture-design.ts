@@ -1,7 +1,9 @@
 /*
  * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page, their
- * nearby players and AlmeisZ vs SCT_WyZN at 1440 and 390 px, dark and light, and in English (dark), plus the comparison's
- * Open Graph image. Run against the app with the osu! snapshot:
+ * nearby players, AlmeisZ vs SCT_WyZN, the map catalog and a map's page at 1440 and 390 px, dark
+ * and light, and in English (dark), plus the comparison's Open Graph image. "mi-perfil" is AlmeisZ's
+ * page with "mi perfil" saved and its menu open (osu!path 026). The catalog pages
+ * need the database with its seed (bun run db:deploy). Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000] [only captures whose name has this]
  * It fails on console errors and on a page wider than the viewport.
@@ -24,6 +26,7 @@ async function shot(
   width: number,
   theme: 'dark' | 'light',
   locale = 'es-CO',
+  me = false,
 ) {
   if (!name.includes(only)) return;
   // A browser in the page's language, so the proxy doesn't send it to the other one.
@@ -33,6 +36,7 @@ async function shot(
     locale,
   });
   await context.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
+  if (me) await context.addCookies([{ name: 'osu-path-me', value: '33426458:AlmeisZ', url: base }]);
   const page = await context.newPage();
   page.on('console', (m) => {
     if (m.type() === 'error') problems.push(`${name}: ${m.text().slice(0, 200)}`);
@@ -52,6 +56,7 @@ async function shot(
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState('networkidle');
+  if (me) await page.getByRole('banner').getByRole('button', { name: 'AlmeisZ' }).click();
   await page.waitForTimeout(1_500);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -67,11 +72,15 @@ for (const width of [1440, 390]) {
     const suffix = `${theme === 'dark' ? 'oscuro' : 'claro'}-${width}`;
     await shot(`inicio-${suffix}`, '/', width, theme);
     await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
+    await shot(`mi-perfil-${suffix}`, '/u/AlmeisZ', width, theme, 'es-CO', true);
     await shot(`cercanos-${suffix}`, '/u/AlmeisZ/cercanos', width, theme);
     await shot(`comparar-${suffix}`, COMPARE, width, theme);
+    await shot(`mapas-${suffix}`, '/mapas', width, theme);
+    await shot(`mapa-${suffix}`, '/mapas/770300', width, theme);
   }
   await shot(`inicio-en-oscuro-${width}`, '/en', width, 'dark', 'en-US');
   await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');
+  await shot(`mi-perfil-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US', true);
   await shot(`cercanos-en-oscuro-${width}`, '/en/u/AlmeisZ/cercanos', width, 'dark', 'en-US');
   await shot(`comparar-en-oscuro-${width}`, `/en${COMPARE}`, width, 'dark', 'en-US');
 }

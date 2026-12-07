@@ -1,20 +1,23 @@
 'use client';
 
+import Link from 'next/link';
+
 import { CoverArt } from '@/components/shared/CoverArt';
 
 import { DownloadButton } from './DownloadButton';
 
-/** What a card shows of a recommended map. */
+/** What a card shows of a map: a recommended one, or one of the catalog. */
 export type MapCardData = {
   key: string;
   setId: number;
-  beatmapId: number;
+  /** The map's page on osu!path (/mapas/123?b=…), in the page's language. */
+  href: string;
   title: string;
   version: string;
   mods: string[];
   /** Stars with mods, written in the page's language: "4,78★ con mods". */
   stars: string;
-  /** Reference pp, written: "131 pp". */
+  /** Reference pp, written: "131 pp"; empty when no top has it yet. */
   pp: string;
   /** A second chip, by list: the skill it asks ("Speed 41 %") or how many tops have it. */
   chip?: string;
@@ -26,8 +29,9 @@ const chipClass =
 /**
  * A recommended map (docs/design/mockups/jugador.html), with the set's real cover straight from
  * assets.ppy.sh and a gradient over it so the chips read; the generated art if it doesn't load.
- * The card links to the map on osu!; the download button sits on the cover, beside the link and
- * not inside it (a button can't live in a link).
+ * The card opens the map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 024);
+ * the download button sits on the cover, beside the link and not inside it (a button can't live
+ * in a link).
  */
 export function MapCard({
   map,
@@ -41,10 +45,9 @@ export function MapCard({
 }) {
   return (
     <div className='group tile relative flex flex-col overflow-hidden transition-[transform,box-shadow,border-color] duration-250 ease-(--ease-out-soft) hover:-translate-y-1.5 hover:border-primary hover:shadow-[var(--tile-shadow),0_24px_60px_-24px_var(--glow-primary)] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/60'>
-      <a
-        href={`https://osu.ppy.sh/beatmapsets/${map.setId}#osu/${map.beatmapId}`}
-        target='_blank'
-        rel='noreferrer'
+      <Link
+        href={map.href}
+        prefetch={false}
         className='flex flex-1 flex-col text-foreground no-underline focus-visible:outline-none'
       >
         <div className='relative h-[150px] overflow-hidden bg-art'>
@@ -60,10 +63,12 @@ export function MapCard({
           <div className='truncate text-sm text-muted-foreground'>{map.version}</div>
           <div className='mt-2.5 flex items-center justify-between'>
             <span className='text-sm font-extrabold text-highlight'>{map.stars}</span>
-            <span className='font-heading text-2xl font-bold text-primary'>{map.pp}</span>
+            {map.pp ? (
+              <span className='font-heading text-2xl font-bold text-primary'>{map.pp}</span>
+            ) : null}
           </div>
         </div>
-      </a>
+      </Link>
       {downloadable ? (
         <DownloadButton
           setId={map.setId}

@@ -30,7 +30,7 @@ const primary = `${pill} bg-primary text-primary-foreground shadow-[0_8px_24px_-
 
 /**
  * "Descargar todos (N)": the active list's maps not downloaded yet, fetched one after another in
- * the background, with the browser asking only once (osu!path 024): Chromium writes each .osz into
+ * the background, with the browser asking only once (osu!path 025): Chromium writes each .osz into
  * a folder picked in the click; the rest save one .zip at the end. Progress on view, a way to stop,
  * and the maps no mirror gave listed with their direct link. Leaving the tab or the page cancels it.
  */

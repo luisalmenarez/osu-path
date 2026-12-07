@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
+import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
-import { comparePath } from '@/config/routes';
+import { comparePath, ROUTES } from '@/config/routes';
 import { CompareSearch } from '@/features/profile/components/CompareSearch';
 import { CompareState } from '@/features/profile/components/CompareState';
 import { CompareView } from '@/features/profile/components/CompareView';
@@ -63,12 +65,32 @@ export default async function ComparePage({ params }: PageProps<'/[lang]/compara
   const players = await loadPlayers(a, b);
   const [first, second] = players;
   const [one, two] = [first.result, second.result];
+  // The names osu! gives once found; what was typed until then.
+  const [nameA, nameB] = players.map(({ name, result }) =>
+    result.status === 'ok' || result.status === 'few-scores' ? result.player.username : name,
+  ) as [string, string];
   return (
     <>
       <SiteHeader locale={locale} path={comparePath(first.name, second.name)}>
         <PlayerSearch variant='header' locale={locale} />
       </SiteHeader>
-      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-9 pb-[72px] sm:px-8'>
+      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-6 pb-[72px] sm:px-8'>
+        <div className='flex flex-col gap-4'>
+          <Breadcrumbs
+            locale={locale}
+            trail={[
+              { label: messages.t.nav.compare, href: localePath(locale, ROUTES.compare) },
+              {
+                label: messages.t.compare.title(nameA, nameB),
+                href: localePath(locale, comparePath(nameA, nameB)),
+              },
+            ]}
+          />
+          {/* The first player's pages: the comparison is one of them. */}
+          {one.status === 'ok' ? (
+            <PlayerTabs locale={locale} name={nameA} current='compare' />
+          ) : null}
+        </div>
         {one.status !== 'ok' || two.status !== 'ok' || one.player.id === two.player.id ? (
           <>
             <CompareState players={players} messages={messages} />

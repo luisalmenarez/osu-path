@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// The home, a player's page and a comparison in both themes and languages, checked with axe
-// against WCAG 2.2 A and AA. The osu! API answers from the AlmeisZ and SCT_WyZN snapshots
-// (OSU_API_MOCK in playwright.config.ts).
+// The home, a player's page, a comparison, the map catalog and a map's page in both themes and
+// languages, checked with axe against WCAG 2.2 A and AA. The osu! API answers from the AlmeisZ and
+// SCT_WyZN snapshots (OSU_API_MOCK in playwright.config.ts).
 const PAGES = [
   ['inicio', '/'],
   ['jugador', '/u/AlmeisZ'],
@@ -14,6 +15,10 @@ const PAGES = [
   ['cercanos', '/u/AlmeisZ/cercanos'],
   ['nearby', '/en/u/AlmeisZ/cercanos'],
   ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
+  ['mapas', '/mapas'],
+  ['mapa', '/mapas/770300'],
+  ['maps', '/en/mapas'],
+  ['map', '/en/mapas/770300'],
 ] as const;
 const THEMES = ['dark', 'light'] as const;
 
@@ -33,13 +38,37 @@ for (const [name, path] of PAGES) {
       // The comparison's maps stream in after the cards.
       if (path.includes('/comparar/')) await expect(page.locator('[aria-busy]')).toHaveCount(0);
 
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      const found = violations.map(
-        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-      );
-      expect(found).toEqual([]);
+      expect(await axeViolations(page)).toEqual([]);
     });
   }
+}
+
+// With "mi perfil" saved (osu!path 026): the header's avatar, its menu open, and "Eres tú".
+for (const [name, path, menu] of [
+  ['jugador con mi perfil', '/u/AlmeisZ', 'Mi perfil'],
+  ['player with my profile', '/en/u/AlmeisZ', 'My profile'],
+] as const) {
+  for (const theme of THEMES) {
+    test(`${name} has no axe violations in the ${theme} theme, with the menu open`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([{ name: 'osu-path-me', value: '33426458:AlmeisZ', url: baseURL! }]);
+      await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
+      await expect(page.getByRole('tab').first()).toBeVisible();
+      await page.getByRole('banner').getByRole('button', { name: 'AlmeisZ' }).click();
+      await expect(page.getByRole('navigation', { name: menu })).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+}
+
+async function axeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }

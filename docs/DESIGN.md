@@ -55,7 +55,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 | `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                              |
 | `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                 |
 | `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`                  | Luz de ambiente cian                   |
-| `grain`               | `.035`                                       | `.07`                                   | Opacidad del grano                     |
+| `grain`               | `.011`                                       | `.022`                                  | Opacidad del grano (PNG en mosaico)    |
 | `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                                   | Arte de un mapa sin portada            |
 | `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                                   | Chips y degradado sobre la portada     |
 
@@ -69,6 +69,36 @@ En `/comparar/[a]/[b]` el primer jugador es rosado y el segundo cian en todo: bo
 de su carta, polígono del radar, barras de los rangos y valores. Las cartas se enfrentan (la del
 segundo en espejo desde `md`) con un medallón "vs" en `bg-brand` y el anillo de aproximación del
 logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más. Sin tokens nuevos.
+
+## Catálogo de mapas (`/mapas`)
+
+Sin mockup; sale de las mismas piezas (osu!path 024):
+
+- El título con la palabra clave en `text-gradient` y el conteo de sets en una píldora de vidrio,
+  como el inicio. "Para mi nivel" es un `gradient-border` con glow rosado.
+- Los filtros, en un tile fijo a la izquierda en escritorio y plegados en el celular. Las opciones
+  son píldoras: rosado la elegida, `muted` las demás. El orden es un control segmentado de vidrio.
+- La cuadrícula usa la `MapCard` de las listas, con "En N tops" como chip.
+- La página de un mapa abre con la portada ancha bajo un degradado de `art` a `scrim`, con el
+  título en `art-ink` en los dos temas. Abajo van las dificultades como píldoras de mods con
+  estrellas en cian, un radar de cuatro ejes con el estilo del radar del jugador y los tops en
+  filas `muted` con el pp en rosado.
+
+## Navegación
+
+Sin mockup; sale de las mismas piezas (osu!path 026):
+
+- **Migas de pan:** texto de 14 px en `muted-foreground`, con chevrones suaves y la página actual
+  en `foreground`, arriba del contenido. En el celular quedan como "‹ nivel anterior".
+- **Pestañas del jugador:** el control segmentado de vidrio del orden del catálogo, con la actual
+  en rosado y glow.
+- **"Mi perfil":** en el encabezado, el avatar en un anillo `bg-brand`, junto al nombre en una
+  píldora `muted`, con borde rosado al abrir. El menú es un panel opaco `popover` (el vidrio dejaba
+  leer lo de atrás), con íconos rosados y la salida en `muted-foreground` bajo una línea.
+- **"Este soy yo" / "Eres tú":** píldora con borde cian, en el lugar donde estaba el link a
+  cercanos.
+
+Sin tokens nuevos.
 
 ## Movimiento
 
