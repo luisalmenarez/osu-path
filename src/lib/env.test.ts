@@ -48,6 +48,22 @@ describe('parseEnv', () => {
     ).toBe('postgresql://a@b/c');
   });
 
+  it("uses each Vercel preview's own address as the site URL, and production's elsewhere", () => {
+    const vercel = { VERCEL_URL: 'osu-path-abc123-team.vercel.app' };
+    expect(parseEnv({ ...VALID, ...vercel, VERCEL_ENV: 'preview' }).SITE_URL).toBe(
+      'https://osu-path-abc123-team.vercel.app',
+    );
+    expect(parseEnv({ ...VALID, ...vercel, VERCEL_ENV: 'production' }).SITE_URL).toBe(
+      'http://localhost:3000',
+    );
+  });
+
+  it('takes a CRON_SECRET of 32 characters or more, or none', () => {
+    expect(parseEnv(VALID).CRON_SECRET).toBeUndefined();
+    expect(() => parseEnv({ ...VALID, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
+    expect(parseEnv({ ...VALID, CRON_SECRET: 'x'.repeat(32) }).CRON_SECRET).toHaveLength(32);
+  });
+
   it('refuses a database URL that is not Postgres', () => {
     expect(() => parseEnv({ ...VALID, DATABASE_URL: 'mysql://x@y/z' })).toThrow(/DATABASE_URL/);
   });

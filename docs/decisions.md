@@ -10,6 +10,41 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 017 · Mantenimiento de producción: cron diario para Supabase y la dirección propia de cada vista previa (dic 2026)
+
+**Contexto.** Supabase (plan gratis) pausa el proyecto tras 7 días sin actividad. Con la base
+pausada falla el limitador compartido (osu!path 016), que cae al balde por instancia, y fallan
+las migraciones del despliegue de producción, que no podría publicar. Además, las vistas previas
+de los PRs tenían `SITE_URL` con la dirección de producción, así que su carta y su imagen de
+vista previa apuntaban a otra versión.
+
+**Decisión.**
+
+- **Cron diario de Vercel** (`vercel.json`, todos los días a las 12:00 UTC, permitido en Hobby):
+  - Llama `GET /api/cron/db-ping`, que hace `SELECT 1`.
+  - La ruta va en la API de Hono (`src/api/routes/cron.ts`) y solo existe con `CRON_SECRET` y una
+    base: sin el secreto, 404.
+  - Vercel manda el secreto como `Authorization: Bearer <CRON_SECRET>`, y la ruta lo compara en
+    tiempo constante.
+  - `CRON_SECRET` es aleatorio (32 bytes), secreto y solo de producción: los crons solo corren
+    ahí.
+- **`SITE_URL` en las vistas previas:** `env.ts` usa la dirección del propio despliegue
+  (`https://${VERCEL_URL}`) cuando `VERCEL_ENV` es `preview`. La variable `SITE_URL` de vista
+  previa se quitó de Vercel; producción y local siguen con la suya.
+- **GitHub, ya público:**
+  - Los workflows de colaboradores externos piden aprobación antes de correr.
+  - Secret scanning con push protection, y alertas y actualizaciones de seguridad de Dependabot.
+    Sin estas últimas, el grupo `security` de `dependabot.yml` no hacía nada.
+  - La regla de `main` sigue igual.
+
+**Consecuencia.**
+
+- La base recibe al menos una consulta al día aunque nadie visite el sitio.
+- Si el cron falla, queda en los logs de Vercel con su 500 (sin detalles internos), y el sitio
+  sigue respondiendo.
+- Las vistas previas siguen protegidas por la autenticación de Vercel: los bots de vista previa
+  de links no las ven, pero la carta descargada y los links internos ya son los de esa versión.
+
 ## osu!path 016 · Publicación en Vercel con Supabase; el limitador de osu! compartido en Postgres (dic 2026)
 
 **Contexto.** El sitio se publica en Vercel (plan Hobby), donde cada función puede correr en
