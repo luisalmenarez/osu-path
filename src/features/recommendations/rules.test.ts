@@ -150,9 +150,6 @@ describe('lists', () => {
     ];
     const list = styleList(maps, PLAYER);
     expect(list.map((m) => m.key)).toEqual(['middle', 'edge']);
-    expect(list[0]?.reason).toBe(
-      'En tu zona: 5,05★ a 192\u00a0BPM en 0:50, y lo tienen 1 jugador cercano.',
-    );
   });
 
   it('"Robar pp" beats the play to beat up to the ceiling + 0.3★, weighted by the mod family', () => {
@@ -171,9 +168,6 @@ describe('lists', () => {
       'one',
       'nomod-six',
     ]);
-    expect(stealList(maps, PLAYER)[1]?.reason).toBe(
-      'Lo tienen 3 jugadores cercanos con ~120\u00a0pp; tu play #50 da 106\u00a0pp.',
-    );
   });
 
   it('keeps one difficulty per set: the first, which fits the list best', () => {
@@ -193,9 +187,6 @@ describe('lists', () => {
     ];
     const speed = polishList(maps, PLAYER);
     expect(speed.map((m) => m.key)).toEqual(['more-speed', 'a-bit-more']);
-    expect(speed[0]?.reason).toBe(
-      'El 50\u00a0% de su dificultad es speed, más que en los mapas de tu rango, a 4,30★: un poco por debajo de tu zona.',
-    );
     const stamina = polishList(
       [
         rated('long', { setId: 1, stars: 4.3, length: 90 }),
@@ -206,10 +197,6 @@ describe('lists', () => {
     );
     // Short of 8, it loosens 5 s at a time, to 30 s under the median (50 s): 15 s stays out.
     expect(stamina.map((m) => m.key)).toEqual(['long', 'almost']);
-    expect(stamina.map((m) => m.reason.split(',')[1])).toEqual([
-      ' más que tu mediana de 0:50',
-      ' cerca de tu mediana de 0:50',
-    ]);
   });
 
   it('"Para pulir" loosens its margin a point at a time until it has 8, keeping the order', () => {
@@ -228,9 +215,6 @@ describe('lists', () => {
       's36',
       's35',
     ]);
-    expect(list.at(-1)?.reason).toBe(
-      'El 35\u00a0% de su dificultad es speed, cerca del 38\u00a0% de los mapas de tu rango, a 4,30★: un poco por debajo de tu zona.',
-    );
     // With 8 above the reference already, it doesn't loosen.
     const enough = [45, 44, 43, 42, 41, 40, 39, 38.5, 36].map((speed, index) =>
       rated(`s${speed}`, { setId: index, stars: 4.3, aim: 100 - speed, speed }),
@@ -302,20 +286,25 @@ describe('lists', () => {
 });
 
 describe('"Para pulir" in the page', () => {
-  it('puts the skill on each card and compares the list with the maps of the range', () => {
-    expect(polishChip({ aim: 1.5, speed: 1, length: 90 }, PLAYER)).toBe('Speed 40\u00a0%');
-    expect(polishChip({ aim: 1, speed: 1, length: 90 }, { ...PLAYER, skill: 'stamina' })).toBe(
-      'Dura 1:30',
-    );
-    const player = { ...PLAYER, nearby: 40 };
-    expect(listSentence('pulir', [{ aim: 1.44, speed: 1, length: 60 }], player)).toBe(
-      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que los mapas de tu rango: ahí es el 38\u00a0% de la dificultad, y estos mapas llegan al 41\u00a0%.',
-    );
-    // 38,1 % against 37,9 %: the same whole, so one decimal.
-    expect(listSentence('pulir', [{ aim: 1.622, speed: 1, length: 60 }], player)).toContain(
-      'ahí es el 37,9\u00a0% de la dificultad, y estos mapas llegan al 38,1\u00a0%.',
-    );
-    // Loosened: some maps only come close, so it says how far they go.
+  const BAND = { low: 4, high: 4.6 };
+
+  it('gives each card the skill it asks, or its length', () => {
+    expect(polishChip({ aim: 1.5, speed: 1, length: 90 }, PLAYER)).toEqual({
+      key: 'share',
+      values: { skill: 'speed', share: 0.4, reference: 1 - 0.621 },
+    });
+    expect(polishChip({ aim: 1, speed: 1, length: 90 }, { ...PLAYER, skill: 'stamina' })).toEqual({
+      key: 'length',
+      values: { seconds: 90 },
+    });
+  });
+
+  it('says what each list holds, loosened or not, with its values', () => {
+    const player = { ...PLAYER, nearby: 15 };
+    expect(listSentence('pulir', [{ aim: 1.44, speed: 1, length: 60 }], player)).toEqual({
+      key: 'polishMore',
+      values: { band: BAND, skill: 'speed', most: 1 / 2.44, reference: 1 - 0.621 },
+    });
     expect(
       listSentence(
         'pulir',
@@ -325,9 +314,13 @@ describe('"Para pulir" in the page', () => {
         ],
         player,
       ),
-    ).toBe(
-      'Un poco por debajo de tu zona (4,00–4,60★ con mods), los que más speed piden: ahí los mapas de tu rango tienen el 38\u00a0% de la dificultad, y estos van del 35\u00a0% al 45\u00a0%.',
-    );
+    ).toMatchObject({ key: 'polishLoosened', values: { least: 0.35, most: 0.45 } });
+    expect(listSentence('pulir', [], player).key).toBe('polishEmpty');
+    const stamina = { ...player, skill: 'stamina' as const };
+    expect(listSentence('pulir', [{ aim: 1, speed: 1, length: 90 }], stamina)).toEqual({
+      key: 'polishStamina',
+      values: { band: BAND, median: 50 },
+    });
     expect(
       listSentence(
         'pulir',
@@ -335,14 +328,20 @@ describe('"Para pulir" in the page', () => {
           { aim: 1, speed: 1, length: 90 },
           { aim: 1, speed: 1, length: 45 },
         ],
-        { ...player, skill: 'stamina' },
+        stamina,
       ),
-    ).toBe(
-      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y de duración cercana o mayor que la mediana de tu top (0:50): van de 0:45 a 1:30, para sostener tu nivel más tiempo.',
-    );
-    expect(listSentence('robar', [], player)).toBe(
-      'Del top de los 40 jugadores justo encima de ti en tu país. Dan más que tu play #50 (106\u00a0pp) y llegan hasta tu techo + 0,3★; primero los de los mods que más juegas.',
-    );
+    ).toEqual({
+      key: 'polishStaminaLoosened',
+      values: { band: BAND, median: 50, shortest: 45, longest: 90 },
+    });
+    expect(listSentence('estilo', [], player)).toEqual({
+      key: 'style',
+      values: { style: 'dt', zone: PLAYER.comfort },
+    });
+    expect(listSentence('robar', [], player)).toEqual({
+      key: 'steal',
+      values: { nearby: 15, ppToBeat: 106, reach: 0.3 },
+    });
   });
 });
 

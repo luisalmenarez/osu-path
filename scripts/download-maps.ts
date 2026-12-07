@@ -17,7 +17,9 @@ import { parseArgs } from 'node:util';
 
 import { loadProfile } from '../src/features/profile/load-profile';
 import { LIST_KEYS, listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
-import { decimal, integer } from '../src/lib/format';
+import { formatFor } from '../src/lib/format';
+
+const f = formatFor('es'); // the script speaks Spanish, like its messages
 import { plainApi } from '../src/lib/osu-api/api';
 import { createOsuClient } from '../src/lib/osu-api/client';
 
@@ -69,7 +71,7 @@ async function setsOfList(username: string, list: string): Promise<Map<number, s
   for (const map of maps) {
     const mods = map.mods.join('') || 'NM';
     console.log(
-      `  ${map.artist} - ${map.title} [${map.version}] +${mods} · ${decimal.format(map.stars)}★ · ~${integer.format(map.refPp)} pp`,
+      `  ${map.artist} - ${map.title} [${map.version}] +${mods} · ${f.stars(map.stars)} · ~${f.pp(map.refPp)}`,
     );
   }
   return new Map(maps.map((map) => [map.setId, `${map.artist} - ${map.title}`]));

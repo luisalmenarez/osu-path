@@ -1,17 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  countryName,
-  decimal,
-  duration,
-  formatBpm,
-  formatPercent,
-  formatPp,
-  formatRank,
-  formatStars,
-  sharePercents,
-  sharesText,
-} from './format';
+import { duration, formatFor } from './format';
+
+const es = formatFor('es');
+const en = formatFor('en');
 
 describe('duration', () => {
   it('rounds to the second before splitting minutes and seconds', () => {
@@ -25,38 +17,40 @@ describe('duration', () => {
   });
 });
 
-describe('units', () => {
-  it('joins the number and its unit with a no-break space, so a line never splits them', () => {
-    expect(formatPercent(39)).toBe('39\u00a0%');
-    expect(formatPercent(97.7, decimal)).toBe('97,70\u00a0%');
-    expect(formatPp(3137)).toBe('3.137\u00a0pp');
-    expect(formatBpm(193)).toBe('193\u00a0BPM');
-    expect(formatStars(4.78)).toBe('4,78★');
+describe('formatFor', () => {
+  it('writes numbers as each language does, with a no-break space before the unit', () => {
+    expect([es.pp(3137), en.pp(3137)]).toEqual(['3.137\u00a0pp', '3,137\u00a0pp']);
+    expect([es.percent(97.7, 2), en.percent(97.7, 2)]).toEqual(['97,70\u00a0%', '97.70%']);
+    expect([es.bpm(193), en.bpm(193)]).toEqual(['193\u00a0BPM', '193\u00a0BPM']);
+    expect([es.stars(4.78), en.stars(4.78)]).toEqual(['4,78★', '4.78★']);
+    expect([es.starsRange(4.8, 5.3), en.starsRange(4.8, 5.3)]).toEqual([
+      '4,80–5,30★',
+      '4.80–5.30★',
+    ]);
+    expect([es.decimal(5.091), en.integer(290872)]).toEqual(['5,09', '290,872']);
   });
-});
 
-describe('ranks and countries', () => {
   it('writes a rank with its sign, or a dash without one', () => {
-    // eslint-disable-next-line no-restricted-syntax -- ranks, not hex colors
-    expect([971, 290872, null, undefined].map(formatRank)).toEqual(['#971', '#290.872', '—', '—']);
+    expect([es.rank(290872), en.rank(290872), es.rank(null)]).toEqual([
+      '#290.872',
+      '#290,872',
+      '—',
+    ]);
   });
 
-  it('names the country in es-CO, or keeps the code', () => {
-    expect(countryName('CO')).toBe('Colombia');
-    expect(countryName('not a code')).toBe('not a code');
+  it('names the country in the language, or keeps the code', () => {
+    expect([es.country('CO'), en.country('CO'), es.country('DE')]).toEqual([
+      'Colombia',
+      'Colombia',
+      'Alemania',
+    ]);
+    expect(en.country('DE')).toBe('Germany');
+    expect(es.country('not a code')).toBe('not a code');
   });
-});
 
-describe('sharePercents', () => {
-  it('shows one decimal only when the two shares round to the same whole', () => {
-    expect(sharePercents(0.41, 0.39)).toEqual(['41\u00a0%', '39\u00a0%']);
-    expect(sharePercents(0.394, 0.39)).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
-  });
-});
-
-describe('sharesText', () => {
-  it('uses one decimal for all when any two round to the same whole', () => {
-    expect(sharesText([0.35, 0.45, 0.379])).toEqual(['35\u00a0%', '45\u00a0%', '38\u00a0%']);
-    expect(sharesText([0.376, 0.45, 0.379])).toEqual(['37,6\u00a0%', '45,0\u00a0%', '37,9\u00a0%']);
+  it('shows shares whole, or all with one decimal when two round to the same whole', () => {
+    expect(es.shares([0.41, 0.39])).toEqual(['41\u00a0%', '39\u00a0%']);
+    expect(es.shares([0.394, 0.39])).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
+    expect(en.shares([0.376, 0.45, 0.379])).toEqual(['37.6%', '45.0%', '37.9%']);
   });
 });

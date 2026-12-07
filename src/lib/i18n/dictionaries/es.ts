@@ -1,0 +1,190 @@
+import type { Format } from '@/lib/format';
+import type { ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+
+/*
+ * Every text of the site in Spanish (es-CO), the default language. en.ts has the same keys
+ * (dictionaries.test.ts checks it). osu! terms stay as they are: pp, aim, speed, stamina, DT, HD,
+ * HR, nomod.
+ */
+
+const below = (band: NumberRange, f: Format) =>
+  `Un poco por debajo de tu zona (${f.starsRange(band.low, band.high)} con mods)`;
+
+export const es = {
+  site: {
+    description: 'Mapas de osu! para tu estilo, para pulir lo que te falta y para robar pp.',
+    footer:
+      'osu!path es un proyecto de código abierto de la comunidad. Datos de la API pública de osu!. No está afiliado a osu! ni a ppy.',
+    language: 'Idioma',
+    themeToLight: 'Cambiar a tema claro',
+    themeToDark: 'Cambiar a tema oscuro',
+  },
+  home: {
+    howItWorks: 'Cómo funciona',
+    badge: 'Para jugadores de osu!standard',
+    title: 'Descubre qué mapa jugar para ',
+    titleHighlight: 'subir tu pp',
+    intro:
+      'Leemos tu perfil, entendemos cómo juegas y te damos mapas nuevos: de tu estilo, para pulir lo que te falta y los que farmean los jugadores cerca de tu puesto.',
+    linkHint: 'También puedes pegar el link de tu perfil.',
+    tryWith: 'O prueba con',
+    steps: [
+      {
+        title: 'Leemos tu top 100',
+        text: 'Tus mejores plays dicen si eres de DT o nomod, en qué estrellas y BPM rindes, y si tu fuerte es el aim o el speed.',
+      },
+      {
+        title: 'Miramos a quienes están cerca',
+        text: 'Revisamos el top de los jugadores de tu país justo por encima de ti y sacamos los mapas que tú no has jugado.',
+      },
+      {
+        title: 'Te damos tu ruta',
+        text: 'Tres listas con la dificultad y los mods exactos: para tu estilo, para pulir lo que te falta y para robar pp.',
+      },
+    ],
+  },
+  search: {
+    label: 'Escribe tu usuario de osu!',
+    submit: 'Ver mi ruta',
+    headerLabel: 'Buscar jugador',
+    headerPlaceholder: 'Busca otro jugador',
+  },
+  style: { dt: 'Jugador de DT', nomod: 'Jugador nomod', mixed: 'Mixto' },
+  player: {
+    fallbackTitle: 'Jugador',
+    metaDescription: (style: string, pp: string) =>
+      `${style} con ${pp}. Su carta y los mapas para su estilo, para pulir y para robar pp en osu!path.`,
+    loading: 'Cargando el perfil…',
+    notFound: {
+      title: 'No encontramos a ese jugador',
+      text: 'Revisa cómo se escribe el usuario de osu!, o pega el link de su perfil.',
+    },
+    unavailable: {
+      title: 'osu! no responde',
+      text: 'No pudimos consultar la API de osu!. Intenta de nuevo en unos minutos.',
+    },
+    fewScores: {
+      title: 'Aún no hay suficientes plays',
+      text: (name: string) =>
+        `${name} necesita al menos 10 scores en su top para que podamos leer su estilo.`,
+    },
+    profile: 'Tu perfil',
+    skills: 'Tus habilidades',
+    nextStep: 'Tu siguiente paso',
+    nextStepLink: 'Ver mapas para pulir',
+    ranges: { stars: 'Estrellas con mods', bpm: 'BPM efectivo', length: 'Duración' },
+    ceiling: 'Tu techo',
+    top10: (stars: string) => `Top 10: ${stars} con mods`,
+    topPlays: 'Tus mejores plays',
+    performance: 'Performance',
+    countryRank: (country: string) => `Puesto en ${country}`,
+    globalRank: 'Puesto global',
+    accuracy: 'Precisión',
+    playStyle: 'Estilo de juego',
+    styleBars: { dt: 'DT / NC', hd: 'HD', noSpeed: 'Sin mods de velocidad', hr: 'HR' },
+    download: 'Descargar mi carta',
+    share: 'Compartir',
+    shareTitle: (name: string) => `${name} en osu!path`,
+    linkCopied: 'Enlace copiado',
+    linkFailed: 'No se pudo copiar el enlace',
+    tapAgain: 'Toca otra vez para compartir',
+  },
+  radar: {
+    axes: { aim: 'Aim', speed: 'Speed', accuracy: 'Precisión', bpm: 'BPM', stamina: 'Stamina' },
+    description: (v: Record<'aim' | 'speed' | 'accuracy' | 'bpm' | 'stamina', string>) =>
+      `Radar: aim ${v.aim}, speed ${v.speed}, precisión ${v.accuracy}, BPM ${v.bpm}, stamina con mapas de ${v.stamina}`,
+  },
+  nextStep: {
+    title: { speed: 'Sube tu speed', aim: 'Sube tu aim', stamina: 'Aguanta mapas más largos' },
+    reason({ key, values }: NextStep, f: Format): string {
+      const [mine, theirs] = f.shares([values.aim, values.reference]);
+      const range = values.stars ? ` (${f.starsRange(values.stars.low, values.stars.high)})` : '';
+      if (key === 'stamina') {
+        return `En tus plays el aim pesa el ${mine} de la dificultad, parejo con el ${theirs} de los mapas de tu rango${range}: el siguiente paso es sostener tu nivel en mapas más largos.`;
+      }
+      return `En tus plays el aim pesa el ${mine} de la dificultad; en los mapas de tu rango${range}, el ${theirs}. Tu ${key} se queda atrás: los mapas que piden más ${key} te dan el siguiente salto.`;
+    },
+  },
+  lists: {
+    title: 'Mapas para ti',
+    tablist: 'Listas de mapas',
+    names: { estilo: 'Para tu estilo', pulir: 'Para pulir', robar: 'Robar pp' },
+    loading:
+      'Estamos leyendo los tops de los jugadores cerca de ti. La primera vez tarda unos segundos.',
+    empty:
+      'Por ahora no hay mapas para esta lista. Vuelve después de unas sesiones: los tops de los jugadores cercanos cambian.',
+    noNearby: {
+      title: 'No hay jugadores por encima en tu país',
+      text: 'Las listas salen del top de los jugadores que están justo encima de ti en el ranking de tu país.',
+    },
+    unavailable: {
+      title: 'No pudimos armar tus listas',
+      text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+    },
+    copy: 'Copiar comando',
+    copied: 'Copiado',
+    copyFailed: 'No se pudo copiar: selecciónalo y cópialo a mano.',
+    withMods: (stars: string) => `${stars} con mods`,
+    holders: (n: number) => `En ${n} ${n === 1 ? 'top' : 'tops'}`,
+    polishChip({ key, values }: PolishChip, f: Format): string {
+      if (key === 'length') return `Dura ${f.duration(values.seconds)}`;
+      const [share = ''] = f.shares([values.share, values.reference]);
+      return `${values.skill === 'aim' ? 'Aim' : 'Speed'} ${share}`;
+    },
+    sentence({ key, values: v }: ListSentence, f: Format): string {
+      switch (key) {
+        case 'style': {
+          const kind = { dt: 'DT', nomod: 'sin mods de velocidad', mixed: 'con cualquier mod' };
+          const zone = v.zone
+            ? `: ${f.starsRange(v.zone.stars.low, v.zone.stars.high)} con mods, BPM ${f.integer(v.zone.bpm.low)}–${f.integer(v.zone.bpm.high)} y ${f.duration(v.zone.length.low)}–${f.duration(v.zone.length.high)}, con un poco de margen`
+            : '';
+          return `Mapas nuevos ${kind[v.style]} dentro de tu rango cómodo${zone}. El pp es la mediana de los jugadores cercanos que lo tienen.`;
+        }
+        case 'polishStamina':
+          return `${below(v.band, f)} y más largos que la mediana de tu top (${f.duration(v.median)}), para sostener tu nivel más tiempo.`;
+        case 'polishStaminaLoosened':
+          return `${below(v.band, f)} y de duración cercana o mayor que la mediana de tu top (${f.duration(v.median)}): van de ${f.duration(v.shortest)} a ${f.duration(v.longest)}, para sostener tu nivel más tiempo.`;
+        case 'polishEmpty': {
+          const [theirs] = f.shares([v.reference, v.reference]);
+          return `${below(v.band, f)} y con más ${v.skill} que los mapas de tu rango, donde es el ${theirs} de la dificultad.`;
+        }
+        case 'polishMore': {
+          const [top, theirs] = f.shares([v.most, v.reference]);
+          return `${below(v.band, f)} y con más ${v.skill} que los mapas de tu rango: ahí es el ${theirs} de la dificultad, y estos mapas llegan al ${top}.`;
+        }
+        case 'polishLoosened': {
+          const [from, to, theirs] = f.shares([v.least, v.most, v.reference]);
+          return `${below(v.band, f)}, los que más ${v.skill} piden: ahí los mapas de tu rango tienen el ${theirs} de la dificultad, y estos van del ${from} al ${to}.`;
+        }
+        case 'steal':
+          return `Del top de los ${v.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${f.pp(v.ppToBeat)}) y llegan hasta tu techo + ${f.stars(v.reach, 1)}; primero los de los mods que más juegas.`;
+      }
+    },
+  },
+  card: {
+    playerCard: 'Carta de jugador',
+    bestPlay: 'Mejor play',
+    starsWithMods: 'Estrellas con mods',
+    bpm: 'BPM efectivo',
+    aimSpeed: 'Aim / Speed',
+    noSpeedChip: 'Sin mods',
+    findYourPath: 'Encuentra tu ruta en osu!path',
+    alt: 'Carta de jugador de osu!path',
+    bannerTitle: 'Descubre qué mapa jugar para subir tu pp',
+    notFound: 'Ese jugador no tiene carta.',
+    unavailable: 'osu! no responde. Intenta de nuevo en unos minutos.',
+  },
+  errors: {
+    notFoundTitle: 'Página no encontrada',
+    notFound: 'Esta página no existe',
+    notFoundText: 'Puede que el enlace esté mal escrito o que la página se haya movido.',
+    goHome: 'Ir al inicio',
+    title: 'Algo salió mal',
+    text: 'No pudimos cargar esta página. Intenta de nuevo en unos segundos.',
+    textWithCode: (code: string) =>
+      `No pudimos cargar esta página. Intenta de nuevo; si sigue fallando, comparte este código: ${code}.`,
+    retry: 'Intentar de nuevo',
+  },
+};
+
+export type Dictionary = typeof es;

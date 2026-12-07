@@ -12,6 +12,8 @@ import {
 } from '@/features/profile/components/card/PlayerCardBanner';
 import { CARD_SIZE, PlayerCardImage } from '@/features/profile/components/card/PlayerCardImage';
 import { env } from '@/lib/env';
+import { getDictionary } from '@/lib/i18n/dictionaries';
+import type { Locale } from '@/lib/i18n/locales';
 
 import { cardContent, imageType, siteAddress } from './card-content';
 import type { getPlayerProfile } from './profile-data';
@@ -64,14 +66,18 @@ async function avatarDataUrl(url: string): Promise<string | null> {
 
 type Ok = Extract<Awaited<ReturnType<typeof getPlayerProfile>>, { status: 'ok' }>;
 
-/** The card (1080 × 1350) or its Open Graph banner (1200 × 630) of a player with a profile. */
+/**
+ * The card (1080 × 1350) or its Open Graph banner (1200 × 630) of a player with a profile, in the
+ * language of the page that asks for it.
+ */
 export async function renderPlayerCard(
   variant: 'card' | 'banner',
   { player, profile }: Pick<Ok, 'player' | 'profile'>,
+  locale: Locale,
   headers?: Record<string, string>,
 ) {
   const props = {
-    content: cardContent(player, profile),
+    content: cardContent(player, profile, getDictionary(locale)),
     avatar: await avatarDataUrl(player.avatarUrl),
     grain: GRAIN,
     site: SITE,
@@ -86,8 +92,9 @@ export async function renderPlayerCard(
 }
 
 /** The Open Graph banner of a page without a card: no such player, or osu! didn't answer. */
-export function renderSiteBanner() {
-  return new ImageResponse(<SiteBanner grain={GRAIN} site={SITE} />, {
+export function renderSiteBanner(locale: Locale) {
+  const { t } = getDictionary(locale);
+  return new ImageResponse(<SiteBanner grain={GRAIN} site={SITE} title={t.card.bannerTitle} />, {
     ...BANNER_SIZE,
     fonts: FONTS,
   });

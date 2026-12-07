@@ -43,6 +43,18 @@ describe('createRateLimiter', () => {
     expect(fromMinute).toHaveLength(60);
   });
 
+  it('lets a bigger burst through when told, and still refills at the limit', async () => {
+    const clock = fakeClock();
+    const limiter = createRateLimiter({ limit: 60, windowMs: 60_000, burst: 80, ...clock });
+    const times: number[] = [];
+    for (let i = 0; i < 82; i += 1) {
+      await limiter.acquire();
+      times.push(clock.now());
+    }
+    expect(times.slice(0, 80).every((time) => time === 0)).toBe(true);
+    expect(times.slice(80)).toEqual([1_000, 2_000]);
+  });
+
   it('refills while idle, up to the limit', async () => {
     const clock = fakeClock();
     const limiter = createRateLimiter({ limit: 2, windowMs: 1_000, ...clock });

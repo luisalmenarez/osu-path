@@ -1,61 +1,78 @@
-/** Numbers and durations as the app shows them, in es-CO. */
-export const integer = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
-export const decimal = new Intl.NumberFormat('es-CO', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+import { LANGUAGE_TAG, type Locale } from '@/lib/i18n/locales';
 
-/** No-break space: a number and its unit never split at the end of a line. */
+/*
+ * Numbers, units and durations as each language writes them: 3.137 pp and 97,70 % in Spanish,
+ * 3,137 pp and 97.70% in English. A number and its unit are joined by a no-break space, so a line
+ * never splits them.
+ */
+
+/** No-break space. */
 export const NBSP = '\u00a0';
-
-/** "61 %": points from 0 to 100, whole unless another format is given. */
-export const formatPercent = (points: number, format: Intl.NumberFormat = integer) =>
-  `${format.format(points)}${NBSP}%`;
-
-/** "3.137 pp". */
-export const formatPp = (value: number) => `${integer.format(value)}${NBSP}pp`;
-
-/** "193 BPM". */
-export const formatBpm = (value: number) => `${integer.format(value)}${NBSP}BPM`;
-
-/** "4,78★": the star goes right after the number, where a line can't break. */
-export const formatStars = (value: number, format: Intl.NumberFormat = decimal) =>
-  `${format.format(value)}★`;
-
-/** Shares (0 to 1) as percents: whole, or with one decimal when two would round to the same whole. */
-export function sharesText(shares: number[]): string[] {
-  const wholes = new Set(shares.map((share) => Math.round(share * 100)));
-  const digits = wholes.size < shares.length ? 1 : 0;
-  const format = new Intl.NumberFormat('es-CO', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
-  return shares.map((share) => formatPercent(share * 100, format));
-}
-
-/** Two shares as percents, as sharesText writes them. */
-export function sharePercents(share: number, other: number): [string, string] {
-  const [first = '', second = ''] = sharesText([share, other]);
-  return [first, second];
-}
-
-/** "#971", or a dash without a rank. */
-export const formatRank = (value: number | null | undefined) =>
-  value == null ? '—' : `#${integer.format(value)}`;
-
-const regions = new Intl.DisplayNames(['es-CO'], { type: 'region' });
-
-/** The country's name in es-CO ("CO" → "Colombia"), or the code if it has none. */
-export function countryName(code: string): string {
-  try {
-    return regions.of(code) ?? code;
-  } catch {
-    return code; // not a region code at all
-  }
-}
 
 /** m:ss, rounded to the second first, so 59.6 s is 1:00 and never 0:60. */
 export function duration(seconds: number): string {
   const total = Math.round(seconds);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function createFormat(locale: Locale) {
+  const tag = LANGUAGE_TAG[locale];
+  const withDigits = new Map<number, Intl.NumberFormat>();
+  const number = (value: number, digits: number) => {
+    if (!withDigits.has(digits)) {
+      withDigits.set(
+        digits,
+        new Intl.NumberFormat(tag, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }),
+      );
+    }
+    return withDigits.get(digits)!.format(value);
+  };
+  const percentSign = locale === 'es' ? `${NBSP}%` : '%';
+  const regions = new Intl.DisplayNames([tag], { type: 'region' });
+  const percent = (points: number, digits = 0) => `${number(points, digits)}${percentSign}`;
+
+  return {
+    locale,
+    integer: (value: number) => number(value, 0),
+    /** With two decimals unless told otherwise: "4,78" / "4.78". */
+    decimal: (value: number, digits = 2) => number(value, digits),
+    /** Points from 0 to 100: "61 %" / "61%". */
+    percent,
+    pp: (value: number) => `${number(value, 0)}${NBSP}pp`,
+    bpm: (value: number) => `${number(value, 0)}${NBSP}BPM`,
+    /** "4,78★": right after the number, where a line can't break. */
+    stars: (value: number, digits = 2) => `${number(value, digits)}★`,
+    /** "4,80–5,30★". */
+    starsRange: (low: number, high: number) => `${number(low, 2)}–${number(high, 2)}★`,
+    /** "#971", or a dash without a rank. */
+    rank: (value: number | null | undefined) => (value == null ? '—' : `#${number(value, 0)}`),
+    /** The country's name in this language ("CO" → "Colombia"), or the code without one. */
+    country(code: string): string {
+      try {
+        return regions.of(code) ?? code;
+      } catch {
+        return code; // not a region code at all
+      }
+    },
+    duration,
+    /** Shares (0 to 1) as percents: whole, or with one decimal when two round to the same whole. */
+    shares(values: number[]): string[] {
+      const wholes = new Set(values.map((value) => Math.round(value * 100)));
+      const digits = wholes.size < values.length ? 1 : 0;
+      return values.map((value) => percent(value * 100, digits));
+    },
+  };
+}
+
+export type Format = ReturnType<typeof createFormat>;
+
+const formats = new Map<Locale, Format>();
+
+/** The format of a language, made once. */
+export function formatFor(locale: Locale): Format {
+  if (!formats.has(locale)) formats.set(locale, createFormat(locale));
+  return formats.get(locale)!;
 }

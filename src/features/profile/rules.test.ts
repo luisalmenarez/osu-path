@@ -41,11 +41,11 @@ describe('weightedPercentile', () => {
 describe('buildProfile', () => {
   it('labels the style by the pp-weighted share of plays', () => {
     expect(buildProfile([play(['DT', 'HD']), play(['NC']), play([])]).style).toMatchObject({
-      label: 'Jugador de DT',
+      kind: 'dt',
       hd: 1 / (1 + 0.95 + 0.95 ** 2),
     });
-    expect(buildProfile([play([]), play(['HR']), play(['DT'])]).style.label).toBe('Jugador nomod');
-    expect(buildProfile([play(['DT']), play(['HT']), play([])]).style.label).toBe('Mixto');
+    expect(buildProfile([play([]), play(['HR']), play(['DT'])]).style.kind).toBe('nomod');
+    expect(buildProfile([play(['DT']), play(['HT']), play([])]).style.kind).toBe('mixed');
   });
 
   it('speeds up BPM and shortens length with DT or NC, and estimates stars without attributes', () => {
@@ -77,7 +77,7 @@ describe('buildProfile', () => {
       return toPlay(score, attributes[key] ?? null);
     });
     const profile = buildProfile(plays);
-    expect(profile.style.label).toBe('Jugador de DT');
+    expect(profile.style.kind).toBe('dt');
     expect(profile.style.dt).toBeCloseTo(0.9, 2);
     expect(profile.style.hd).toBeCloseTo(0.773, 3);
     expect(profile.comfort.stars?.low).toBeCloseTo(4.78, 2);
@@ -89,7 +89,7 @@ describe('buildProfile', () => {
     expect(profile.medianLength).toBeCloseTo(56, 0);
     // 61 % of aim against 62,1 % in the maps of 4,78–5,30★: even, so longer maps.
     expect(profile.aimReference).toBe(mapsAimShare(profile.comfort.stars));
-    expect(profile.nextStep.skill).toBe('stamina');
+    expect(profile.nextStep.key).toBe('stamina');
   });
 });
 
@@ -119,28 +119,23 @@ describe('nextStep', () => {
 
   it('polishes speed when the aim share is clearly above the maps of the range', () => {
     expect(nextStep(0.66, 0.621, RANGE)).toEqual({
-      skill: 'speed',
-      title: 'Sube tu speed',
-      reason:
-        'En tus plays el aim pesa el 66\u00a0% de la dificultad; en los mapas de tu rango (4,80–5,30★), el 62\u00a0%. Tu speed se queda atrás: los mapas que piden más speed te dan el siguiente salto.',
+      key: 'speed',
+      values: { aim: 0.66, reference: 0.621, stars: RANGE },
     });
-    expect(nextStep(0.652, 0.621).skill).toBe('speed'); // 3.1 points: past the margin
+    expect(nextStep(0.652, 0.621).key).toBe('speed'); // 3.1 points: past the margin
   });
 
   it('polishes aim when it is clearly below', () => {
-    expect(nextStep(0.58, 0.621, RANGE)).toMatchObject({ skill: 'aim', title: 'Sube tu aim' });
-    expect(nextStep(0.58, 0.621, RANGE).reason).toContain('Tu aim se queda atrás');
+    expect(nextStep(0.58, 0.621, RANGE).key).toBe('aim');
   });
 
-  it('asks for longer maps when the aim share is close, with a decimal if both round the same', () => {
-    expect(nextStep(0.62, 0.621, RANGE)).toEqual({
-      skill: 'stamina',
-      title: 'Aguanta mapas más largos',
-      reason:
-        'En tus plays el aim pesa el 62,0\u00a0% de la dificultad, parejo con el 62,1\u00a0% de los mapas de tu rango (4,80–5,30★): el siguiente paso es sostener tu nivel en mapas más largos.',
+  it('asks for longer maps when the aim share is close', () => {
+    expect(nextStep(0.62, 0.621, RANGE).key).toBe('stamina');
+    expect(nextStep(0.649, 0.621).key).toBe('stamina'); // 2.8 points: within the margin
+    expect(nextStep(null, 0.621)).toEqual({
+      key: 'stamina',
+      values: { aim: 0.621, reference: 0.621, stars: null },
     });
-    expect(nextStep(0.649, 0.621).skill).toBe('stamina'); // 2.8 points: within the margin
-    expect(nextStep(null, 0.621).skill).toBe('stamina');
   });
 });
 

@@ -31,7 +31,7 @@ export function listsInput(
     medianLength: number | null;
     aimShare: number | null;
     aimReference: number;
-    nextStep: { skill: PlayerContext['skill'] };
+    nextStep: { key: PlayerContext['skill'] };
     ceiling: { top10Stars: number | null };
   },
 ): ListsInput {
@@ -45,7 +45,7 @@ export function listsInput(
     medianLength: profile.medianLength,
     aimShare: profile.aimShare,
     aimReference: profile.aimReference,
-    skill: profile.nextStep.skill,
+    skill: profile.nextStep.key,
     ceilingStars: profile.ceiling.top10Stars,
   };
 }

@@ -90,9 +90,17 @@
   - La estimación cuenta que HD sube las estrellas.
   - `bun run osu:reference` recalcula la tabla del siguiente paso.
 
+- **Español e inglés** (ADR osu!path 014):
+  - Español sin prefijo e inglés en `/en`. La primera visita usa el idioma del navegador, y el
+    selector ES/EN guarda la elección.
+  - Diccionarios propios; las reglas devuelven claves con valores, y los formatos dependen del
+    idioma.
+  - La carta y la imagen Open Graph salen en el idioma de la página.
+  - El balde del limitador sube a 80: un perfil en frío tarda unos 10 s.
+
 ## Sigue
 
-- **Inglés** y el selector ES/EN.
+- **Publicación** del sitio.
 
 ## Pendiente antes de abrir el repo
 

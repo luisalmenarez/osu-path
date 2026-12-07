@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 
 import { loadProfile } from '../src/features/profile/load-profile';
 import { listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
+import { getDictionary } from '../src/lib/i18n/dictionaries';
 import { plainApi } from '../src/lib/osu-api/api';
 import { createOsuClient } from '../src/lib/osu-api/client';
 import { addToStore, attributesKey, type StoredAttributes } from './attribute-store';
@@ -81,6 +82,7 @@ const profileMs = performance.now() - started;
 const lists = await loadMapLists(api, listsInput(profile.player, profile.profile));
 const totalMs = performance.now() - started;
 
+const { t, f } = getDictionary('es');
 const total = [...calls.values()].reduce((sum, n) => sum + n, 0);
 console.log(`${profile.player.username}: ${total} llamadas en frío`);
 for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
@@ -88,7 +90,7 @@ console.log(
   `Perfil en ${(profileMs / 1000).toFixed(1)} s; con las listas, ${(totalMs / 1000).toFixed(1)} s`,
 );
 console.log(
-  `Siguiente paso: ${profile.profile.nextStep.title} — ${profile.profile.nextStep.reason}`,
+  `Siguiente paso: ${t.nextStep.title[profile.profile.nextStep.key]} — ${t.nextStep.reason(profile.profile.nextStep, f)}`,
 );
 const stored = await addToStore(measured);
 console.log(

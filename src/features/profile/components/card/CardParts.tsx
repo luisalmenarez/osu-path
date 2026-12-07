@@ -2,16 +2,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { BRAND, BRAND_TEXT, PALETTE, TONES } from '@/features/profile/card/palette';
-import type { Tone } from '@/features/profile/card-content';
-import {
-  RADAR,
-  RADAR_AXES,
-  type RadarAxes,
-  radarPoint,
-  radarPolygon,
-  radarSpokes,
-  radarValues,
-} from '@/features/profile/radar';
+import type { CardContent, Tone } from '@/features/profile/card-content';
+import { RADAR, RADAR_AXES, radarPoint, radarPolygon, radarSpokes } from '@/features/profile/radar';
 
 /*
  * The pieces of the card image (docs/design/mockups/carta.html) for next/og: inline styles only,
@@ -274,19 +266,16 @@ export function Stat({
  * over it, because next/og draws an SVG without the fonts it was given.
  */
 export function RadarFigure({
-  axes,
-  accuracy,
+  radar: { axes, labels, values },
   width,
 }: {
-  axes: RadarAxes;
-  accuracy: number;
+  radar: CardContent['radar'];
   width: number;
 }) {
   const { x, y, width: boxWidth, height: boxHeight } = RADAR.viewBox;
   const scale = width / boxWidth;
   const height = boxHeight * scale;
   const fontSize = 15 * scale;
-  const values = radarValues(axes, accuracy);
   const labelWidth = 220;
   return (
     <div style={{ display: 'flex', position: 'relative', width, height, flexShrink: 0 }}>
@@ -351,7 +340,7 @@ export function RadarFigure({
               color: PALETTE.foreground,
             }}
           >
-            <span>{axis.label}</span>
+            <span>{labels[axis.name]}</span>
             <span style={{ color: TONES[axis.accent] }}>{values[axis.name]}</span>
           </div>
         );

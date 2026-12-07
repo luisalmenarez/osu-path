@@ -14,8 +14,11 @@ export const OSU_API_VERSION = '20220705';
 const TOKEN_MARGIN_MS = 60_000; // renewed a minute early, so no request carries a dead token
 const MAX_RETRIES = 3; // after a 429: Retry-After, or 1, 2 and 4 s
 const PAGE_SIZE = 100;
-/** osu! asks for about 60 requests a minute: every call of a client shares this pace. */
-export const RATE_LIMIT = { limit: 60, windowMs: 60_000 };
+/**
+ * osu! asks for about 60 requests a minute: every call of a client shares this pace. A cold
+ * profile (~80 calls) goes in one burst, and the bucket refills one call a second.
+ */
+export const RATE_LIMIT = { limit: 60, windowMs: 60_000, burst: 80 };
 
 export type OsuUser = z.infer<typeof schema.userSchema>;
 export type OsuScore = z.infer<typeof schema.scoreSchema>;

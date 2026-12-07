@@ -14,10 +14,18 @@ export const PUBLIC_PATHS: readonly string[] = [
   ROUTES.register,
   ROUTES.search,
   ROUTES.player,
+  // The site in English, and the Spanish prefix the proxy drops (docs/decisions.md, osu!path 014).
+  '/en',
+  '/es',
 ];
+
+/** The site's own pages, in every language: the search and the players. */
+export const isSitePath = (path: string) =>
+  path === ROUTES.search || path === ROUTES.player || path.startsWith(`${ROUTES.player}/`);
 
 /** A player's profile page. */
 export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;
 
-/** A player's card as a PNG, next to their page. */
-export const playerCardPath = (query: string) => `${playerPath(query)}/carta.png`;
+/** A player's card as a PNG, next to their page, in a language (?lang=en; Spanish by default). */
+export const playerCardPath = (query: string, lang = 'es') =>
+  `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;

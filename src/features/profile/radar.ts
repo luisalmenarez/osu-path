@@ -3,7 +3,7 @@
  * (components/card/): five axes clockwise from the top, in a 300 × 300 box around (150, 150), and
  * their labels in the viewBox's coordinates.
  */
-import { duration, formatPercent, integer } from '@/lib/format';
+import type { Format } from '@/lib/format';
 
 import type { radarAxes } from './rules';
 
@@ -20,11 +20,11 @@ export const RADAR = {
 
 /** Clockwise from the top, with the accent of its dot and label. */
 export const RADAR_AXES = [
-  { name: 'aim', label: 'Aim', accent: 'primary', x: 150, y: 24, anchor: 'middle' },
-  { name: 'speed', label: 'Speed', accent: 'highlight', x: 262, y: 112, anchor: 'start' },
-  { name: 'accuracy', label: 'Precisión', accent: 'highlight', x: 220, y: 262, anchor: 'start' },
-  { name: 'bpm', label: 'BPM', accent: 'primary', x: 80, y: 262, anchor: 'end' },
-  { name: 'stamina', label: 'Stamina', accent: 'primary', x: 38, y: 112, anchor: 'end' },
+  { name: 'aim', accent: 'primary', x: 150, y: 24, anchor: 'middle' },
+  { name: 'speed', accent: 'highlight', x: 262, y: 112, anchor: 'start' },
+  { name: 'accuracy', accent: 'highlight', x: 220, y: 262, anchor: 'start' },
+  { name: 'bpm', accent: 'primary', x: 80, y: 262, anchor: 'end' },
+  { name: 'stamina', accent: 'primary', x: 38, y: 112, anchor: 'end' },
 ] as const;
 
 export type RadarAxisName = (typeof RADAR_AXES)[number]['name'];
@@ -55,21 +55,17 @@ export const radarSpokes = () =>
     return `M${RADAR.center} ${RADAR.center}L${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join('');
 
-const oneDecimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
-
-/** Each axis's value as the label shows it: "61 %", "97,7 %", "193", "0:51". */
-export function radarValues(axes: RadarAxes, accuracy: number): Record<RadarAxisName, string> {
+/** Each axis's value as the label shows it, in the page's language: "61 %", "97,7 %", "193", "0:51". */
+export function radarValues(
+  axes: RadarAxes,
+  accuracy: number,
+  f: Format,
+): Record<RadarAxisName, string> {
   return {
-    aim: formatPercent(axes.aim * 100),
-    speed: formatPercent(axes.speed * 100),
-    accuracy: formatPercent(accuracy, oneDecimal),
-    bpm: axes.bpmValue === null ? '—' : integer.format(axes.bpmValue),
-    stamina: axes.lengthValue === null ? '—' : duration(axes.lengthValue),
+    aim: f.percent(axes.aim * 100),
+    speed: f.percent(axes.speed * 100),
+    accuracy: f.percent(accuracy, 1),
+    bpm: axes.bpmValue === null ? '—' : f.integer(axes.bpmValue),
+    stamina: axes.lengthValue === null ? '—' : f.duration(axes.lengthValue),
   };
-}
-
-/** The radar read out, for its accessible name. */
-export function radarDescription(axes: RadarAxes, accuracy: number): string {
-  const v = radarValues(axes, accuracy);
-  return `Radar: aim ${v.aim}, speed ${v.speed}, precisión ${v.accuracy}, BPM ${v.bpm}, stamina con mapas de ${v.stamina}`;
 }

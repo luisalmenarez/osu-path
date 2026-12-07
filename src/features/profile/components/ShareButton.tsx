@@ -11,10 +11,12 @@ export function ShareButton({
   title,
   cardUrl,
   fileName,
+  labels,
 }: {
   title: string;
   cardUrl: string;
   fileName: string;
+  labels: { share: string; linkCopied: string; linkFailed: string; tapAgain: string };
 }) {
   const [message, setMessage] = useState('');
   // The image, once fetched: a second tap shares it without waiting.
@@ -42,7 +44,7 @@ export function ShareButton({
       // Closing the sheet is a choice, not an error. Some browsers only share right after the
       // tap, and the image took longer: it is ready now, for the next tap.
       if (error instanceof DOMException && error.name === 'NotAllowedError') {
-        setMessage('Toca otra vez para compartir');
+        setMessage(labels.tapAgain);
       }
     }
   }
@@ -55,9 +57,9 @@ export function ShareButton({
     }
     try {
       await navigator.clipboard.writeText(url);
-      setMessage('Enlace copiado');
+      setMessage(labels.linkCopied);
     } catch {
-      setMessage('No se pudo copiar el enlace');
+      setMessage(labels.linkFailed);
     }
   }
 
@@ -69,7 +71,7 @@ export function ShareButton({
         className='inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-[18px] text-[15px] font-extrabold text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
       >
         <Share2 aria-hidden className='size-[18px]' />
-        Compartir
+        {labels.share}
       </button>
       <span role='status' className='text-sm font-bold text-muted-foreground'>
         {message}

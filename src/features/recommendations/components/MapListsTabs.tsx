@@ -25,7 +25,18 @@ const isList = (lists: TabList[], value: string | null) =>
  * changed in place with history.replaceState, which Next keeps in step with useSearchParams: the
  * server is never asked again. Arrow keys, Home and End move between tabs.
  */
-export function MapListsTabs({ lists }: { lists: TabList[] }) {
+export function MapListsTabs({
+  lists,
+  labels,
+}: {
+  lists: TabList[];
+  labels: {
+    title: string;
+    tablist: string;
+    empty: string;
+    copy: { copy: string; copied: string; failed: string };
+  };
+}) {
   const params = useSearchParams();
   const current = isList(lists, params.get('lista')) ?? lists[0]!;
 
@@ -51,11 +62,11 @@ export function MapListsTabs({ lists }: { lists: TabList[] }) {
     <section id='mapas' aria-labelledby='mapas-titulo' className='flex scroll-mt-24 flex-col gap-5'>
       <div className='flex flex-wrap items-end justify-between gap-4'>
         <h2 id='mapas-titulo' className='m-0 text-[30px] font-semibold'>
-          Mapas para ti
+          {labels.title}
         </h2>
         <div
           role='tablist'
-          aria-label='Listas de mapas'
+          aria-label={labels.tablist}
           // On a phone the three share the width, the count under the name, so none is cut.
           className='glass grid w-full grid-cols-3 gap-1 rounded-[22px] border border-border p-1 sm:flex sm:w-auto sm:rounded-full'
         >
@@ -99,13 +110,10 @@ export function MapListsTabs({ lists }: { lists: TabList[] }) {
           <p className='m-0 max-w-[640px] text-base leading-[1.45] text-muted-foreground'>
             {current.sentence}
           </p>
-          <CopyCommand command={current.command} />
+          <CopyCommand command={current.command} labels={labels.copy} />
         </div>
         {current.maps.length === 0 ? (
-          <p className='tile m-0 px-6 py-10 text-center text-muted-foreground'>
-            Por ahora no hay mapas para esta lista. Vuelve después de unas sesiones: los tops de los
-            jugadores cercanos cambian.
-          </p>
+          <p className='tile m-0 px-6 py-10 text-center text-muted-foreground'>{labels.empty}</p>
         ) : (
           <ul
             aria-label={current.label}

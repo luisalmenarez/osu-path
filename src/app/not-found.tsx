@@ -5,19 +5,27 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
+import { getDictionary } from '@/lib/i18n/dictionaries';
+import { localePath } from '@/lib/i18n/locales';
+import { requestLocale } from '@/lib/i18n/request';
 
-export const metadata: Metadata = { title: 'Página no encontrada' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await requestLocale()).t.errors.notFoundTitle };
+}
 
-export default function NotFound() {
+/** Any address without a page, in the language of the request: back to the site's home. */
+export default async function NotFound() {
+  const locale = await requestLocale();
+  const { t } = getDictionary(locale);
   return (
     <main className='mx-auto flex min-h-dvh max-w-4xl items-center p-4'>
       <EmptyState
         icon={SearchX}
-        title='Esta página no existe'
-        description='Puede que el enlace esté mal escrito o que la página se haya movido.'
+        title={t.errors.notFound}
+        description={t.errors.notFoundText}
         action={
           <Button asChild>
-            <Link href={ROUTES.home}>Ir al inicio</Link>
+            <Link href={localePath(locale, ROUTES.search)}>{t.errors.goHome}</Link>
           </Button>
         }
       />

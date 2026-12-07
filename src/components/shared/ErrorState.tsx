@@ -4,7 +4,9 @@ import { TriangleAlert } from 'lucide-react';
 
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
+import { usePageLocale } from '@/hooks/use-page-locale';
 import { useReportError } from '@/hooks/use-report-error';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 interface ErrorStateProps {
   /** The value an error boundary received: not always an Error. */
@@ -27,16 +29,13 @@ export function ErrorState({ error, retry }: ErrorStateProps) {
   // To Sentry, from error.tsx and global-error.tsx alike.
   useReportError(error);
   const digest = digestOf(error);
+  const { t } = getDictionary(usePageLocale());
   return (
     <EmptyState
       icon={TriangleAlert}
-      title='Algo salió mal'
-      description={
-        digest
-          ? `No pudimos cargar esta página. Intenta de nuevo; si sigue fallando, comparte este código: ${digest}.`
-          : 'No pudimos cargar esta página. Intenta de nuevo en unos segundos.'
-      }
-      action={<Button onClick={retry}>Intentar de nuevo</Button>}
+      title={t.errors.title}
+      description={digest ? t.errors.textWithCode(digest) : t.errors.text}
+      action={<Button onClick={retry}>{t.errors.retry}</Button>}
     />
   );
 }
