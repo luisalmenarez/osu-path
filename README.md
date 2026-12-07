@@ -50,7 +50,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    descarta los sets que ya jugaste y mide la dificultad con mods de los candidatos.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-017). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+018). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
 ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local

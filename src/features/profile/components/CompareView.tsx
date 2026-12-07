@@ -88,7 +88,7 @@ function RangeCompare({
 }
 
 /**
- * Two players side by side (docs/decisions.md, osu!path 017): their cards facing each other, both
+ * Two players side by side (docs/decisions.md, osu!path 018): their cards facing each other, both
  * on one radar with the gap on each axis in words, and their comfort ranges on the same scales.
  */
 export function CompareView({

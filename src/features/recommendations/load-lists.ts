@@ -114,7 +114,7 @@ export async function loadMapLists(
 /**
  * The maps of another player's top (their profile's plays) that the player hasn't played, by how
  * well they fit the player's ranges: only the player's most played maps are read on top of the
- * two profiles (docs/decisions.md, osu!path 017).
+ * two profiles (docs/decisions.md, osu!path 018).
  */
 export async function loadRivalMaps(
   api: OsuApi,
