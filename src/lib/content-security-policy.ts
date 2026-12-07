@@ -60,7 +60,7 @@ export function contentSecurityPolicy({ nonce, dev, https, sentryOrigin }: Polic
     ['img-src', "'self'", 'data:', 'blob:', 'https://a.ppy.sh', 'https://assets.ppy.sh'],
     ['font-src', "'self'"],
     // The .osz mirrors the browser downloads from, with the hosts they redirect to
-    // (src/features/recommendations/download.ts, docs/decisions.md osu!path 019).
+    // (src/features/recommendations/download.ts, docs/decisions.md osu!path 020).
     ['connect-src', "'self'", ...MIRROR_ORIGINS, ...(sentryOrigin ? [sentryOrigin] : [])],
     ['frame-src', "'none'"],
     ['worker-src', "'self'"],

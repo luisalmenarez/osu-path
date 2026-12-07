@@ -143,7 +143,15 @@
   - Imagen Open Graph con las dos cartas y "vs".
   - Una comparación en frío: 35 llamadas y unos 7,7 s (`bun run osu:calls <a> --vs <b>`).
   - SCT_WyZN entra al snapshot del modo mock (`bun run osu:snapshot --rival SCT_WyZN`).
-- **Descarga desde el navegador** (ADR osu!path 019):
+- **Jugadores cercanos y meta** (ADR osu!path 019): `/u/[usuario]/cercanos`, con link desde la
+  carta del jugador.
+  - Los 15 jugadores justo encima en el país con avatar, puesto, pp, diferencia, estilo y mini
+    radar (precisión, BPM y stamina), desde la caché de "Robar pp", sin llamadas nuevas.
+  - Meta: la siguiente cifra redonda por defecto, o la que elija el jugador; leerla cuesta una
+    llamada como mucho, con caché de un día.
+  - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
+    estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
+- **Descarga desde el navegador** (ADR osu!path 020):
   - **Descargar** en cada tarjeta y **Descargar todos (N)** en cada lista, con aviso de permiso,
     progreso ("3 de 12") y cancelar. Directo de osu.direct (nerinyan de respaldo), validando "PK";
     si fallan, enlace directo.
