@@ -40,7 +40,8 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
 - **Compararte con otro jugador** (`/comparar/tú/otro`): las dos cartas enfrentadas, el radar de
   los dos, en qué eje le ganas o le pierdes y los mapas de su top que tú no has jugado.
 - **Jugadores cercanos y meta** (`/u/<usuario>/cercanos`): los jugadores justo encima de ti en tu
-  país con su estilo y un mini radar, cuánto pp te falta para tu próxima meta (top 500, top 250…)
+  país con su estilo y un mini radar, cuánto pp te falta para tu próxima meta (la realista, que
+  alcanzas con 3 plays como tu mejor, o top 500, top 250…)
   y un simulador: "si haces una play de X pp, tu pp total sube Y y quedarías cerca del puesto Z".
 
 | Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
@@ -60,7 +61,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    play (o tres) para llegar, con la ponderación de osu!.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-019). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+021). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
 ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local

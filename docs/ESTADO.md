@@ -151,6 +151,11 @@
     llamada como mucho, con caché de un día.
   - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
     estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
+- **Meta realista** (ADR osu!path 021): la página de cercanos abre con el mejor puesto que el
+  jugador alcanza con 3 plays como su mejor (hasta 3 páginas más del ranking, caché de un día).
+  - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
+    siguiente cifra redonda.
+  - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
 - **Descarga desde el navegador** (ADR osu!path 020):
   - **Descargar** en cada tarjeta y **Descargar todos (N)** en cada lista, con aviso de permiso,
     progreso ("3 de 12") y cancelar. Directo de osu.direct (nerinyan de respaldo), validando "PK";
