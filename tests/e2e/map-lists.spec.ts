@@ -21,5 +21,8 @@ test('sees "Para tu estilo" and "Robar pp" with difficulty, mods and reference p
     await expect(first).toContainText(/\d+\spp$/);
     await expect(first.getByRole('link')).toHaveAttribute('href', /osu\.ppy\.sh\/beatmapsets\/\d+/);
   }
-  await expect(page.getByRole('list', { name: 'Robar pp' }).getByRole('listitem')).toHaveCount(20);
+  // Up to 20, as many as the measured candidates allow (docs/decisions.md, osu!path 011).
+  const steal = await page.getByRole('list', { name: 'Robar pp' }).getByRole('listitem').count();
+  expect(steal).toBeGreaterThan(0);
+  expect(steal).toBeLessThanOrEqual(20);
 });

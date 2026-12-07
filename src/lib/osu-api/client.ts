@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import { createRateLimiter } from './rate-limit';
 import * as schema from './schema';
 
 /*
@@ -13,6 +14,8 @@ export const OSU_API_VERSION = '20220705';
 const TOKEN_MARGIN_MS = 60_000; // renewed a minute early, so no request carries a dead token
 const MAX_RETRIES = 3; // after a 429: Retry-After, or 1, 2 and 4 s
 const PAGE_SIZE = 100;
+/** osu! asks for about 60 requests a minute: every call of a client shares this pace. */
+export const RATE_LIMIT = { limit: 60, windowMs: 60_000 };
 
 export type OsuUser = z.infer<typeof schema.userSchema>;
 export type OsuScore = z.infer<typeof schema.scoreSchema>;
@@ -37,15 +40,20 @@ export function createOsuClient(options: {
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** The pace of the calls; null only for a fetch that never reaches osu! (the snapshot). */
+  rateLimit?: { limit: number; windowMs: number } | null;
 }) {
   const doFetch = options.fetch ?? fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise((done) => setTimeout(done, ms)));
   const now = options.now ?? Date.now;
+  const pace = options.rateLimit === undefined ? RATE_LIMIT : options.rateLimit;
+  const limiter = pace && createRateLimiter({ ...pace, now, sleep });
   let token: { value: string; expiresAt: number } | undefined;
   let pending: Promise<string> | undefined;
 
   async function send(path: string, init: RequestInit): Promise<Response> {
     for (let attempt = 0; ; attempt++) {
+      await limiter?.acquire();
       const response = await doFetch(`${OSU_URL}${path}`, init);
       if (response.status !== 429 || attempt === MAX_RETRIES) return response;
       const retryAfter = Number(response.headers.get('retry-after'));

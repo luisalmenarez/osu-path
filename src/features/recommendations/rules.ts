@@ -13,22 +13,25 @@ import {
 } from '@/lib/format';
 import type { OsuScore } from '@/lib/osu-api/client';
 
-/** Players right above the player in their country ranking whose tops are read. */
-export const NEARBY_PLAYERS = 40;
+/** Players right above the player in their country ranking whose tops are read, one call each. */
+export const NEARBY_PLAYERS = 10;
 /** Players per page of the API's country ranking. */
 export const RANKING_PAGE_SIZE = 50;
 /** Candidates that get attributes with their mods (one API call each), and how they're shared. */
-export const ATTRIBUTE_CANDIDATES = 50;
-const SLOTS = { style: 15, polish: 15 }; // "Robar pp" gets the rest
+export const ATTRIBUTE_CANDIDATES = 26;
+const SLOTS = { style: 9, polish: 8 }; // "Robar pp" gets the rest
 /** "Para pulir": stars with mods this far below the bottom of the comfort range. */
 const POLISH_BELOW = { most: 0.8, least: 0.2 };
 export const LIST_SIZE = 20;
 /** How far above the ceiling (top 10 stars with mods) "Robar pp" reaches. */
 const STEAL_REACH = 0.3;
 /** Slack of the star estimate made before asking for attributes. */
-const ESTIMATE_SLACK = 0.5;
-/** Rough star multipliers, only to shortlist before the real attributes. */
-const STAR_FACTOR: Record<string, number> = { DT: 1.4, HR: 1.1, HT: 0.75, EZ: 0.8 };
+const ESTIMATE_SLACK = 0.25;
+/**
+ * Star multipliers, only to shortlist before the real attributes. DT's is the median of 377
+ * candidates (80 % of them between 1.39 and 1.48, osu!path 011); the rest are rough.
+ */
+const STAR_FACTOR: Record<string, number> = { DT: 1.44, HR: 1.1, HT: 0.75, EZ: 0.8 };
 /** How far outside the comfort ranges "Para tu estilo" still accepts a map. */
 const TOLERANCE = { stars: 0.25, bpm: 0.05, shorter: 0.75, longer: 1.5 };
 /** Mods that don't change difficulty or pp enough to split a map in two candidates. */
@@ -53,28 +56,28 @@ export type Candidate = ReturnType<typeof collectCandidates>[number];
 export type RatedCandidate = Candidate & { stars: number; aim: number; speed: number };
 export type Recommendation = ReturnType<typeof styleList>[number];
 
-/** The ranking pages that hold the `count` players right above `countryRank`. */
-export function nearbyRankingPages(countryRank: number, count = NEARBY_PLAYERS): number[] {
-  const first = Math.max(1, countryRank - count);
-  const pages: number[] = [];
-  for (let rank = first; rank < countryRank; rank += 1) {
-    const page = Math.ceil(rank / RANKING_PAGE_SIZE);
-    if (!pages.includes(page)) pages.push(page);
-  }
-  return pages;
+/**
+ * The one ranking page to read: the one holding the player right above, if it holds `count`
+ * players above `countryRank`; otherwise the page before, whose last `count` are a few ranks
+ * further up (fewer than `count`). One call instead of two.
+ */
+export function nearbyRankingPage(countryRank: number, count = NEARBY_PLAYERS): number {
+  const page = Math.max(1, Math.ceil((countryRank - 1) / RANKING_PAGE_SIZE));
+  const above = countryRank - 1 - (page - 1) * RANKING_PAGE_SIZE;
+  return above >= count || page === 1 ? page : page - 1;
 }
 
-/** From those pages (their user IDs in ranking order), the players right above `countryRank`. */
+/** From that page (its user IDs in ranking order), the `count` closest above `countryRank`. */
 export function nearbyPlayerIds(
-  pages: { page: number; userIds: number[] }[],
+  page: number,
+  userIds: number[],
   countryRank: number,
   count = NEARBY_PLAYERS,
 ): number[] {
-  return pages
-    .flatMap(({ page, userIds }) =>
-      userIds.map((id, index) => ({ id, rank: (page - 1) * RANKING_PAGE_SIZE + index + 1 })),
-    )
-    .filter(({ rank }) => rank >= countryRank - count && rank < countryRank)
+  return userIds
+    .map((id, index) => ({ id, rank: (page - 1) * RANKING_PAGE_SIZE + index + 1 }))
+    .filter(({ rank }) => rank < countryRank)
+    .slice(-count)
     .map(({ id }) => id);
 }
 

@@ -31,6 +31,7 @@
     "db:deploy": "bun scripts/migrate.ts",
     "test:e2e": "playwright test",
     "osu:check": "bun scripts/osu-check.ts",
+    "osu:calls": "bun scripts/osu-calls.ts",
     "maps:download": "bun scripts/download-maps.ts"
   },
   "trustedDependencies": [],

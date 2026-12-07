@@ -8,6 +8,7 @@ const play = (mods: string[], pp: number): Play => ({
   mods,
   bpm: 130,
   length: 90,
+  baseStars: 3.5,
   attributes: { stars: 5, aim: 3, speed: 2 },
 });
 const PLAYER = {
@@ -47,7 +48,8 @@ describe('cardContent', () => {
   });
 
   it('shows a dash without a rank or a range', () => {
-    const profile = buildProfile([{ ...play([], 100), attributes: null }]);
+    // A DT play without attributes, and no other to learn DT's stars from: no range.
+    const profile = buildProfile([{ ...play(['DT'], 100), attributes: null }]);
     const content = cardContent({ ...PLAYER, country_rank: null }, profile);
     expect(content.stats[1]?.value).toBe('—');
     expect(content.ranges[0]).toEqual({ label: 'Estrellas con mods', value: '—', star: false });

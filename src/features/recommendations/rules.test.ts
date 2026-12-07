@@ -13,7 +13,7 @@ import {
   LIST_SIZE,
   listSentence,
   nearbyPlayerIds,
-  nearbyRankingPages,
+  nearbyRankingPage,
   onePerSet,
   type PlayerContext,
   polishChip,
@@ -83,21 +83,23 @@ const rated = (key: string, extra: Partial<RatedCandidate>): RatedCandidate => (
 });
 
 describe('nearby players', () => {
-  it('reads the ranking pages that hold the 40 players right above', () => {
-    expect(nearbyRankingPages(971)).toEqual([19, 20]);
-    expect(nearbyRankingPages(45)).toEqual([1]);
-    expect(nearbyRankingPages(60)).toEqual([1, 2]);
-    expect(nearbyRankingPages(1)).toEqual([]);
+  it('reads one ranking page: the one right above, or the one before when it holds too few', () => {
+    expect(nearbyRankingPage(971)).toBe(20); // 951–970 are above: 20 ≥ 10
+    expect(nearbyRankingPage(955)).toBe(19); // only 951–954 above on page 20
+    expect(nearbyRankingPage(951)).toBe(19); // 951 opens page 20: all above are on 19
+    expect(nearbyRankingPage(8)).toBe(1);
+    expect(nearbyRankingPage(2)).toBe(1);
   });
 
-  it('keeps only the ranks from 40 above to the one right above', () => {
-    const page = (n: number) => ({
-      page: n,
-      userIds: Array.from({ length: 50 }, (_, i) => (n - 1) * 50 + i + 1),
-    });
-    const ids = nearbyPlayerIds([page(19), page(20)], 971);
-    expect(ids).toHaveLength(40);
-    expect([ids[0], ids.at(-1)]).toEqual([931, 970]);
+  it('keeps the closest players above, at most 10', () => {
+    const page = (n: number) => Array.from({ length: 50 }, (_, i) => (n - 1) * 50 + i + 1);
+    expect(nearbyPlayerIds(20, page(20), 971)).toEqual([
+      961, 962, 963, 964, 965, 966, 967, 968, 969, 970,
+    ]);
+    expect(nearbyPlayerIds(19, page(19), 955)).toEqual([
+      941, 942, 943, 944, 945, 946, 947, 948, 949, 950,
+    ]);
+    expect(nearbyPlayerIds(1, page(1), 4)).toEqual([1, 2, 3]);
   });
 
   it('beats the #50 play, or the last one of a short top', () => {

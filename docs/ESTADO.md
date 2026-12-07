@@ -69,14 +69,19 @@
   borrado de `main`, sin aprobaciones obligatorias, sin excepciones y sin borrar ramas al mergear.
   Un PR solo de docs se salta `checks` y se puede mergear igual.
 
+- **Menos llamadas a osu!** (ADR osu!path 011):
+  - Un perfil en frío pasa de 155 llamadas a 60 o menos, y de 19 s a unos 8 s.
+  - Limitador de 60 por minuto para todo el cliente.
+  - Usuario y top cada 15 minutos, y la carta en el CDN también 15 minutos.
+  - `bun run osu:calls <usuario>` cuenta las llamadas de un perfil en frío.
+  - Las listas salen más cortas.
+
 ## Sigue
 
 - **Inglés** y el selector ES/EN.
 
 ## Pendiente antes de abrir el repo
 
-- Bajar las llamadas a la API en frío: hoy un perfil con sus listas hace unas 144 la primera vez,
-  más de las 60 por minuto que pide osu!.
 - Calibrar la regla del siguiente paso contra el promedio de aim/speed de los mapas del rango del
   jugador, no contra 50/50: casi todos los mapas tienen más aim que speed, así que hoy la regla tiende
   a pedir speed.

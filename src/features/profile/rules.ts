@@ -7,8 +7,15 @@ import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 
 /** Fewer scores than this and there is no profile to compute. */
 export const MIN_SCORES = 10;
-/** Only the best plays get difficulty attributes from the API: one call each. */
-export const ATTRIBUTE_PLAYS = 50;
+/**
+ * Only the best plays get difficulty attributes from the API, one call each: they carry the aim
+ * and speed share and teach the star estimate for the rest (docs/decisions.md, osu!path 011).
+ */
+export const ATTRIBUTE_PLAYS = 10;
+/** The plays the comfort range of stars reads: past ATTRIBUTE_PLAYS, their stars are estimated. */
+const STAR_PLAYS = 50;
+/** Mods that change a beatmap's star rating, by which a play's stars are estimated. */
+const STAR_MODS = ['DT', 'HT', 'HR', 'EZ', 'FL'];
 /** The weighted share of plays a style needs for its label. */
 const STYLE_SHARE = 0.6;
 const SPEED_UP = ['DT', 'NC'];
@@ -20,6 +27,8 @@ export type Play = {
   mods: string[];
   bpm: number;
   length: number;
+  /** The beatmap's stars without mods. */
+  baseStars: number;
   attributes: { stars: number; aim: number; speed: number } | null;
 };
 export type Range = { low: number; high: number };
@@ -38,6 +47,7 @@ export function toPlay(score: OsuScore, attributes: OsuAttributes | null): Play 
     mods: score.mods.map((mod) => mod.acronym),
     bpm: score.beatmap.bpm,
     length: score.beatmap.total_length,
+    baseStars: score.beatmap.difficulty_rating,
     attributes: attributes && {
       stars: attributes.star_rating,
       aim: attributes.aim_difficulty,
@@ -45,6 +55,40 @@ export function toPlay(score: OsuScore, attributes: OsuAttributes | null): Play 
     },
   };
 }
+
+/** The mods of a play that change its stars, as one key: NC counts as DT. */
+const starModsKey = (mods: string[]) =>
+  [...new Set(mods.map((mod) => (mod === 'NC' ? 'DT' : mod)))]
+    .filter((mod) => STAR_MODS.includes(mod))
+    .sort()
+    .join('');
+
+/**
+ * The stars of a play without attributes, from the player's own plays with the same star mods:
+ * its base stars times their median ratio of stars with mods to base stars. Without mods that
+ * change stars, the base stars are exact; without a play to learn the ratio from, null.
+ */
+export function starEstimator(plays: Play[]) {
+  const ratios = new Map<string, number[]>();
+  for (const play of plays) {
+    if (!play.attributes || play.baseStars <= 0) continue;
+    const key = starModsKey(play.mods);
+    ratios.set(key, [...(ratios.get(key) ?? []), play.attributes.stars / play.baseStars]);
+  }
+  return (play: Play): number | null => {
+    if (play.attributes) return play.attributes.stars;
+    const key = starModsKey(play.mods);
+    if (key === '') return play.baseStars;
+    const found = ratios.get(key);
+    return found ? play.baseStars * medianOf(found) : null;
+  };
+}
+
+const medianOf = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+};
 
 const hasAny = (mods: string[], wanted: string[]) => mods.some((mod) => wanted.includes(mod));
 
@@ -87,7 +131,11 @@ export function buildProfile(plays: Play[]) {
   const rated = weighted.flatMap(({ play, weight }) =>
     play.attributes ? [{ ...play.attributes, weight }] : [],
   );
-  const stars = rated.map(({ stars, weight }) => ({ value: stars, weight }));
+  const starsOf = starEstimator(plays);
+  const stars = weighted.slice(0, STAR_PLAYS).flatMap(({ play, weight }) => {
+    const value = starsOf(play);
+    return value === null ? [] : [{ value, weight }];
+  });
   const aimShares = rated.map(({ aim, speed, weight }) => ({
     value: aim + speed > 0 ? aim / (aim + speed) : 0.5,
     weight,
