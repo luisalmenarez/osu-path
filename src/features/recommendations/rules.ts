@@ -10,6 +10,7 @@ import {
   formatPp,
   formatStars,
   integer,
+  sharePercents,
 } from '@/lib/format';
 import type { OsuScore } from '@/lib/osu-api/client';
 
@@ -48,6 +49,8 @@ export type PlayerContext = {
   comfort: { stars: Range | null; bpm: Range | null; length: Range | null };
   medianLength: number | null;
   aimShare: number | null;
+  /** The maps' median aim share in the player's range of stars: what "more aim" is measured by. */
+  aimReference: number;
   skill: Skill;
   ceilingStars: number | null;
   ppToBeat: number;
@@ -184,12 +187,15 @@ function familyShare(mods: string[], { dt, noSpeed }: PlayerContext['styleShares
 const stealScore = (c: Candidate, player: PlayerContext) =>
   c.holders * c.refPp * familyShare(c.mods, player.styleShares);
 
-/** The share of the map's difficulty the skill to polish takes, above the player's own. */
+/**
+ * How much more of the skill to polish the map asks than the maps of the player's range do
+ * (osu!path 012): its share of the difficulty above their median. Stamina: its length above the
+ * player's median.
+ */
 function demand(m: RatedCandidate, player: PlayerContext): number {
   if (player.skill === 'stamina') return m.length - (player.medianLength ?? Infinity);
   const aim = m.aim + m.speed > 0 ? m.aim / (m.aim + m.speed) : 0.5;
-  const playerAim = player.aimShare ?? 0.5;
-  return player.skill === 'aim' ? aim - playerAim : playerAim - aim;
+  return player.skill === 'aim' ? aim - player.aimReference : player.aimReference - aim;
 }
 
 /**
@@ -277,7 +283,7 @@ export function styleList(rated: RatedCandidate[], player: PlayerContext) {
 
 /**
  * "Para pulir": any mods, 0.8★ to 0.2★ below the comfort range, that ask more of the skill to
- * polish than the player's top does; the ones that ask the most first.
+ * polish than the maps of the player's range; the ones that ask the most first.
  */
 export function polishList(rated: RatedCandidate[], player: PlayerContext) {
   const low = player.comfort.stars?.low ?? 0;
@@ -290,7 +296,7 @@ export function polishList(rated: RatedCandidate[], player: PlayerContext) {
       return `Dura ${duration(m.length)}, más que tu mediana de ${duration(player.medianLength ?? 0)}`;
     }
     const share = player.skill === 'aim' ? m.aim : m.speed;
-    return `El ${formatPercent((100 * share) / (m.aim + m.speed))} de su dificultad es ${player.skill}, más que en tu top`;
+    return `El ${formatPercent((100 * share) / (m.aim + m.speed))} de su dificultad es ${player.skill}, más que en los mapas de tu rango`;
   };
   return onePerSet(maps)
     .slice(0, LIST_SIZE)
@@ -334,18 +340,9 @@ const STYLE_NAMES: Record<StyleKind, string> = {
 };
 const skillShare = (m: { aim: number; speed: number }, skill: 'aim' | 'speed') =>
   m.aim + m.speed > 0 ? (skill === 'aim' ? m.aim : m.speed) / (m.aim + m.speed) : 0.5;
-const playerShare = (player: PlayerContext, skill: 'aim' | 'speed') =>
-  skill === 'aim' ? (player.aimShare ?? 0.5) : 1 - (player.aimShare ?? 0.5);
-
-/** Two shares as percents: whole, or with one decimal when both would round to the same whole. */
-export function sharePercents(share: number, other: number): [string, string] {
-  const digits = Math.round(share * 100) === Math.round(other * 100) ? 1 : 0;
-  const format = new Intl.NumberFormat('es-CO', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
-  return [formatPercent(share * 100, format), formatPercent(other * 100, format)];
-}
+/** The skill's share of the difficulty in the maps of the player's range. */
+const referenceShare = (player: PlayerContext, skill: 'aim' | 'speed') =>
+  skill === 'aim' ? player.aimReference : 1 - player.aimReference;
 
 /** The chip of a "Para pulir" map: how much of the skill to polish it asks ("Speed 41 %"). */
 export function polishChip(
@@ -353,7 +350,7 @@ export function polishChip(
   player: PlayerContext,
 ) {
   if (player.skill === 'stamina') return `Dura ${duration(m.length)}`;
-  const [share] = sharePercents(skillShare(m, player.skill), playerShare(player, player.skill));
+  const [share] = sharePercents(skillShare(m, player.skill), referenceShare(player, player.skill));
   return `${player.skill === 'aim' ? 'Aim' : 'Speed'} ${share}`;
 }
 
@@ -382,13 +379,13 @@ export function listSentence(
       return `${below} y más largos que la mediana de tu top (${duration(player.medianLength ?? 0)}), para sostener tu nivel más tiempo.`;
     }
     const skill = player.skill;
-    const mine = playerShare(player, skill);
+    const range = referenceShare(player, skill);
     const most = Math.max(...maps.map((m) => skillShare(m, skill)));
     if (maps.length === 0) {
-      return `${below} y con más ${SKILL_NAMES[skill]} que tu top, donde es el ${sharePercents(mine, mine)[0]}.`;
+      return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango, donde es el ${sharePercents(range, range)[0]} de la dificultad.`;
     }
-    const [top, yours] = sharePercents(most, mine);
-    return `${below} y con más ${SKILL_NAMES[skill]} que tu top: en tus plays es el ${yours} de la dificultad, y estos mapas llegan al ${top}.`;
+    const [top, theirs] = sharePercents(most, range);
+    return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango: ahí es el ${theirs} de la dificultad, y estos mapas llegan al ${top}.`;
   }
   return `Del top de los ${player.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${formatPp(player.ppToBeat)}) y llegan hasta tu techo + ${formatStars(STEAL_REACH, plain)}; primero los de los mods que más juegas.`;
 }

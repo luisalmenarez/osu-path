@@ -5,6 +5,7 @@ import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 
 import {
   buildProfile,
+  mapsAimShare,
   nextStep,
   type Play,
   radarAxes,
@@ -83,23 +84,46 @@ describe('buildProfile', () => {
     expect(profile.ceiling.bestPp).toBeCloseTo(184.69, 2);
     expect(profile.ceiling.top10Stars).toBeCloseTo(5.09, 2);
     expect(profile.medianLength).toBeCloseTo(56, 0);
-    expect(profile.nextStep.skill).toBe('speed');
+    // 61 % of aim against 62,1 % in the maps of 4,78–5,30★: even, so longer maps.
+    expect(profile.aimReference).toBe(0.621);
+    expect(profile.nextStep.skill).toBe('stamina');
   });
 });
 
 describe('nextStep', () => {
-  it('polishes speed when aim leads by 10 points or more, aim the other way, stamina if even', () => {
-    expect(nextStep(0.61)).toEqual({
+  const RANGE = { low: 4.8, high: 5.3 };
+
+  it('compares the aim share with the maps of the range, by 0.5★ of stars with mods', () => {
+    expect(mapsAimShare(RANGE)).toBe(0.621); // middle 5.05★
+    expect(mapsAimShare({ low: 4, high: 4.4 })).toBe(0.627); // below the data: nearest bucket
+    expect(mapsAimShare({ low: 6, high: 7 })).toBe(0.641);
+    expect(mapsAimShare(null)).toBe(0.627);
+  });
+
+  it('polishes speed when the aim share is clearly above the maps of the range', () => {
+    expect(nextStep(0.66, 0.621, RANGE)).toEqual({
       skill: 'speed',
       title: 'Sube tu speed',
       reason:
-        'Tu aim (61\u00a0%) le saca 22 puntos a tu speed (39\u00a0%): los mapas que piden más speed te dan el siguiente salto.',
+        'En tus plays el aim pesa el 66\u00a0% de la dificultad; en los mapas de tu rango (4,80–5,30★), el 62\u00a0%. Tu speed se queda atrás: los mapas que piden más speed te dan el siguiente salto.',
     });
-    expect(nextStep(0.55).skill).toBe('speed'); // exactly 10 points
-    expect(nextStep(0.54).skill).toBe('stamina');
-    expect(nextStep(0.4)).toMatchObject({ skill: 'aim', title: 'Sube tu aim' });
-    expect(nextStep(0.5)).toMatchObject({ skill: 'stamina', title: 'Aguanta mapas más largos' });
-    expect(nextStep(null).skill).toBe('stamina');
+    expect(nextStep(0.652, 0.621).skill).toBe('speed'); // 3.1 points: past the margin
+  });
+
+  it('polishes aim when it is clearly below', () => {
+    expect(nextStep(0.58, 0.621, RANGE)).toMatchObject({ skill: 'aim', title: 'Sube tu aim' });
+    expect(nextStep(0.58, 0.621, RANGE).reason).toContain('Tu aim se queda atrás');
+  });
+
+  it('asks for longer maps when the aim share is close, with a decimal if both round the same', () => {
+    expect(nextStep(0.62, 0.621, RANGE)).toEqual({
+      skill: 'stamina',
+      title: 'Aguanta mapas más largos',
+      reason:
+        'En tus plays el aim pesa el 62,0\u00a0% de la dificultad, parejo con el 62,1\u00a0% de los mapas de tu rango (4,80–5,30★): el siguiente paso es sostener tu nivel en mapas más largos.',
+    });
+    expect(nextStep(0.649, 0.621).skill).toBe('stamina'); // 2.8 points: within the margin
+    expect(nextStep(null, 0.621).skill).toBe('stamina');
   });
 });
 
