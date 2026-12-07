@@ -125,7 +125,7 @@ export async function runQueue(
 /*
  * Where "Download all" puts the maps, so the browser asks once and not once per map: a folder the
  * player picks (Chromium's File System Access API), or else one .zip saved at the end
- * (docs/decisions.md, osu!path 023).
+ * (docs/decisions.md, osu!path 024).
  */
 export type SaveMode = 'folder' | 'zip';
 

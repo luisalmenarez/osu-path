@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// "Descargar todos" asks the browser once (docs/decisions.md, osu!path 023): into a folder where
+// "Descargar todos" asks the browser once (docs/decisions.md, osu!path 024): into a folder where
 // there is a folder picker (Chromium, simulated here so no dialog opens), else one .zip at the
 // end. Against a simulated mirror; the osu! API answers from the AlmeisZ snapshot.
 const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/octet-stream' };

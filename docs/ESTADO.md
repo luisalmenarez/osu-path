@@ -170,7 +170,10 @@
   - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
     siguiente cifra redonda.
   - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
-- **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 023):
+- **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
+  imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
+  BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
+- **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 024):
   - Chromium pide la carpeta una vez y escribe cada `.osz` apenas llega; los demás bajan en
     segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).
   - Progreso con el tamaño ("Bajando 3 de 20 · 45 MB"), cancelar, y los que fallan listados con su
