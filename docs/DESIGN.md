@@ -27,7 +27,8 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
   cual llegaron y Prettier no los toca.
 - `src/app/globals.css`: los tokens, con su valor claro y oscuro, y las utilidades `tile`,
   `gradient-border`, `glass`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
-- `docs/design/capturas/`: capturas locales de comparación (fuera de git).
+- `docs/design/capturas/`: capturas locales de comparación (fuera de git), con
+  `bun scripts/capture-design.ts`.
 
 ## Colores
 
@@ -42,7 +43,8 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 | `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`               | Texto suave                            |
 | `primary`             | `#D6246F`                                    | `#FF5EA8`               | Rosado                                 |
 | `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`               | Texto sobre rosado                     |
-| `highlight`           | `#0E7C99`                                    | `#3DD6F5`               | Cian                                   |
+| `highlight`           | `#0B708B`                                    | `#3DD6F5`               | Cian                                   |
+| `gradient-mid`        | `#7B3FD0`                                    | `#A98BFF`               | Violeta del medio del texto degradado  |
 | `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`   | Glow rosado                            |
 | `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`  | Glow cian                              |
 | `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`   | Luz de ambiente rosada                 |

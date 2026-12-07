@@ -32,6 +32,18 @@
   - Jugador en bento: carta con tilt, radar, rangos, techo, siguiente paso, mejores plays, y
     listas en pestañas con portadas reales y "Copiar comando".
   - ADR osu!path 008.
+- **PR 6 · pulido del diseño.**
+  - En celular, las tres pestañas caben (el conteo va debajo del nombre) y el comando queda solo
+    como botón.
+  - Número y unidad unidos con espacio duro desde `src/lib/format.ts` (`formatPercent`,
+    `formatPp`, `formatBpm` y `formatStars`).
+  - La inicial del avatar queda debajo de la imagen: se ve mientras carga o si falla.
+  - Vista previa del inicio sin tapar el título del mapa, y violeta en el medio del texto
+    degradado (token `gradient-mid`).
+  - axe en los E2E (inicio y jugador, oscuro y claro). Encontró el contraste del cian claro sobre
+    `muted` (4,2:1); el cian claro pasa de `#0E7C99` a `#0B708B` (5:1).
+  - `bun scripts/capture-design.ts` toma las 8 capturas y recorre la página antes, porque las
+    portadas cargan diferido.
 
 ## Mantenimiento
 

@@ -152,7 +152,8 @@
   --sidebar-accent-foreground: #1b1726;
   --sidebar-border: rgba(40, 24, 70, 0.1);
   --sidebar-ring: #0e7c99;
-  --highlight: #0e7c99;
+  --highlight: #0b708b;
+  --gradient-mid: #7b3fd0;
   --glass: rgba(255, 255, 255, 0.72);
   --tile-shadow:
     inset 0 1px 0 #ffffff, 0 1px 2px rgba(40, 24, 70, 0.06),
@@ -208,6 +209,7 @@
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #3dd6f5;
   --highlight: #3dd6f5;
+  --gradient-mid: #a98bff;
   --glass: rgba(21, 18, 31, 0.62);
   --tile-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
@@ -237,7 +239,8 @@
   backdrop-filter: blur(18px) saturate(150%);
 }
 @utility text-gradient {
-  background: linear-gradient(90deg, var(--primary), var(--highlight));
+  /* Through violet: pink straight to cyan goes gray in the middle. */
+  background: linear-gradient(90deg, var(--primary), var(--gradient-mid), var(--highlight));
   background-clip: text;
   color: transparent;
 }

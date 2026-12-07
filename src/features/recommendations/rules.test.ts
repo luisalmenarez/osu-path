@@ -150,7 +150,7 @@ describe('lists', () => {
     const list = styleList(maps, PLAYER);
     expect(list.map((m) => m.key)).toEqual(['middle', 'edge']);
     expect(list[0]?.reason).toBe(
-      'En tu zona: 5,05★ a 192 BPM en 0:50, y lo tienen 1 jugador cercano.',
+      'En tu zona: 5,05★ a 192\u00a0BPM en 0:50, y lo tienen 1 jugador cercano.',
     );
   });
 
@@ -171,7 +171,7 @@ describe('lists', () => {
       'nomod-six',
     ]);
     expect(stealList(maps, PLAYER)[1]?.reason).toBe(
-      'Lo tienen 3 jugadores cercanos con ~120 pp; tu play #50 da 106 pp.',
+      'Lo tienen 3 jugadores cercanos con ~120\u00a0pp; tu play #50 da 106\u00a0pp.',
     );
   });
 
@@ -193,7 +193,7 @@ describe('lists', () => {
     const speed = polishList(maps, PLAYER);
     expect(speed.map((m) => m.key)).toEqual(['more-speed', 'a-bit-more']);
     expect(speed[0]?.reason).toBe(
-      'El 50 % de su dificultad es speed, más que en tu top, a 4,30★: un poco por debajo de tu zona.',
+      'El 50\u00a0% de su dificultad es speed, más que en tu top, a 4,30★: un poco por debajo de tu zona.',
     );
     const stamina = polishList(
       [
@@ -270,24 +270,24 @@ describe('lists', () => {
 
 describe('"Para pulir" in the page', () => {
   it('shows one decimal only when the two shares round to the same whole', () => {
-    expect(sharePercents(0.41, 0.39)).toEqual(['41 %', '39 %']);
-    expect(sharePercents(0.394, 0.39)).toEqual(['39,4 %', '39,0 %']);
+    expect(sharePercents(0.41, 0.39)).toEqual(['41\u00a0%', '39\u00a0%']);
+    expect(sharePercents(0.394, 0.39)).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
   });
 
   it('puts the skill on each card and compares the list with the top', () => {
-    expect(polishChip({ aim: 1.5, speed: 1, length: 90 }, PLAYER)).toBe('Speed 40 %');
+    expect(polishChip({ aim: 1.5, speed: 1, length: 90 }, PLAYER)).toBe('Speed 40\u00a0%');
     expect(polishChip({ aim: 1, speed: 1, length: 90 }, { ...PLAYER, skill: 'stamina' })).toBe(
       'Dura 1:30',
     );
     const player = { ...PLAYER, nearby: 40 };
     expect(listSentence('pulir', [{ aim: 1.44, speed: 1 }], player)).toBe(
-      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que tu top: en tus plays es el 39 % de la dificultad, y estos mapas llegan al 41 %.',
+      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que tu top: en tus plays es el 39\u00a0% de la dificultad, y estos mapas llegan al 41\u00a0%.',
     );
     expect(listSentence('pulir', [{ aim: 1.55, speed: 1 }], player)).toContain(
-      'en tus plays es el 39,0 % de la dificultad, y estos mapas llegan al 39,2 %.',
+      'en tus plays es el 39,0\u00a0% de la dificultad, y estos mapas llegan al 39,2\u00a0%.',
     );
     expect(listSentence('robar', [], player)).toBe(
-      'Del top de los 40 jugadores justo encima de ti en tu país. Dan más que tu play #50 (106 pp) y llegan hasta tu techo + 0,3★; primero los de los mods que más juegas.',
+      'Del top de los 40 jugadores justo encima de ti en tu país. Dan más que tu play #50 (106\u00a0pp) y llegan hasta tu techo + 0,3★; primero los de los mods que más juegas.',
     );
   });
 });

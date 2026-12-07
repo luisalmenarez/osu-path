@@ -1,5 +1,5 @@
 import type { PlayerProfile } from '@/features/profile/profile-data';
-import { decimal, integer } from '@/lib/format';
+import { decimal, formatPercent, formatPp, integer } from '@/lib/format';
 
 import { PlayerAvatar } from './PlayerAvatar';
 import { ShareButton } from './ShareButton';
@@ -39,12 +39,15 @@ function Stat({
 }
 
 function StyleBar({ label, share, fill }: { label: string; share: number; fill: string }) {
-  const percent = `${integer.format(share * 100)}%`;
+  const percent = formatPercent(share * 100);
   return (
     <div className='grid grid-cols-[minmax(0,170px)_minmax(0,1fr)_44px] items-center gap-3'>
       <span className='text-[15px] font-bold'>{label}</span>
       <div className='h-2 overflow-hidden rounded-full bg-muted'>
-        <div className={`h-full animate-fill rounded-full ${fill}`} style={{ width: percent }} />
+        <div
+          className={`h-full animate-fill rounded-full ${fill}`}
+          style={{ width: `${share * 100}%` }}
+        />
       </div>
       <span className='text-right text-[15px] font-extrabold'>{percent}</span>
     </div>
@@ -83,12 +86,12 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
         </div>
       </div>
       <div className='grid grid-cols-2 gap-3 [transform:translateZ(20px)]'>
-        <Stat label='Performance' value={`${integer.format(player.pp)} pp`} tone='primary' />
+        <Stat label='Performance' value={formatPp(player.pp)} tone='primary' />
         <Stat label={`Puesto en ${country}`} value={rank(player.country_rank)} />
         <Stat label='Puesto global' value={rank(player.global_rank)} />
         <Stat
           label='Precisión'
-          value={`${decimal.format(player.hit_accuracy)} %`}
+          value={formatPercent(player.hit_accuracy, decimal)}
           tone='highlight'
         />
       </div>

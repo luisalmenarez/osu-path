@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { StateTile } from '@/components/shared/StateTile';
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import { radarAxes, type Range, SCALES, spanOnScale } from '@/features/profile/rules';
-import { decimal, duration, integer } from '@/lib/format';
+import { decimal, duration, formatPercent, formatPp, formatStars, integer } from '@/lib/format';
 
 import { NextStepLink } from './NextStepLink';
 import { PlayerCard } from './PlayerCard';
@@ -17,7 +17,7 @@ const rise = (delay: number): CSSProperties => ({ animationDelay: `${delay}s` })
 
 function SkillsPanel({ player, profile }: Pick<Ok, 'player' | 'profile'>) {
   const aim = profile.aimShare ?? 0.5;
-  const [aimText, speedText] = [aim, 1 - aim].map((v) => `${integer.format(v * 100)} %`);
+  const [aimText, speedText] = [aim, 1 - aim].map((v) => formatPercent(v * 100));
   return (
     <div
       className='tile flex animate-rise flex-col gap-3.5 p-6 shadow-[var(--tile-shadow),0_40px_100px_-50px_var(--glow-highlight)] min-[1001px]:col-span-4 min-[1001px]:row-span-4'
@@ -113,14 +113,14 @@ function TopPlays({ plays }: { plays: Ok['topPlays'] }) {
             </div>
             <div className='truncate text-[15px] font-extrabold'>{play.title}</div>
             <div className='truncate text-[13px] text-muted-foreground'>
-              {play.version} · {decimal.format(play.accuracy * 100)} %
+              {play.version} · {formatPercent(play.accuracy * 100, decimal)}
             </div>
             <div className='flex items-baseline justify-between gap-2'>
               <span className='font-heading text-[22px] font-bold text-primary'>
-                {play.pp == null ? '—' : `${integer.format(play.pp)} pp`}
+                {play.pp == null ? '—' : formatPp(play.pp)}
               </span>
               <span className='text-[13px] font-extrabold text-highlight'>
-                {decimal.format(play.stars)}★
+                {formatStars(play.stars)}
               </span>
             </div>
           </li>
@@ -193,11 +193,10 @@ export function PlayerProfileView({ result }: { result: PlayerProfile }) {
         >
           <h2 className={`m-0 font-sans ${eyebrow}`}>Tu techo</h2>
           <div className='font-heading text-[30px] font-bold text-primary [text-shadow:0_0_24px_var(--glow-primary)]'>
-            {integer.format(ceiling.bestPp)} pp
+            {formatPp(ceiling.bestPp)}
           </div>
           <div className='text-sm font-bold text-muted-foreground'>
-            Top 10: {ceiling.top10Stars === null ? '—' : decimal.format(ceiling.top10Stars)}★ con
-            mods
+            Top 10: {ceiling.top10Stars === null ? '—' : formatStars(ceiling.top10Stars)} con mods
           </div>
         </div>
       </section>

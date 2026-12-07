@@ -5,18 +5,19 @@ import { useState } from 'react';
 
 /**
  * The osu! avatar inside the gradient ring, straight from a.ppy.sh (no image optimizer: the CSP
- * allows it); the initial when it doesn't load.
+ * allows it). The initial sits under the image: it shows while the image loads, and stays if the
+ * image fails, even before hydration, when onError can't fire yet (a broken image with an empty
+ * alt draws nothing over it).
  */
 export function PlayerAvatar({ src, name }: { src: string; name: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className='size-24 shrink-0 rounded-full bg-brand p-[3px] shadow-[0_0_32px_var(--glow-primary)]'>
-      <div className='grid size-full place-items-center overflow-hidden rounded-full bg-muted'>
-        {failed ? (
-          <span className='text-gradient font-heading text-[42px] font-bold'>
-            {name.charAt(0).toUpperCase()}
-          </span>
-        ) : (
+      <div className='relative grid size-full place-items-center overflow-hidden rounded-full bg-muted'>
+        <span aria-hidden className='text-gradient font-heading text-[42px] font-bold'>
+          {name.charAt(0).toUpperCase()}
+        </span>
+        {failed ? null : (
           <Image
             src={src}
             alt=''
@@ -24,7 +25,7 @@ export function PlayerAvatar({ src, name }: { src: string; name: string }) {
             height={90}
             unoptimized
             onError={() => setFailed(true)}
-            className='size-full object-cover'
+            className='absolute inset-0 size-full object-cover'
           />
         )}
       </div>

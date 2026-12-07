@@ -1,0 +1,57 @@
+/*
+ * The design's screenshots (docs/design/capturas/, out of git): home and AlmeisZ's page at 1440
+ * and 390 px, dark and light. Run against the app with the osu! snapshot:
+ *   OSU_API_MOCK=true bun run dev   (or a production build)
+ *   bun scripts/capture-design.ts [http://localhost:3000]
+ * It fails on console errors and on a page wider than the viewport.
+ */
+import { chromium } from '@playwright/test';
+
+const base = process.argv[2] ?? 'http://localhost:3000';
+const out = 'docs/design/capturas';
+const problems: string[] = [];
+const browser = await chromium.launch();
+
+async function shot(name: string, path: string, width: number, theme: 'dark' | 'light') {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    colorScheme: theme,
+  });
+  await context.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
+  const page = await context.newPage();
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`${name}: ${m.text().slice(0, 200)}`);
+  });
+  await page.goto(base + path, { waitUntil: 'load' });
+  if (path.startsWith('/u/')) await page.getByRole('tab').first().waitFor({ timeout: 60_000 });
+  // The covers load lazily, near the viewport: walk the page so the full-page shot has them all.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1_500);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  if (overflow > 0) problems.push(`${name}: ${overflow}px wider than the viewport`);
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+  await context.close();
+}
+
+for (const width of [1440, 390]) {
+  for (const theme of ['dark', 'light'] as const) {
+    const suffix = `${theme === 'dark' ? 'oscuro' : 'claro'}-${width}`;
+    await shot(`inicio-${suffix}`, '/', width, theme);
+    await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
+  }
+}
+await browser.close();
+if (problems.length > 0) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(`8 captures in ${out}`);

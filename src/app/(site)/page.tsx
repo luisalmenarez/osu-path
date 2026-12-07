@@ -5,6 +5,7 @@ import { playerPath } from '@/config/routes';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
 import { MapCard } from '@/features/recommendations/components/MapCard';
+import { formatPp } from '@/lib/format';
 
 /** Profiles to try, by name only: the chips never call the API. */
 const EXAMPLES = ['AlmeisZ', 'SCT_WyZN', 'WakaWakaEP'];
@@ -50,7 +51,7 @@ const STEPS = [
 function Preview() {
   return (
     // Decoration: hidden from assistive tech and inert, so its card link is never focused.
-    <div aria-hidden inert className='relative hidden h-[500px] min-[1080px]:block'>
+    <div aria-hidden inert className='relative hidden h-[560px] min-[1080px]:block'>
       <svg
         width='520'
         height='520'
@@ -83,7 +84,7 @@ function Preview() {
           strokeWidth='3'
         />
       </svg>
-      <div className='absolute right-0 bottom-5 w-[290px] animate-float [animation-delay:-2s]'>
+      <div className='absolute right-0 bottom-0 w-[290px] animate-float [animation-delay:-2s]'>
         <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
           <MapCard map={PREVIEW.map} index={1} />
         </div>
@@ -106,7 +107,7 @@ function Preview() {
           <div className='grid grid-cols-2 gap-2.5'>
             <div className='rounded-2xl bg-muted px-3.5 py-3'>
               <div className='text-xs font-bold text-muted-foreground'>Performance</div>
-              <div className='font-heading text-2xl font-bold text-primary'>3.137 pp</div>
+              <div className='font-heading text-2xl font-bold text-primary'>{formatPp(3137)}</div>
             </div>
             <div className='rounded-2xl bg-muted px-3.5 py-3'>
               <div className='text-xs font-bold text-muted-foreground'>Colombia</div>
