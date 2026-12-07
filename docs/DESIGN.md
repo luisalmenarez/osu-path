@@ -26,7 +26,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 - `docs/design/mockups/`: los mockups aprobados (inicio, jugador oscuro y claro, carta). Se suben tal
   cual llegaron y Prettier no los toca.
 - `src/app/globals.css`: los tokens, con su valor claro y oscuro, y las utilidades `tile`,
-  `gradient-border`, `glass`, `glass-header`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
+  `gradient-border`, `glass`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
 - La carta como imagen (`/u/[usuario]/carta.png` y la Open Graph) usa los tokens del tema oscuro
   copiados en `src/features/profile/card/palette.ts`, que una prueba mantiene iguales.
 - `docs/design/capturas/`: capturas locales de comparación (fuera de git), con
@@ -40,7 +40,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 | `card`                | `#FFFFFF`                                    | `#15121F`                               | Tiles y tarjetas                          |
 | `muted`               | `#F2EEF8`                                    | `#1E1A2C`                               | Segunda superficie                        |
 | `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`                    | Pestañas, chips y paneles, sin desenfoque |
-| `header`              | `rgba(255,255,255,.88)`                      | `rgba(21,18,31,.86)`                    | Encabezado, el único con desenfoque       |
+| `header`              | `rgba(255,255,255,.97)`                      | `rgba(21,18,31,.97)`                    | Encabezado, casi opaco                    |
 | `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)`                 | Líneas                                    |
 | `foreground`          | `#1B1726`                                    | `#F5F2FB`                               | Texto                                     |
 | `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`                               | Texto suave                               |
@@ -66,33 +66,38 @@ ESLint lo rechaza.
 
 ## Rendimiento
 
-- Solo el encabezado lleva `backdrop-filter` (`glass-header`). Las demás superficies de vidrio son
-  semitransparentes, sin desenfoque (`glass`).
+- **El sitio no usa `backdrop-filter`.** En un Mac con monitores por un dock DisplayLink, el
+  desenfoque del encabezado hacía parpadear el scroll en Brave, y `?fx=noblur` lo quitaba
+  (osu!path 029). El encabezado es casi opaco (token `header`, 97 % de la superficie del tema) con
+  su borde inferior sutil. A esa opacidad, el texto que pasa por debajo queda a 1,07:1 del fondo,
+  sin leerse, y el del encabezado pasa AA en los dos temas (el suave, 7,2:1 en oscuro y 6,4:1 en
+  claro, en el peor caso). Las demás superficies de vidrio son semitransparentes (`glass`). Una
+  prueba (`tests/e2e/repaint.spec.ts`) falla si algún elemento vuelve a desenfocar.
 - Las luces de ambiente y el grano son el fondo del `body` (`--bg-lights` y `--bg-grain` en
   `globals.css`), sin capas fijas que cubran la pantalla.
 - El glow del hover va en un `::after` quieto que cambia de opacidad, nunca en un `box-shadow`
   animado. Las sombras grandes no van en cajas que se mueven.
 - Una animación infinita va sobre una caja HTML, no sobre un elemento SVG (osu!path 027).
 
-Detalle y medición en `docs/decisions.md`, osu!path 028.
+Detalle y medición en `docs/decisions.md`, osu!path 028 y 029.
 
 ### Depurar efectos con `?fx=`
 
 Para buscar qué efecto parpadea en un equipo, el parámetro `?fx=` apaga efectos sueltos,
-combinables con comas (`?fx=nograin,noblur`). Solo pone clases `fx-*` en `<html>` antes de
+combinables con comas (`?fx=nograin,noanim`). Solo pone clases `fx-*` en `<html>` antes de
 pintar (`src/lib/debug-fx.ts`); sin el parámetro no cambia nada y no se guarda entre páginas.
 
-| Opción      | Apaga                                             |
-| ----------- | ------------------------------------------------- |
-| `nograin`   | El grano del fondo                                |
-| `noambient` | Las luces de ambiente                             |
-| `noblur`    | El `backdrop-filter` (el encabezado queda sólido) |
-| `nosticky`  | El encabezado pegado arriba                       |
-| `noanim`    | Todas las animaciones y transiciones              |
-| `no3d`      | El tilt 3D y el brillo de la carta del jugador    |
-| `none`      | Todo lo anterior                                  |
+| Opción      | Apaga                                          |
+| ----------- | ---------------------------------------------- |
+| `nograin`   | El grano del fondo                             |
+| `noambient` | Las luces de ambiente                          |
+| `nosticky`  | El encabezado pegado arriba                    |
+| `noanim`    | Todas las animaciones y transiciones           |
+| `no3d`      | El tilt 3D y el brillo de la carta del jugador |
+| `none`      | Todo lo anterior                               |
 
-Ejemplo: <https://osu-path.vercel.app/u/AlmeisZ?fx=noblur>.
+Ejemplo: <https://osu-path.vercel.app/u/AlmeisZ?fx=noanim>. `noblur` ya no existe: no queda
+desenfoque que apagar, y se ignora como cualquier opción desconocida.
 
 ## Comparación
 

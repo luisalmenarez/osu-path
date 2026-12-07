@@ -33,7 +33,7 @@ export async function SiteHeader({
   const { t } = getDictionary(locale);
   const me = await getMe();
   return (
-    <header className='glass-header sticky top-0 z-20 border-b border-border'>
+    <header className='sticky bg-header top-0 z-20 border-b border-border'>
       <div className='mx-auto flex max-w-[1344px] flex-wrap items-center gap-x-3 gap-y-3 px-4 sm:gap-x-5 py-3.5 sm:px-8'>
         <Link
           href={localePath(locale, ROUTES.search)}

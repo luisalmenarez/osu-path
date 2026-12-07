@@ -24,6 +24,19 @@ for (const path of PAGES) {
     expect(endless.length).toBeGreaterThan(0);
     expect(endless.filter((target) => target !== 'html')).toEqual([]);
   });
+
+  // A backdrop-filter flickered on scroll in Brave with screens through a DisplayLink dock
+  // (docs/decisions.md, osu!path 029): the header is nearly opaque instead.
+  test(`${path} blurs nothing behind any element`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('banner')).toBeVisible();
+    const blurred = await page.evaluate(() =>
+      [...document.querySelectorAll('*'), document.documentElement]
+        .filter((element) => getComputedStyle(element).backdropFilter !== 'none')
+        .map((element) => `${element.tagName} ${element.className}`.slice(0, 80)),
+    );
+    expect(blurred).toEqual([]);
+  });
 }
 
 test('an endless ring out of the viewport pauses', async ({ page }) => {
