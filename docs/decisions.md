@@ -10,7 +10,7 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 018 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
+## osu!path 019 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
 
 **Contexto.** Para recorrer mapas sin buscar a un jugador hace falta un catálogo que se pueda
 filtrar (estrellas con mods, BPM, duración, mods, aim y speed) y ordenar (por tops, estrellas o

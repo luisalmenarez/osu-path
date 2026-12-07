@@ -111,7 +111,7 @@ export async function loadMapLists(
     const { star_rating: stars, aim_difficulty: aim, speed_difficulty: speed } = found;
     return [{ ...candidate, stars, aim, speed }];
   });
-  // Every nearby top that has a measured map, for the map catalog (osu!path 018).
+  // Every nearby top that has a measured map, for the map catalog (osu!path 019).
   const measuredBy = new Map(
     shortlisted.flatMap((c, index) => {
       const found = attributes[index];

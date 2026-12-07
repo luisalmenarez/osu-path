@@ -135,7 +135,7 @@
 - **Mantenimiento de producción** (ADR osu!path 017):
   - Un cron diario de Vercel mantiene despierta la base de Supabase.
   - Cada vista previa usa su propia dirección como `SITE_URL`.
-- **Catálogo de mapas** (ADR osu!path 018):
+- **Catálogo de mapas** (ADR osu!path 019):
   - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
     set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
     los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
