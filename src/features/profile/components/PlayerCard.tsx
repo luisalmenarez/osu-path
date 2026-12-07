@@ -1,12 +1,12 @@
-import { Download, Users } from 'lucide-react';
-import Link from 'next/link';
+import { Download } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { playerCardPath, playerNearbyPath } from '@/config/routes';
+import { playerCardPath } from '@/config/routes';
 import { cardFileName } from '@/features/profile/card-content';
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import type { Format } from '@/lib/format';
 import type { Messages } from '@/lib/i18n/dictionaries';
-import { type Locale, localePath } from '@/lib/i18n/locales';
+import type { Locale } from '@/lib/i18n/locales';
 
 import { PlayerAvatar } from './PlayerAvatar';
 import { ShareButton } from './ShareButton';
@@ -73,7 +73,13 @@ export function PlayerCard({
   profile,
   messages: { t, f },
   locale,
-}: Pick<Ok, 'player' | 'profile'> & { messages: Messages; locale: Locale }) {
+  action,
+}: Pick<Ok, 'player' | 'profile'> & {
+  messages: Messages;
+  locale: Locale;
+  /** The page's own button next to download and share: "Este soy yo" (src/app composes it). */
+  action?: ReactNode;
+}) {
   const country = f.country(player.countryCode);
   const { style } = profile;
   // The card in the page's language; the file keeps its name in both.
@@ -150,13 +156,7 @@ export function PlayerCard({
             tapAgain: t.player.tapAgain,
           }}
         />
-        <Link
-          href={localePath(locale, playerNearbyPath(player.username))}
-          className='inline-flex min-h-11 items-center gap-2 rounded-full border border-highlight px-5 text-[15px] font-extrabold text-highlight no-underline shadow-[0_10px_30px_-12px_var(--glow-highlight)] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
-        >
-          <Users aria-hidden className='size-[18px]' />
-          {t.ladder.link}
-        </Link>
+        {action}
       </div>
     </TiltCard>
   );

@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
+import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { playerPath } from '@/config/routes';
+import { ThisIsMe } from '@/features/me/components/ThisIsMe';
+import { getMe } from '@/features/me/me-data';
 import { PlayerProfileView } from '@/features/profile/components/PlayerProfileView';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { getPlayerProfile } from '@/features/profile/profile-data';
@@ -44,16 +48,46 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const messages = getDictionary(locale);
   const query = playerParamSchema.safeParse(username);
-  const result = query.success
-    ? await getPlayerProfile(query.data)
-    : { status: 'not-found' as const };
+  const [result, me] = await Promise.all([
+    query.success ? getPlayerProfile(query.data) : { status: 'not-found' as const },
+    getMe(),
+  ]);
+  // The name osu! gives once the player is found; what was typed until then.
+  const name =
+    result.status === 'ok' || result.status === 'few-scores'
+      ? result.player.username
+      : query.success
+        ? query.data
+        : username;
+  const { t } = messages;
   return (
     <>
       <SiteHeader locale={locale} path={playerPath(query.success ? query.data : username)}>
         <PlayerSearch variant='header' locale={locale} />
       </SiteHeader>
-      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-9 pb-[72px] sm:px-8'>
-        <PlayerProfileView result={result} messages={messages} />
+      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-6 pb-[72px] sm:px-8'>
+        <div className='flex flex-col gap-4'>
+          <Breadcrumbs
+            locale={locale}
+            trail={[{ label: name, href: localePath(locale, playerPath(name)) }]}
+          />
+          {result.status === 'ok' ? (
+            <PlayerTabs locale={locale} name={name} current='summary' />
+          ) : null}
+        </div>
+        <PlayerProfileView
+          result={result}
+          messages={messages}
+          cardAction={
+            result.status === 'ok' ? (
+              <ThisIsMe
+                player={{ id: result.player.id, name: result.player.username }}
+                me={me}
+                labels={{ thisIsMe: t.me.thisIsMe, itsYou: t.me.itsYou }}
+              />
+            ) : null
+          }
+        />
         {/* The profile first; the lists take longer and stream in after it. */}
         {result.status === 'ok' ? (
           <Suspense fallback={<MapListsSkeleton messages={messages} />}>

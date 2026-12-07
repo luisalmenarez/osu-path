@@ -31,5 +31,12 @@ export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercano
 export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>
   `${ROUTES.maps}/${setId}${beatmap ? `?b=${beatmap.id}&m=${beatmap.mods || 'NM'}` : ''}`;
 
-/** The player last searched for, so /mapas can offer their level (src/proxy.ts sets it). */
+/** The player last searched for, so /mapas can offer their level without a "mi perfil" (src/proxy.ts sets it). */
 export const PLAYER_COOKIE = 'osu-path-player';
+
+/** "Mi perfil": the player this browser said it is, "id:name" (src/features/me). */
+export const ME_COOKIE = 'osu-path-me';
+
+/** A player's comparison form, with the player already in as the first. */
+export const compareFromPath = (first: string) =>
+  `${ROUTES.compare}?a=${encodeURIComponent(first)}`;

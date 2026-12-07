@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
+import { Avatar } from '@/components/shared/Avatar';
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { cn } from '@/lib/utils';
 
-import { Avatar } from './Avatar';
 import { MiniRadar, type Triad } from './MiniRadar';
 
 /** A top as the list shows it: its style and the three axes the radar draws, with their values. */
