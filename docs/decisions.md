@@ -15,7 +15,8 @@ con las de la plantilla, que siguen abajo desde la 034.
 **Contexto.** Los jugadores de osu! de nivel medio (1.000 a 6.000 pp) se estancan porque no saben
 qué jugar: eligen mapas por encima de su nivel, el "robar pp" del top de jugadores cercanos se hace
 abriendo perfiles uno por uno, y ninguna herramienta une el diagnóstico de habilidades con una lista
-de mapas para entrenar la debilidad dentro del propio estilo. La visión completa está en el PDD.
+de mapas para entrenar la debilidad dentro del propio estilo. La visión completa está en el
+[PDD](PDD.md).
 
 **Decisión.**
 

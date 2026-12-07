@@ -5,9 +5,10 @@ mapas: para su estilo (por ejemplo, DT o nomod), para pulir la habilidad que le 
 pp" del top de jugadores cercanos en su país.
 
 Está en la Fase 0: el cliente de la API de osu! ya funciona; las pantallas llegan en los próximos
-PRs. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md) y las decisiones en
-[`docs/decisions.md`](docs/decisions.md). El proyecto nace de una plantilla personal de Next.js 16
-(Bun, Prisma, Better Auth, Tailwind, Vitest y Playwright).
+PRs. La visión y el alcance están en el [PDD](docs/PDD.md), el estado en
+[`docs/ESTADO.md`](docs/ESTADO.md) y las decisiones en [`docs/decisions.md`](docs/decisions.md).
+El proyecto nace de una plantilla personal de Next.js 16 (Bun, Prisma, Better Auth, Tailwind,
+Vitest y Playwright).
 
 ## Correrlo en local
 
