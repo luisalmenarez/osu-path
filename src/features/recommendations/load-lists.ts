@@ -1,10 +1,9 @@
 import { catalogEntries, catalogKey } from '@/lib/map-catalog-entries';
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
+import { loadNearby } from '@/lib/osu-api/nearby';
 
 import {
   collectCandidates,
-  nearbyPlayerIds,
-  nearbyRankingPage,
   type PlayerContext,
   polishList,
   ppToBeat,
@@ -64,22 +63,6 @@ async function playedSets(api: OsuApi, userId: number): Promise<Set<number>> {
   return sets;
 }
 
-/** The tops of the players right above, each with who they are (the catalog names them). */
-async function nearbyTops(api: OsuApi, countryCode: string, countryRank: number) {
-  const page = nearbyRankingPage(countryRank);
-  const ranking = await api.getCountryRanking(countryCode, page);
-  const users = ranking.players.map((entry) => entry.user);
-  const ids = nearbyPlayerIds(
-    page,
-    users.map((user) => user.id),
-    countryRank,
-  );
-  return inBatches(ids, async (id) => ({
-    player: users.find((user) => user.id === id)!,
-    scores: await api.getNearbyBestScores(id),
-  }));
-}
-
 /**
  * "Para tu estilo", "Para pulir" and "Robar pp" from whichever API is passed: the cached one in the
  * app (recommendations-data.ts), the plain client in scripts/download-maps.ts.
@@ -89,21 +72,16 @@ export async function loadMapLists(
   { userId, countryCode, countryRank, ...profile }: ListsInput,
 ) {
   if (!countryRank || countryRank <= 1) return { status: 'no-nearby' as const };
-  const [ownTop, played, tops] = await Promise.all([
+  const [ownTop, played, nearby] = await Promise.all([
     api.getBestScores(userId),
     playedSets(api, userId),
-    nearbyTops(api, countryCode, countryRank),
+    loadNearby(api, countryCode, countryRank),
   ]);
+  const { tops } = nearby;
   for (const score of ownTop) played.add(score.beatmapset.id);
   const player = { ...profile, ppToBeat: ppToBeat(ownTop) };
 
-  const shortlisted = shortlist(
-    collectCandidates(
-      tops.map((top) => top.scores),
-      played,
-    ),
-    player,
-  );
+  const shortlisted = shortlist(collectCandidates(tops, played), player);
   const attributes = await inBatches(shortlisted, (c) =>
     attributesOrNull(api, c.beatmapId, c.mods),
   );
@@ -120,16 +98,18 @@ export async function loadMapLists(
       return found ? [[c.key, found] as const] : [];
     }),
   );
+  const players = new Map(nearby.ranking.map(({ user }) => [user.id, user]));
   const measured = catalogEntries(
-    tops.flatMap(({ player, scores }) =>
-      scores.flatMap((score) => {
+    nearby.ids.flatMap((id, index) =>
+      (tops[index] ?? []).flatMap((score) => {
+        const player = players.get(id);
         const found = measuredBy.get(
           catalogKey(
             score.beatmap.id,
             score.mods.map((mod) => mod.acronym),
           ),
         );
-        return found ? [{ score, player, attributes: found }] : [];
+        return found && player ? [{ score, player, attributes: found }] : [];
       }),
     ),
   );

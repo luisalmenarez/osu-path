@@ -289,6 +289,27 @@ export function radarAxes(
   };
 }
 
+/**
+ * Another player's top read without attributes (from the cache "Robar pp" fills, no new calls):
+ * their style and the radar axes that don't need aim and speed. The accuracy is the top's,
+ * weighted like pp, so the player and the others compare on the same footing. Null without plays.
+ */
+export function topSummary(scores: OsuScore[]) {
+  if (scores.length === 0) return null;
+  const { style, comfort } = buildProfile(scores.map((score) => toPlay(score, null)));
+  const weights = scores.map((_, position) => weightOf(position));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const accuracy = (100 * scores.reduce((sum, s, i) => sum + s.accuracy * weights[i]!, 0)) / total;
+  const axes = radarAxes({ aimShare: null, comfort }, accuracy);
+  return {
+    style: style.kind,
+    accuracy,
+    bpm: axes.bpmValue,
+    length: axes.lengthValue,
+    axes: { accuracy: axes.accuracy, bpm: axes.bpm, stamina: axes.stamina },
+  };
+}
+
 /** How each axis's gap is rounded, as the sentence writes it: 0 after rounding is "the same". */
 const GAP_DIGITS = { aim: 0, speed: 0, accuracy: 1, bpm: 0, stamina: 0 } as const;
 

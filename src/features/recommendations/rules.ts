@@ -6,10 +6,6 @@ import type { ListSentence, PolishChip } from '@/lib/i18n/messages';
 import type { OsuScore } from '@/lib/osu-api/client';
 import { canonicalMods, speedRate } from '@/lib/osu-api/mods';
 
-/** Players right above the player in their country ranking whose tops are read, one call each. */
-export const NEARBY_PLAYERS = 15;
-/** Players per page of the API's country ranking. */
-export const RANKING_PAGE_SIZE = 50;
 /** Candidates that get attributes with their mods (one API call each), and how they're shared. */
 export const ATTRIBUTE_CANDIDATES = 41;
 const SLOTS = { style: 14, polish: 12 }; // "Robar pp" gets the rest
@@ -74,31 +70,6 @@ export type PlayerContext = {
 export type Candidate = ReturnType<typeof collectCandidates>[number];
 export type RatedCandidate = Candidate & { stars: number; aim: number; speed: number };
 export type Recommendation = ReturnType<typeof styleList>[number];
-
-/**
- * The one ranking page to read: the one holding the player right above, if it holds `count`
- * players above `countryRank`; otherwise the page before, whose last `count` are a few ranks
- * further up (fewer than `count`). One call instead of two.
- */
-export function nearbyRankingPage(countryRank: number, count = NEARBY_PLAYERS): number {
-  const page = Math.max(1, Math.ceil((countryRank - 1) / RANKING_PAGE_SIZE));
-  const above = countryRank - 1 - (page - 1) * RANKING_PAGE_SIZE;
-  return above >= count || page === 1 ? page : page - 1;
-}
-
-/** From that page (its user IDs in ranking order), the `count` closest above `countryRank`. */
-export function nearbyPlayerIds(
-  page: number,
-  userIds: number[],
-  countryRank: number,
-  count = NEARBY_PLAYERS,
-): number[] {
-  return userIds
-    .map((id, index) => ({ id, rank: (page - 1) * RANKING_PAGE_SIZE + index + 1 }))
-    .filter(({ rank }) => rank < countryRank)
-    .slice(-count)
-    .map(({ id }) => id);
-}
 
 /** The pp a new play has to beat to enter the top: the #50 play, or the last one in a short top. */
 export function ppToBeat(scores: OsuScore[]): number {
