@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/csp-guard';
 
-// The nearby players and the goal (docs/decisions.md, osu!path 019 and 021). The osu! API answers
+// The nearby players and the goal (docs/decisions.md, osu!path 019 and 022). The osu! API answers
 // from the AlmeisZ snapshot (OSU_API_MOCK in playwright.config.ts): #971 in Colombia, best play
 // 185 pp, with the ranking pages of the nearby players (20), of the realistic goal's search (18)
 // and of the next round rank, top 500 (10).

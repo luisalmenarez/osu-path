@@ -26,7 +26,7 @@ type RankingPlayers = Awaited<ReturnType<OsuApi['getCountryRanking']>>['players'
  * The players right above in the country, the player's own top and the pp of their goal, from
  * whichever API is passed. The nearby page and tops are the ones "Robar pp" reads, cached a day.
  * A chosen goal costs one more ranking page, or none when it is on the nearby page; the realistic
- * one, up to REALISTIC_READS pages to find its rank (osu!path 021). Every page is kept a day.
+ * one, up to REALISTIC_READS pages to find its rank (osu!path 022). Every page is kept a day.
  */
 export async function loadLadder(
   api: OsuApi,

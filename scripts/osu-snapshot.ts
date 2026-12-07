@@ -4,7 +4,7 @@
  * one in almeisz.json; the ranking, the nearby tops, the most played maps and the attributes the
  * lists ask for come from the real osu! API, recorded as the lists read them, plus the ranking
  * pages of the nearby page's goals: the realistic one and the next round rank (osu!path 019 and
- * 021). Needs
+ * 022). Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  * `--rival SCT_WyZN` records only the comparisons' second player (fixtures/rival.json).
  */

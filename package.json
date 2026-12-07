@@ -31,7 +31,8 @@
     "osu:calls": "bun scripts/osu-calls.ts",
     "osu:reference": "bun scripts/osu-reference.ts",
     "osu:snapshot": "bun scripts/osu-snapshot.ts",
-    "maps:download": "bun scripts/download-maps.ts"
+    "maps:download": "bun scripts/download-maps.ts",
+    "catalog:seed": "bun scripts/catalog-seed.ts"
   },
   "trustedDependencies": [],
   "dependencies": {

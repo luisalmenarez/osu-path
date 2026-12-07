@@ -10,7 +10,7 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 021 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
+## osu!path 022 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
 
 **Contexto.** La meta por defecto de la página de cercanos era la siguiente cifra redonda (osu!path
 019). Para AlmeisZ (#969 en Colombia, mejor play de 185 pp) era el top 500: le faltaban 1.126 pp y
@@ -44,6 +44,58 @@ con las de la plantilla, que siguen abajo desde la 034.
   antes, una sola vez al día por país y página.
 - `bun run osu:snapshot` graba las páginas que lee la meta realista y la de la siguiente cifra
   redonda.
+
+## osu!path 021 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
+
+**Contexto.** Para recorrer mapas sin buscar a un jugador hace falta un catálogo que se pueda
+filtrar (estrellas con mods, BPM, duración, mods, aim y speed) y ordenar (por tops, estrellas o
+pp). El sitio ya mide esos datos: cada perfil pide los atributos de sus 10 mejores plays y cada
+lista los de hasta 41 candidatos, pero los deja en la caché de Next (30 días, osu!path 013), que
+solo se lee por argumentos y no se puede consultar por filtros.
+
+**Decisión.**
+
+- **Postgres, el de Supabase que ya está** (osu!path 016): la plantilla ya sabe migrarlo en el
+  build de Vercel, con RLS y el pooler. Se descartaron:
+  - Un JSON en el repo: no crece con el uso y cada mapa nuevo pediría un PR.
+  - La caché de Next o un KV del Marketplace: no se pueden filtrar ni ordenar por columnas.
+  - Un buscador externo: otro servicio y otra cuenta para unos miles de filas.
+- **Dos tablas**, con RLS y sin políticas (solo el servidor las lee):
+  - `catalog_maps`: un mapa por combinación de mods canónica (`""`, `DT`, `DTHD`…; NC cuenta como
+    DT y CL, SD, PF, NF y TD no cuentan, como en las listas). Set, dificultad, título, artista,
+    mapper, estrellas, aim y speed con esos mods, y BPM y duración efectivos (DT × 1,5; HT sin
+    ajustar, como el perfil).
+  - `catalog_tops`: qué jugador lo tiene en su top y con qué pp (su nombre público de osu!, que el
+    sitio ya muestra).
+  - `catalog_maps.tops` y `catalog_maps.pp` (la mediana) resumen `catalog_tops`, para filtrar y
+    ordenar sin agregar en cada lectura.
+- **Crece solo, sin llamadas extra** (`src/lib/map-catalog.ts`):
+  - El perfil guarda sus plays con atributos, con el jugador como top. Las listas guardan los
+    candidatos medidos y cada top cercano que los tiene. Un jugador cuenta una vez por mapa y
+    mods, con su mejor pp.
+  - Se escribe con `after()`, después de la respuesta: la página no lo espera. Es una escritura
+    idempotente, como la del limitador, y no cambia lo que la página muestra (regla 13).
+  - Una transacción con timeout de 10 s y tres sentencias con `unnest` (mapas, tops y el resumen),
+    en el mismo orden siempre para que dos visitas no se bloqueen.
+  - Sin `DATABASE_URL`, o si la base falla, no se guarda nada y queda un aviso en el log; la página
+    es la misma.
+  - El mapper sale de `beatmapset.creator`, opcional en el esquema porque los snapshots del modo
+    mock no lo traen. Un upsert sin mapper no borra el que ya estaba.
+- **Semilla como migración** (`seed_map_catalog`), para que toda base que migra la tenga, la de
+  Vercel incluida:
+  - La genera `bun run catalog:seed` desde `scripts/data/map-attributes.json`, con los metadatos
+    de `/beatmaps` de osu! (50 por llamada, 12 llamadas) y los tops del snapshot del modo mock.
+  - **566 mapas** (532 dificultades de 467 sets) y 267 tops. Las filas se insertan sin pisar lo que el sitio haya
+    medido antes (`ON CONFLICT DO NOTHING`).
+
+**Consecuencia.**
+
+- El catálogo crece con cada perfil que alguien abre; las páginas `/mapas` lo leen.
+- Cada visita a un perfil escribe unas 50 filas después de responder, aunque los atributos
+  vengan de la caché: el upsert no cambia nada si el mapa ya estaba igual.
+- Un mapa que sale del top de un jugador sigue contando en `catalog_tops` hasta que se limpie.
+  Si llega a pesar, se borran los tops viejos por `updated_at`.
+- Si la base no responde, el catálogo deja de crecer y el sitio sigue.
 
 ## osu!path 020 · Descarga de mapas desde el navegador, directo de los mirrors; el comando pasa a segundo plano (dic 2026)
 

@@ -1,3 +1,4 @@
+import { catalogEntries, catalogKey } from '@/lib/map-catalog-entries';
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
 import { loadNearby } from '@/lib/osu-api/nearby';
 
@@ -71,11 +72,12 @@ export async function loadMapLists(
   { userId, countryCode, countryRank, ...profile }: ListsInput,
 ) {
   if (!countryRank || countryRank <= 1) return { status: 'no-nearby' as const };
-  const [ownTop, played, tops] = await Promise.all([
+  const [ownTop, played, nearby] = await Promise.all([
     api.getBestScores(userId),
     playedSets(api, userId),
-    loadNearby(api, countryCode, countryRank).then((nearby) => nearby.tops),
+    loadNearby(api, countryCode, countryRank),
   ]);
+  const { tops } = nearby;
   for (const score of ownTop) played.add(score.beatmapset.id);
   const player = { ...profile, ppToBeat: ppToBeat(ownTop) };
 
@@ -89,8 +91,31 @@ export async function loadMapLists(
     const { star_rating: stars, aim_difficulty: aim, speed_difficulty: speed } = found;
     return [{ ...candidate, stars, aim, speed }];
   });
+  // Every nearby top that has a measured map, for the map catalog (osu!path 021).
+  const measuredBy = new Map(
+    shortlisted.flatMap((c, index) => {
+      const found = attributes[index];
+      return found ? [[c.key, found] as const] : [];
+    }),
+  );
+  const players = new Map(nearby.ranking.map(({ user }) => [user.id, user]));
+  const measured = catalogEntries(
+    nearby.ids.flatMap((id, index) =>
+      (tops[index] ?? []).flatMap((score) => {
+        const player = players.get(id);
+        const found = measuredBy.get(
+          catalogKey(
+            score.beatmap.id,
+            score.mods.map((mod) => mod.acronym),
+          ),
+        );
+        return found && player ? [{ score, player, attributes: found }] : [];
+      }),
+    ),
+  );
   return {
     status: 'ok' as const,
+    measured,
     nearby: tops.length,
     ppToBeat: player.ppToBeat,
     style: styleList(rated, player),
