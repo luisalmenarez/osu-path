@@ -1,9 +1,9 @@
 /**
- * A debugging switch in the URL: ?fx=nograin,noblur (or fx=none for all) puts fx-nograin,
- * fx-noblur… on <html>, and globals.css turns those effects off. Nobody without the parameter
+ * A debugging switch in the URL: ?fx=nograin,noanim (or fx=none for all) puts fx-nograin,
+ * fx-noanim… on <html>, and globals.css turns those effects off. Nobody without the parameter
  * gets a class. It runs inline before the first paint, so it is plain JavaScript in a string.
  */
-export const FX_OPTIONS = ['nograin', 'noambient', 'noblur', 'nosticky', 'noanim', 'no3d'] as const;
+export const FX_OPTIONS = ['nograin', 'noambient', 'nosticky', 'noanim', 'no3d'] as const;
 
 export const FX_SCRIPT = `(function () {
   var all = ${JSON.stringify(FX_OPTIONS)};

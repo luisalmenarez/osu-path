@@ -171,7 +171,7 @@
   --grade-ink: #ffffff;
   --gradient-mid: #7b3fd0;
   --glass: rgba(255, 255, 255, 0.72);
-  --header: rgba(255, 255, 255, 0.88);
+  --header: rgba(255, 255, 255, 0.97);
   --tile-shadow:
     inset 0 1px 0 #ffffff, 0 1px 2px rgba(40, 24, 70, 0.06),
     0 18px 40px -20px rgba(40, 24, 70, 0.22);
@@ -235,7 +235,7 @@
   --grade-ink: #140f1f;
   --gradient-mid: #a98bff;
   --glass: rgba(21, 18, 31, 0.62);
-  --header: rgba(21, 18, 31, 0.86);
+  --header: rgba(21, 18, 31, 0.97);
   --tile-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
     0 18px 40px -18px rgba(0, 0, 0, 0.75);
@@ -285,17 +285,12 @@
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(140deg, var(--primary), var(--border) 45%, var(--highlight)) border-box;
 }
-/* Glass without blur: a blur recomputes what moves under it on every frame (osu!path 028). */
+/*
+ * Glass without blur. The site uses no backdrop-filter: on a Mac with screens through a
+ * DisplayLink dock it flickered on scroll in Brave (osu!path 029).
+ */
 @utility glass {
   background: var(--glass);
-}
-/*
- * The header, the only blurred surface. Denser than glass and without saturate: a pink button
- * scrolling under it bloomed into a pink flash behind the logo.
- */
-@utility glass-header {
-  background: var(--header);
-  backdrop-filter: blur(18px);
 }
 @utility text-gradient {
   /* Through violet: pink straight to cyan goes gray in the middle. */
@@ -371,13 +366,6 @@ html.fx-nograin {
 }
 html.fx-noambient {
   --bg-lights: none, none, none;
-}
-.fx-noblur * {
-  backdrop-filter: none !important;
-}
-/* Without the blur, the header would show the text behind it: it takes the card's solid color. */
-.fx-noblur .glass-header {
-  background: var(--card) !important;
 }
 .fx-nosticky [class*='sticky'] {
   position: relative !important;

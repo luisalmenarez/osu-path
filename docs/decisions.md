@@ -10,7 +10,37 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 028 · Sitio liviano en Brave: un solo desenfoque, fondo en el body y `?fx=` para depurar; reemplaza en parte a 027 (dic 2026)
+## osu!path 029 · Sin `backdrop-filter`: el encabezado pasa a ser casi opaco; reemplaza en parte a 028 (dic 2026)
+
+**Contexto.** Con 028 el encabezado era la única superficie desenfocada. En el equipo de quien
+mantiene el proyecto (Brave en un Mac, monitores por un dock DisplayLink), el scroll seguía
+parpadeando. De los links de `?fx=`, solo `noblur` lo quitaba; `nograin`, `noambient`,
+`nosticky`, `noanim` y `no3d` no. Las trazas de Brave y Chrome no muestran el problema: pasa en
+la composición hacia esas pantallas.
+
+**Decisión.**
+
+- El sitio no usa `backdrop-filter` en ningún lado. Se borra la utilidad `glass-header`.
+- El encabezado usa `bg-header`: la superficie del tema (`card`) al 97 %, con su borde inferior
+  `border-border`. Se probó al 94 %: a 390 px se adivinaba la silueta del título y de la píldora
+  "Jugador de DT" al pasar por debajo. Al 97 % el texto de abajo queda a 1,07:1 del fondo y no
+  se lee.
+- **Contraste AA en el peor caso** (el encabezado sobre texto, rosado o cian que pase debajo):
+  - texto: 15,6:1 en oscuro y 16,5:1 en claro;
+  - texto suave: 7,2:1 en oscuro y 6,4:1 en claro.
+- `?fx=` sigue para depurar, sin `noblur`, que ahora se ignora como una opción desconocida.
+- **Prueba:** `tests/e2e/repaint.spec.ts` revisa que ningún elemento de /, /u/AlmeisZ/cercanos,
+  la comparación y /mapas tenga `backdrop-filter`. Falla contra el main anterior (el encabezado
+  tenía `blur(18px)`).
+
+**Consecuencia.**
+
+- Un efecto nuevo de composición (`backdrop-filter`, `filter` sobre áreas grandes,
+  `mix-blend-mode`) se prueba en ese equipo con un `?fx=` propio antes de dejarlo por defecto.
+- El encabezado ya no deja ver de forma borrosa lo que pasa por debajo. Las luces de ambiente lo
+  tiñen apenas.
+
+## osu!path 028 · Sitio liviano en Brave: un solo desenfoque, fondo en el body y `?fx=` para depurar; reemplaza en parte a 027 y la reemplaza en parte 029 (dic 2026)
 
 **Contexto.** Después de 027 el parpadeo seguía en el equipo de quien mantiene el proyecto (Brave
 en un Mac con monitores por un dock DisplayLink), y el sitio se sentía pesado. Las trazas de
