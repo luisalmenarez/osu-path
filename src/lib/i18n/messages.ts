@@ -48,3 +48,10 @@ export type ListSentence =
 export type PolishChip =
   | { key: 'share'; values: { skill: 'aim' | 'speed'; share: number; reference: number } }
   | { key: 'length'; values: { seconds: number } };
+
+/** One axis of a comparison: the first player minus the second, rounded as it is written. */
+export type AxisGap = {
+  axis: 'aim' | 'speed' | 'accuracy' | 'bpm' | 'stamina';
+  /** Points of share (aim, speed), points of accuracy, BPM or seconds; null without data. */
+  diff: number | null;
+};

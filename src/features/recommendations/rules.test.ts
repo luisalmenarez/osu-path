@@ -26,6 +26,8 @@ import {
   polishList,
   ppToBeat,
   type RatedCandidate,
+  rivalList,
+  type RivalPlay,
   shortlist,
   stealList,
   styleList,
@@ -369,5 +371,62 @@ describe('estimateStars', () => {
     expect(estimateStars(4, ['HD'])).toBeCloseTo(4.264, 3); // HD raises stars too
     expect(estimateStars(4, ['DT', 'HR'])).toBeCloseTo(4 * 1.403 * 1.05, 3);
     expect(estimateStars(4, [])).toBe(4);
+  });
+});
+
+describe('rivalList', () => {
+  // The rival's plays as their profile lists them: BPM and length without mods.
+  const rival = (id: number, set: number, extra: Partial<RivalPlay> = {}): RivalPlay => ({
+    id,
+    beatmapId: id,
+    setId: set,
+    title: `Song ${id}`,
+    version: 'Insane',
+    mods: ['DT'],
+    stars: 5.05,
+    pp: 150,
+    bpm: 128,
+    length: 75,
+    ...extra,
+  });
+
+  it('leaves out the sets the player played and keeps one map per set', () => {
+    const maps = rivalList(
+      [rival(1, 10), rival(2, 20), rival(3, 20, { mods: ['HD', 'DT'] }), rival(4, 30)],
+      new Set([10]),
+      PLAYER.comfort,
+    );
+    expect(maps.map((m) => m.beatmapId)).toEqual([2, 4]);
+  });
+
+  it('orders by fit in the player ranges, stars counting double, and keeps the top position', () => {
+    const maps = rivalList(
+      [
+        rival(1, 1, { stars: 6.5 }), // far in stars
+        rival(2, 2, { bpm: 160 }), // DT 240: far in BPM
+        rival(3, 3), // DT: 5.05★, 192 BPM, 50 s, dead center
+        rival(4, 4, { mods: [], bpm: 180, length: 60 }), // nomod: a little off in BPM
+      ],
+      new Set(),
+      PLAYER.comfort,
+    );
+    expect(maps.map((m) => [m.beatmapId, m.position])).toEqual([
+      [3, 3],
+      [4, 4],
+      [2, 2],
+      [1, 1],
+    ]);
+    expect(maps[0]).toMatchObject({ key: '3:DT', bpm: 192, length: 50 });
+  });
+
+  it('counts NC as DT, drops plays without pp and caps the list', () => {
+    const many = Array.from({ length: LIST_SIZE + 5 }, (_, i) => rival(i + 1, i + 1));
+    expect(rivalList(many, new Set(), PLAYER.comfort)).toHaveLength(LIST_SIZE);
+    const [nc] = rivalList(
+      [rival(1, 1, { mods: ['NC', 'HD'] }), rival(2, 2, { pp: null })],
+      new Set(),
+      PLAYER.comfort,
+    );
+    expect(nc).toMatchObject({ mods: ['DT', 'HD'], bpm: 192 });
   });
 });

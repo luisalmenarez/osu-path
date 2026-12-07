@@ -1,0 +1,104 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
+import { SiteHeader } from '@/components/layouts/site/SiteHeader';
+import { comparePath } from '@/config/routes';
+import { CompareSearch } from '@/features/profile/components/CompareSearch';
+import { CompareState } from '@/features/profile/components/CompareState';
+import { CompareView } from '@/features/profile/components/CompareView';
+import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
+import { getPlayerProfile } from '@/features/profile/profile-data';
+import { playerParamSchema } from '@/features/profile/schema';
+import { MapListsSkeleton } from '@/features/recommendations/components/MapLists';
+import { RivalMaps } from '@/features/recommendations/components/RivalMaps';
+import { getDictionary } from '@/lib/i18n/dictionaries';
+import { DEFAULT_LOCALE, isLocale, type Locale, localePath, LOCALES } from '@/lib/i18n/locales';
+
+/** Both players from the address, each with their profile (cached: the metadata asks too). */
+async function loadPlayers(a: string, b: string) {
+  const load = async (segment: string) => {
+    const query = playerParamSchema.safeParse(segment);
+    return {
+      name: query.success ? query.data : segment,
+      result: query.success
+        ? await getPlayerProfile(query.data)
+        : ({ status: 'not-found' } as const),
+    };
+  };
+  return Promise.all([load(a), load(b)]);
+}
+
+const localeOf = (lang: string): Locale => (isLocale(lang) ? lang : DEFAULT_LOCALE);
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lang]/comparar/[a]/[b]'>): Promise<Metadata> {
+  const { lang, a, b } = await params;
+  const locale = localeOf(lang);
+  const { t } = getDictionary(locale);
+  const [first, second] = await loadPlayers(a, b);
+  if (first.result.status !== 'ok' || second.result.status !== 'ok') {
+    return { title: t.compare.fallbackTitle };
+  }
+  const names = [first.result.player.username, second.result.player.username] as const;
+  const title = t.compare.title(...names);
+  const description = t.compare.metaDescription(...names);
+  const path = comparePath(...names);
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: localePath(locale, path),
+      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
+    },
+    openGraph: { title, description },
+    twitter: { card: 'summary_large_image' },
+  };
+}
+
+export default async function ComparePage({ params }: PageProps<'/[lang]/comparar/[a]/[b]'>) {
+  const { lang, a, b } = await params;
+  const locale = localeOf(lang);
+  const messages = getDictionary(locale);
+  const players = await loadPlayers(a, b);
+  const [first, second] = players;
+  const [one, two] = [first.result, second.result];
+  return (
+    <>
+      <SiteHeader locale={locale} path={comparePath(first.name, second.name)}>
+        <PlayerSearch variant='header' locale={locale} />
+      </SiteHeader>
+      <main className='relative z-[1] mx-auto flex max-w-[1344px] flex-col gap-12 px-4 pt-9 pb-[72px] sm:px-8'>
+        {one.status !== 'ok' || two.status !== 'ok' || one.player.id === two.player.id ? (
+          <>
+            <CompareState players={players} messages={messages} />
+            <div className='flex justify-center'>
+              <CompareSearch messages={messages} />
+            </div>
+          </>
+        ) : (
+          <>
+            <CompareView first={one} second={two} messages={messages} />
+            {/* The cards first; the maps read the first player's most played and stream in after. */}
+            <Suspense
+              fallback={
+                <MapListsSkeleton
+                  messages={messages}
+                  title={messages.t.compare.maps.title(two.player.username)}
+                  text={messages.t.compare.maps.loading}
+                />
+              }
+            >
+              <RivalMaps
+                player={{ userId: one.player.id, comfort: one.profile.comfort }}
+                rival={two.player.username}
+                plays={two.topPlays}
+                messages={messages}
+              />
+            </Suspense>
+          </>
+        )}
+      </main>
+    </>
+  );
+}

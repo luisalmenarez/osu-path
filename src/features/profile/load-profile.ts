@@ -52,6 +52,9 @@ export async function loadProfile(api: OsuApi, query: string) {
     grade: score.rank ?? null,
     endedAt: score.ended_at,
     stars: starsOf(play) ?? score.beatmap.difficulty_rating,
+    // Without mods: the comparison's map list rates them (recommendations/rules.ts, rivalList).
+    bpm: score.beatmap.bpm,
+    length: score.beatmap.total_length,
     starsEstimated: !play.attributes,
     pp: score.pp,
     // The API's weight; 0.95^position if a snapshot left it out.

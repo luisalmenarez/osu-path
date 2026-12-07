@@ -1,13 +1,19 @@
 /*
- * The design's screenshots (docs/design/capturas/, out of git): home and AlmeisZ's page at 1440
- * and 390 px, dark and light, and in English (dark). Run against the app with the osu! snapshot:
+ * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page and AlmeisZ
+ * vs SCT_WyZN at 1440 and 390 px, dark and light, and in English (dark), plus the comparison's
+ * Open Graph image. Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
- *   bun scripts/capture-design.ts [http://localhost:3000]
+ *   bun scripts/capture-design.ts [http://localhost:3000] [only captures whose name has this]
  * It fails on console errors and on a page wider than the viewport.
  */
+import { writeFile } from 'node:fs/promises';
+
 import { chromium } from '@playwright/test';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
+const only = process.argv[3] ?? '';
+const COMPARE = '/comparar/AlmeisZ/SCT_WyZN';
+let taken = 0;
 const out = 'docs/design/capturas';
 const problems: string[] = [];
 const browser = await chromium.launch();
@@ -19,6 +25,7 @@ async function shot(
   theme: 'dark' | 'light',
   locale = 'es-CO',
 ) {
+  if (!name.includes(only)) return;
   // A browser in the page's language, so the proxy doesn't send it to the other one.
   const context = await browser.newContext({
     viewport: { width, height: 900 },
@@ -32,6 +39,9 @@ async function shot(
   });
   await page.goto(base + path, { waitUntil: 'load' });
   if (path.includes('/u/')) await page.getByRole('tab').first().waitFor({ timeout: 60_000 });
+  if (path.includes('/comparar/')) {
+    await page.locator('section[aria-busy]').waitFor({ state: 'detached', timeout: 60_000 });
+  }
   // The covers load lazily, near the viewport: walk the page so the full-page shot has them all.
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -47,6 +57,7 @@ async function shot(
   );
   if (overflow > 0) problems.push(`${name}: ${overflow}px wider than the viewport`);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+  taken += 1;
   await context.close();
 }
 
@@ -55,13 +66,30 @@ for (const width of [1440, 390]) {
     const suffix = `${theme === 'dark' ? 'oscuro' : 'claro'}-${width}`;
     await shot(`inicio-${suffix}`, '/', width, theme);
     await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
+    await shot(`comparar-${suffix}`, COMPARE, width, theme);
   }
   await shot(`inicio-en-oscuro-${width}`, '/en', width, 'dark', 'en-US');
   await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');
+  await shot(`comparar-en-oscuro-${width}`, `/en${COMPARE}`, width, 'dark', 'en-US');
+}
+// The link's preview: the image the page's og:image points to.
+for (const [name, path] of [
+  ['og-comparar', COMPARE],
+  ['og-comparar-en', `/en${COMPARE}`],
+] as const) {
+  if (!name.includes(only)) continue;
+  const page = await browser.newPage({ locale: path.startsWith('/en') ? 'en-US' : 'es-CO' });
+  await page.goto(base + path);
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  const response = await page.request.get(base + new URL(image ?? '').pathname);
+  if (!response.ok()) problems.push(`${name}: ${response.status()}`);
+  await writeFile(`${out}/${name}.png`, await response.body());
+  taken += 1;
+  await page.close();
 }
 await browser.close();
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`12 captures in ${out}`);
+console.log(`${taken} captures in ${out}`);
