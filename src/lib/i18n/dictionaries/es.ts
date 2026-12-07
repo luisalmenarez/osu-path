@@ -45,6 +45,8 @@ export const es = {
   },
   search: {
     label: 'Escribe tu usuario de osu!',
+    // Short: it has to fit next to the button at 390 px.
+    placeholder: 'Tu usuario de osu!',
     submit: 'Ver mi ruta',
     headerLabel: 'Buscar jugador',
     headerPlaceholder: 'Busca otro jugador',

@@ -111,4 +111,12 @@ export async function loadMapLists(
 
 export type MapListsResult = Awaited<ReturnType<typeof loadMapLists>>;
 /** The list of each name in the command (`--list estilo|pulir|robar`). */
-export const LIST_KEYS = { estilo: 'style', pulir: 'polish', robar: 'steal' } as const;
+export const LIST_KEYS = {
+  estilo: 'style',
+  pulir: 'polish',
+  robar: 'steal',
+  // The English names, which the English page copies (rules.ts, LIST_ALIASES).
+  style: 'style',
+  polish: 'polish',
+  steal: 'steal',
+} as const;

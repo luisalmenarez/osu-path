@@ -65,26 +65,6 @@ describe('the API', () => {
     expect(await idOf('x'.repeat(101))).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it('serves Better Auth under /api/auth', async () => {
-    const response = await api.request('/api/auth/ok');
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
-  });
-
-  it("keeps the API key plugin's HTTP endpoints closed, even for a signed-in user", async () => {
-    const paths = ['create', 'list', 'get', 'update', 'delete', 'some-future-endpoint'];
-    for (const path of paths) {
-      const response = await api.request(`/api/auth/api-key/${path}`, {
-        method: 'POST',
-        headers: {
-          cookie: 'better-auth.session_token=signed-token',
-          origin: 'http://localhost:3000',
-        },
-      });
-      expect(response.status, path).toBe(404);
-    }
-  });
-
   it('answers an unknown path with a 404 in Problem Details', async () => {
     const response = await api.request('/api/nope', { headers: { 'x-request-id': 'req-404' } });
     expect(response.status).toBe(404);

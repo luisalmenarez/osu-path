@@ -12,8 +12,6 @@ const CI = Boolean(process.env['CI']);
 
 export default defineConfig({
   testDir: './tests/e2e',
-  // Creates (or resets) the E2E user before the suite (tests/fixtures/global-setup.ts).
-  globalSetup: './tests/fixtures/global-setup.ts',
   timeout: CI ? 60_000 : 30_000,
   expect: { timeout: CI ? 15_000 : 5_000 },
   fullyParallel: false,

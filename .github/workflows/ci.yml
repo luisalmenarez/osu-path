@@ -94,11 +94,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-      BETTER_AUTH_SECRET: ci-only-not-a-secret-but-long-enough
-      BETTER_AUTH_URL: http://localhost:3000
-      # Required in production (next build, next start). Nothing sets it in CI,
-      # so the login counts every client together, which one test login fits.
-      TRUSTED_IP_HEADER: x-forwarded-for
+      SITE_URL: http://localhost:3000
       # Placeholders: no CI step calls the osu! API.
       OSU_CLIENT_ID: '1'
       OSU_CLIENT_SECRET: ci-only-not-a-secret

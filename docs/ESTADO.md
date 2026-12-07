@@ -98,9 +98,15 @@
   - La carta y la imagen Open Graph salen en el idioma de la página.
   - El balde del limitador sube a 80: un perfil en frío tarda unos 10 s.
 
+- **Listo para publicar** (ADR osu!path 015):
+  - Fuera Better Auth y el área privada de la plantilla; Postgres queda opcional.
+  - El idioma del navegador decide solo en la portada.
+  - Texto de ejemplo del buscador más corto, comando de descarga con nombres en inglés y snapshot
+    del modo mock al día (`bun run osu:snapshot`).
+
 ## Sigue
 
-- **Publicación** del sitio.
+- **Publicación** en Vercel con Supabase (PR 13) y repo listo para abrir (PR 14).
 
 ## Pendiente antes de abrir el repo
 

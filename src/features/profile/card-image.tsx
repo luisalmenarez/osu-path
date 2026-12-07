@@ -38,7 +38,7 @@ const FONTS = [
   { name: 'Nunito', data: nunitoExtraBold, weight: 800 as const, style: 'normal' as const },
 ];
 const GRAIN = `data:image/png;base64,${grainPng.toString('base64')}`;
-const SITE = siteAddress(env.BETTER_AUTH_URL);
+const SITE = siteAddress(env.SITE_URL);
 
 const AVATAR_ORIGIN = 'https://a.ppy.sh';
 const AVATAR_MAX_BYTES = 2_000_000;

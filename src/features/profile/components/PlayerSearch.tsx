@@ -52,7 +52,7 @@ export function PlayerSearch({ variant, locale }: { variant: 'hero' | 'header'; 
         name='usuario'
         required
         maxLength={200}
-        placeholder={t.search.label}
+        placeholder={t.search.placeholder}
         className='min-h-[52px] min-w-0 flex-1 bg-transparent text-lg font-bold text-foreground outline-none placeholder:text-muted-foreground'
       />
       <button

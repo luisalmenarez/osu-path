@@ -19,13 +19,9 @@ export default defineConfig({
     // Placeholders so src/lib/env.ts validates; no test opens a connection.
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
-      BETTER_AUTH_SECRET: 'test-only-secret-at-least-32-characters-long',
-      BETTER_AUTH_URL: 'http://localhost:3000',
+      SITE_URL: 'http://localhost:3000',
       OSU_CLIENT_ID: '1',
       OSU_CLIENT_SECRET: 'test-only-osu-secret',
-      // Pinned, so a value in the shell doesn't change which routes exist.
-      WEBHOOK_EXAMPLE_SECRET: '',
     },
   },
 });

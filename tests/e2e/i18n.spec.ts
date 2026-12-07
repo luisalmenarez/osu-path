@@ -7,6 +7,9 @@ test.describe('in English', () => {
   test.use({ locale: 'en-US' });
 
   test("lands on English the first time, from the browser's language", async ({ page }) => {
+    // Only on the home page: a link to a player opens in the language of the link.
+    await page.goto('/u/AlmeisZ');
+    await expect(page).toHaveURL(/\/u\/AlmeisZ$/);
     await page.goto('/');
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -20,8 +23,9 @@ test.describe('in English', () => {
 
     await expect(page).toHaveURL(/\/en\/u\/almeisz$/);
     await expect(page.getByRole('heading', { level: 1, name: 'AlmeisZ' })).toBeVisible();
-    await expect(page.getByText('DT player', { exact: true })).toBeVisible();
-    await expect(page.getByText('3,137 pp').first()).toBeVisible();
+    const profile = page.getByRole('region', { name: 'Your profile' });
+    await expect(profile.getByText('DT player', { exact: true })).toBeVisible();
+    await expect(profile.getByText('3,137 pp').first()).toBeVisible();
     await expect(page.getByRole('img', { name: /^Radar: aim \d+%, speed \d+%/ })).toBeVisible();
     await expect(
       page.getByRole('list', { name: 'Your top plays' }).getByRole('listitem'),
@@ -47,17 +51,21 @@ test('switches the language on the same page and remembers it', async ({ page })
     'true',
   );
 
-  // The choice stays: the Spanish address now goes to English.
+  // The choice stays for the home page; a link to a player keeps the language of the link.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/en$/);
   await page.goto('/u/AlmeisZ');
-  await expect(page).toHaveURL(/\/en\/u\/AlmeisZ$/);
+  await expect(page).toHaveURL(/\/u\/AlmeisZ$/);
+  await expect(page.getByText('Jugador de DT', { exact: true })).toBeVisible();
 
+  await page.goto('/en');
   await page
     .getByRole('navigation', { name: 'Language' })
     .getByRole('link', { name: 'ES' })
     .click();
-  await expect(page).toHaveURL(/\/u\/AlmeisZ$/);
-  await expect(page).not.toHaveURL(/\/en\//);
-  await expect(page.getByText('Jugador de DT', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await page.goto('/');
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test('serves the card in the language it is asked for', async ({ request }) => {
