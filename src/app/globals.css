@@ -12,8 +12,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-heading: var(--font-fredoka);
+  --font-sans: var(--font-nunito);
   --font-mono: var(--font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -46,6 +46,20 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  /* osu!path (docs/design/mockups): the second accent, glass, glows and the beatmap art. */
+  --color-highlight: var(--highlight);
+  --color-glass: var(--glass);
+  --color-glow-primary: var(--glow-primary);
+  --color-glow-highlight: var(--glow-highlight);
+  --color-ambient-primary: var(--ambient-primary);
+  --color-ambient-highlight: var(--ambient-highlight);
+  --color-art: var(--art);
+  --color-art-ink: var(--art-ink);
+  --color-scrim: var(--scrim);
+  --color-scrim-line: var(--scrim-line);
+  --color-sheen: var(--sheen);
+  --color-count: var(--count);
+  --shadow-tile: var(--tile-shadow);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,77 +67,185 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-tile: 24px;
+  --radius-card: 28px;
+  --radius-stat: 18px;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+  --animate-fill: fill 1.1s var(--ease-out-soft) 0.35s both;
+  --animate-grow: grow 1s var(--ease-out-soft) 0.25s both;
+  --animate-approach: approach 1.6s ease-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes fill {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scale(0.15);
+      opacity: 0;
+    }
+  }
+  @keyframes approach {
+    0% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    60% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
 }
 
-/* Light theme. */
+/*
+ * Light theme (docs/design/mockups/jugador-claro.html). The template's shadcn tokens take the
+ * mockups' values: background, card (surface), muted (second surface), border (line), primary
+ * (pink) and muted-foreground (soft text). The rest are osu!path's own.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #f5f2fa;
+  --foreground: #1b1726;
+  --card: #ffffff;
+  --card-foreground: #1b1726;
+  --popover: #ffffff;
+  --popover-foreground: #1b1726;
+  --primary: #d6246f;
+  --primary-foreground: #ffffff;
+  --secondary: #f2eef8;
+  --secondary-foreground: #1b1726;
+  --muted: #f2eef8;
+  --muted-foreground: #5e5872;
+  --accent: #f2eef8;
+  --accent-foreground: #1b1726;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: rgba(40, 24, 70, 0.1);
+  --input: rgba(40, 24, 70, 0.1);
+  --ring: #0e7c99;
+  --chart-1: #d6246f;
+  --chart-2: #0e7c99;
+  --chart-3: #5e5872;
+  --chart-4: #1b1726;
+  --chart-5: #f2eef8;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b1726;
+  --sidebar-primary: #d6246f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2eef8;
+  --sidebar-accent-foreground: #1b1726;
+  --sidebar-border: rgba(40, 24, 70, 0.1);
+  --sidebar-ring: #0e7c99;
+  --highlight: #0e7c99;
+  --glass: rgba(255, 255, 255, 0.72);
+  --tile-shadow:
+    inset 0 1px 0 #ffffff, 0 1px 2px rgba(40, 24, 70, 0.06),
+    0 18px 40px -20px rgba(40, 24, 70, 0.22);
+  --glow-primary: rgba(214, 36, 111, 0.28);
+  --glow-highlight: rgba(14, 124, 153, 0.22);
+  --ambient-primary: rgba(255, 94, 168, 0.18);
+  --ambient-highlight: rgba(61, 214, 245, 0.16);
+  --grain: 0.035;
+  /* The beatmap art is dark in both themes, like the covers it stands in for. */
+  --art: #120f1c;
+  --art-ink: #ffffff;
+  --scrim: rgba(12, 10, 20, 0.6);
+  --scrim-line: rgba(255, 255, 255, 0.14);
+  --sheen: rgba(255, 255, 255, 0.09);
+  --count: rgba(127, 127, 127, 0.2);
+  /* The generated art of a beatmap without its cover: the same in both themes. */
+  --art-glow-primary: rgba(255, 94, 168, 0.6);
+  --art-glow-highlight: rgba(61, 214, 245, 0.5);
 }
 
-/* Dark theme: next-themes puts .dark on <html>. */
+/* Dark theme, the default (docs/design/mockups/jugador.html): next-themes puts .dark on <html>. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0c0a14;
+  --foreground: #f5f2fb;
+  --card: #15121f;
+  --card-foreground: #f5f2fb;
+  --popover: #15121f;
+  --popover-foreground: #f5f2fb;
+  --primary: #ff5ea8;
+  --primary-foreground: #1a0b14;
+  --secondary: #1e1a2c;
+  --secondary-foreground: #f5f2fb;
+  --muted: #1e1a2c;
+  --muted-foreground: #aba4c0;
+  --accent: #1e1a2c;
+  --accent-foreground: #f5f2fb;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: #3dd6f5;
+  --chart-1: #ff5ea8;
+  --chart-2: #3dd6f5;
+  --chart-3: #aba4c0;
+  --chart-4: #f5f2fb;
+  --chart-5: #1e1a2c;
+  --sidebar: #15121f;
+  --sidebar-foreground: #f5f2fb;
+  --sidebar-primary: #ff5ea8;
+  --sidebar-primary-foreground: #1a0b14;
+  --sidebar-accent: #1e1a2c;
+  --sidebar-accent-foreground: #f5f2fb;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #3dd6f5;
+  --highlight: #3dd6f5;
+  --glass: rgba(21, 18, 31, 0.62);
+  --tile-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 18px 40px -18px rgba(0, 0, 0, 0.75);
+  --glow-primary: rgba(255, 94, 168, 0.5);
+  --glow-highlight: rgba(61, 214, 245, 0.35);
+  --ambient-primary: rgba(255, 94, 168, 0.2);
+  --ambient-highlight: rgba(61, 214, 245, 0.13);
+  --grain: 0.07;
+}
+
+/* Surfaces of the mockups: a tile, the gradient border of the player's card, glass and gradient text. */
+@utility tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--tile-shadow);
+}
+@utility gradient-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(140deg, var(--primary), var(--border) 45%, var(--highlight)) border-box;
+}
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+@utility text-gradient {
+  background: linear-gradient(90deg, var(--primary), var(--highlight));
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-brand {
+  background: linear-gradient(140deg, var(--primary), var(--highlight));
+}
+@utility bg-brand-bar {
+  background: linear-gradient(90deg, var(--primary), var(--highlight));
 }
 
 @layer base {
@@ -135,6 +257,11 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
   /* Animations with a purpose only, and none for whoever asks for less motion. */
   @media (prefers-reduced-motion: reduce) {

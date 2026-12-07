@@ -28,14 +28,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Don't advertise the framework.
   poweredByHeader: false,
-  // Players' avatars and beatmap covers, through Next's image optimizer (same origin for the CSP).
-  images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: 'a.ppy.sh' },
-      { protocol: 'https', hostname: 'assets.ppy.sh', pathname: '/beatmaps/**' },
-      { protocol: 'https', hostname: 'osu.ppy.sh', pathname: '/images/**' },
-    ],
-  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

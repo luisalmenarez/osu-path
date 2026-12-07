@@ -32,7 +32,8 @@ export async function loadProfile(api: OsuApi, query: string) {
   }));
   const topPlays = ranked.slice(0, 5).map(({ score, play }) => ({
     id: score.id,
-    map: `${score.beatmapset.artist} - ${score.beatmapset.title}`,
+    title: score.beatmapset.title,
+    accuracy: score.accuracy,
     version: score.beatmap.version,
     mods: play.mods,
     stars: play.attributes?.stars ?? score.beatmap.difficulty_rating,

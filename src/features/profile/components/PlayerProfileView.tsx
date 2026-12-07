@@ -1,164 +1,207 @@
 import { CloudOff, ListMusic, UserX } from 'lucide-react';
-import Image from 'next/image';
-import type { ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 
-import { EmptyState } from '@/components/shared/EmptyState';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { StateTile } from '@/components/shared/StateTile';
 import type { PlayerProfile } from '@/features/profile/profile-data';
-import type { Range } from '@/features/profile/rules';
-import { decimal, duration, integer, percent } from '@/lib/format';
+import { radarAxes, type Range, SCALES, spanOnScale } from '@/features/profile/rules';
+import { decimal, duration, integer } from '@/lib/format';
 
-type Player = Extract<PlayerProfile, { player: unknown }>['player'];
+import { NextStepLink } from './NextStepLink';
+import { PlayerCard } from './PlayerCard';
+import { SkillsRadar } from './SkillsRadar';
 
-const countries = new Intl.DisplayNames(['es-CO'], { type: 'region' });
+type Ok = Extract<PlayerProfile, { status: 'ok' }>;
 
-const rank = (value: number | null | undefined) =>
-  value == null ? '—' : `#${integer.format(value)}`;
-const flag = (code: string) =>
-  String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
-const span = (range: Range | null, format: (value: number) => string) =>
-  range ? `${format(range.low)} – ${format(range.high)}` : '—';
+const eyebrow = 'text-xs font-extrabold tracking-[.08em] text-muted-foreground uppercase';
+const rise = (delay: number): CSSProperties => ({ animationDelay: `${delay}s` });
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function SkillsPanel({ player, profile }: Pick<Ok, 'player' | 'profile'>) {
+  const aim = profile.aimShare ?? 0.5;
+  const [aimText, speedText] = [aim, 1 - aim].map((v) => `${integer.format(v * 100)} %`);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2 className='text-base font-semibold'>{title}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-function Stats({ items }: { items: [string, string][] }) {
-  return (
-    <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-      {items.map(([label, value]) => (
-        <div key={label}>
-          <dt className='text-xs text-muted-foreground'>{label}</dt>
-          <dd className='text-lg font-semibold tabular-nums'>{value}</dd>
+    <div
+      className='tile flex animate-rise flex-col gap-3.5 p-6 shadow-[var(--tile-shadow),0_40px_100px_-50px_var(--glow-highlight)] min-[1001px]:col-span-4 min-[1001px]:row-span-4'
+      style={rise(0.08)}
+    >
+      <h2 className={`m-0 font-sans text-[13px] ${eyebrow}`}>Tus habilidades</h2>
+      <SkillsRadar axes={radarAxes(profile, player.hit_accuracy)} accuracy={player.hit_accuracy} />
+      <div className='flex flex-col gap-2'>
+        <div className='flex justify-between text-sm font-extrabold'>
+          <span className='text-primary'>Aim {aimText}</span>
+          <span className='text-highlight'>Speed {speedText}</span>
         </div>
-      ))}
-    </dl>
-  );
-}
-
-function PlayerCard({ player }: { player: Player }) {
-  return (
-    <Card>
-      <CardContent className='flex flex-col gap-4 sm:flex-row sm:items-center'>
-        <Image src={player.avatarUrl} alt='' width={80} height={80} className='rounded-xl' />
-        <div className='flex flex-col gap-3'>
-          <h1 className='text-2xl font-semibold'>{player.username}</h1>
-          <p className='text-sm text-muted-foreground'>
-            <span aria-hidden>{flag(player.countryCode)}</span> {countries.of(player.countryCode)}
-          </p>
-          <Stats
-            items={[
-              ['pp', integer.format(player.pp)],
-              ['Rank global', rank(player.global_rank)],
-              ['Rank en el país', rank(player.country_rank)],
-            ]}
+        <div className='flex h-2.5 gap-1'>
+          <div
+            className='animate-fill rounded-full bg-primary shadow-[0_0_14px_var(--glow-primary)]'
+            style={{ width: `${aim * 100}%` }}
+          />
+          <div
+            className='animate-fill rounded-full bg-highlight shadow-[0_0_14px_var(--glow-highlight)]'
+            style={{ width: `${(1 - aim) * 100}%` }}
           />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      <section
+        aria-label='Tu siguiente paso'
+        className='mt-auto flex flex-col gap-2 rounded-[18px] border border-border bg-muted p-[18px]'
+      >
+        <div className={`${eyebrow} text-highlight`}>Tu siguiente paso</div>
+        <h2 className='m-0 text-2xl font-semibold'>{profile.nextStep.title}</h2>
+        <p className='m-0 text-[15px] leading-[1.45] text-muted-foreground'>
+          {profile.nextStep.reason}
+        </p>
+        <NextStepLink />
+      </section>
+    </div>
   );
 }
 
+type RangeCardProps = {
+  title: string;
+  range: Range | null;
+  scale: { min: number; max: number };
+  format: (value: number) => string;
+  unit?: string;
+  delay: number;
+  /** The scale's ends: whole numbers, unless they are times. */
+  scaleFormat?: (value: number) => string;
+};
+
+function RangeCard(props: RangeCardProps) {
+  const { title, range, scale, format, unit = '', delay, scaleFormat = integer.format } = props;
+  const span = range && spanOnScale(range, scale);
+  return (
+    <div
+      className='tile flex animate-rise flex-col justify-center gap-2 px-[22px] py-[18px] min-[1001px]:col-span-3'
+      style={rise(delay)}
+    >
+      <h2 className={`m-0 font-sans ${eyebrow}`}>{title}</h2>
+      <div className='font-heading text-[26px] font-bold'>
+        {range ? `${format(range.low)} – ${format(range.high)}${unit}` : '—'}
+      </div>
+      <div className='relative h-1.5 rounded-full bg-muted'>
+        {span ? (
+          <div
+            className='absolute inset-y-0 min-w-2.5 rounded-full bg-brand-bar shadow-[0_0_12px_var(--glow-primary)]'
+            style={{ left: `${span.left * 100}%`, width: `${span.width * 100}%` }}
+          />
+        ) : null}
+      </div>
+      <div className='flex justify-between text-xs font-bold text-muted-foreground'>
+        <span>{`${scaleFormat(scale.min)}${unit}`}</span>
+        <span>{`${scaleFormat(scale.max)}${unit}`}</span>
+      </div>
+    </div>
+  );
+}
+
+function TopPlays({ plays }: { plays: Ok['topPlays'] }) {
+  return (
+    <section className='flex flex-col gap-4'>
+      <h2 className='m-0 text-[26px] font-semibold'>Tus mejores plays</h2>
+      <ol
+        aria-label='Tus mejores plays'
+        className='m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-3.5 p-0'
+      >
+        {plays.map((play, index) => (
+          <li key={play.id} className='tile flex min-w-0 flex-col gap-1.5 px-[18px] py-4'>
+            <div className='flex items-center justify-between'>
+              <span className='text-gradient font-heading text-2xl font-bold'>#{index + 1}</span>
+              <span className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-extrabold text-highlight'>
+                {play.mods.filter((mod) => mod !== 'CL').join(' ') || 'NM'}
+              </span>
+            </div>
+            <div className='truncate text-[15px] font-extrabold'>{play.title}</div>
+            <div className='truncate text-[13px] text-muted-foreground'>
+              {play.version} · {decimal.format(play.accuracy * 100)} %
+            </div>
+            <div className='flex items-baseline justify-between gap-2'>
+              <span className='font-heading text-[22px] font-bold text-primary'>
+                {play.pp == null ? '—' : `${integer.format(play.pp)} pp`}
+              </span>
+              <span className='text-[13px] font-extrabold text-highlight'>
+                {decimal.format(play.stars)}★
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** The player's page above the lists (docs/design/mockups/jugador.html), or the state instead. */
 export function PlayerProfileView({ result }: { result: PlayerProfile }) {
   if (result.status === 'not-found') {
     return (
-      <EmptyState
-        icon={UserX}
-        title='No encontramos a ese jugador'
-        description='Revisa cómo se escribe el usuario de osu! o prueba con su ID.'
-      />
+      <StateTile icon={UserX} title='No encontramos a ese jugador'>
+        Revisa cómo se escribe el usuario de osu!, o pega el link de su perfil.
+      </StateTile>
     );
   }
   if (result.status === 'unavailable') {
     return (
-      <EmptyState
-        icon={CloudOff}
-        title='osu! no responde'
-        description='No pudimos consultar la API de osu!. Intenta de nuevo en unos minutos.'
-      />
+      <StateTile icon={CloudOff} title='osu! no responde'>
+        No pudimos consultar la API de osu!. Intenta de nuevo en unos minutos.
+      </StateTile>
     );
   }
   if (result.status === 'few-scores') {
     return (
-      <>
-        <PlayerCard player={result.player} />
-        <EmptyState
-          icon={ListMusic}
-          title='Aún no hay suficientes plays'
-          description='Necesitamos al menos 10 scores en su top para calcular su estilo.'
-        />
-      </>
+      <StateTile icon={ListMusic} title='Aún no hay suficientes plays'>
+        {result.player.username} necesita al menos 10 scores en su top para que podamos leer su
+        estilo.
+      </StateTile>
     );
   }
 
-  const { style, comfort, aimShare, ceiling } = result.profile;
-  const aim = aimShare ?? 0.5;
+  const { player, profile } = result;
+  const { comfort, ceiling } = profile;
   return (
     <>
-      <PlayerCard player={result.player} />
-      <Section title={`Estilo: ${style.label}`}>
-        <Stats
-          items={[
-            ['Con DT/NC', percent.format(style.dt)],
-            ['Con HD', percent.format(style.hd)],
-            ['Con HR', percent.format(style.hr)],
-            ['Sin mods de velocidad', percent.format(style.noSpeed)],
-          ]}
-        />
-      </Section>
-      <Section title='Dónde rinde'>
-        <Stats
-          items={[
-            ['Estrellas (con mods)', span(comfort.stars, decimal.format)],
-            ['BPM efectivo', span(comfort.bpm, integer.format)],
-            ['Duración efectiva', span(comfort.length, duration)],
-            ['Techo: mejor play', `${integer.format(ceiling.bestPp)} pp`],
-            [
-              'Techo: estrellas del top 10',
-              ceiling.top10Stars ? decimal.format(ceiling.top10Stars) : '—',
-            ],
-          ]}
-        />
-      </Section>
-      <Section title='Aim y speed'>
-        <div
-          role='img'
-          aria-label={`Aim ${percent.format(aim)}, speed ${percent.format(1 - aim)}`}
-          className='flex h-3 overflow-hidden rounded-full bg-secondary'
-        >
-          <div className='bg-primary' style={{ width: `${aim * 100}%` }} />
+      <section aria-label='Tu perfil' className='grid grid-cols-1 gap-4 min-[1001px]:grid-cols-12'>
+        <div className='animate-rise min-[1001px]:col-span-5 min-[1001px]:row-span-4'>
+          <PlayerCard player={player} profile={profile} />
         </div>
-        <p className='mt-2 flex justify-between text-sm text-muted-foreground'>
-          <span>Aim {percent.format(aim)}</span>
-          <span>Speed {percent.format(1 - aim)}</span>
-        </p>
-      </Section>
-      <Section title='Sus 5 mejores plays'>
-        <ol aria-label='Sus 5 mejores plays' className='flex flex-col gap-3'>
-          {result.topPlays.map((play) => (
-            <li key={play.id} className='flex justify-between gap-3 text-sm'>
-              <span>
-                <span className='font-medium'>{play.map}</span> [{play.version}]
-                <span className='block text-muted-foreground'>
-                  +{play.mods.join('') || 'NM'} · {decimal.format(play.stars)}★
-                </span>
-              </span>
-              <span className='shrink-0 font-semibold whitespace-nowrap tabular-nums'>
-                {play.pp == null ? '—' : `${integer.format(play.pp)} pp`}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Section>
+        <SkillsPanel player={player} profile={profile} />
+        <RangeCard
+          title='Estrellas con mods'
+          range={comfort.stars}
+          scale={SCALES.stars}
+          format={decimal.format}
+          unit='★'
+          delay={0.12}
+        />
+        <RangeCard
+          title='BPM efectivo'
+          range={comfort.bpm}
+          scale={SCALES.bpm}
+          format={integer.format}
+          delay={0.18}
+        />
+        <RangeCard
+          title='Duración'
+          range={comfort.length}
+          scale={SCALES.length}
+          format={duration}
+          scaleFormat={duration}
+          delay={0.24}
+        />
+        <div
+          className='tile flex animate-rise flex-col justify-center gap-1.5 px-[22px] py-[18px] min-[1001px]:col-span-3'
+          style={rise(0.3)}
+        >
+          <h2 className={`m-0 font-sans ${eyebrow}`}>Tu techo</h2>
+          <div className='font-heading text-[30px] font-bold text-primary [text-shadow:0_0_24px_var(--glow-primary)]'>
+            {integer.format(ceiling.bestPp)} pp
+          </div>
+          <div className='text-sm font-bold text-muted-foreground'>
+            Top 10: {ceiling.top10Stars === null ? '—' : decimal.format(ceiling.top10Stars)}★ con
+            mods
+          </div>
+        </div>
+      </section>
+      <TopPlays plays={result.topPlays} />
     </>
   );
 }

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>osu!path · Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-dark{--bg:#0C0A14;--s1:#15121F;--s2:#1E1A2C;--glass:rgba(21,18,31,.62);--line:rgba(255,255,255,.08);--tx:#F5F2FB;--mu:#ABA4C0;--pk:#FF5EA8;--pk-ink:#1A0B14;--cy:#3DD6F5;--sh:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.75);--glow-pk:rgba(255,94,168,.5);--glow-cy:rgba(61,214,245,.35)}
+a{color:var(--cy)}a:hover{color:var(--pk)}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh)}
+.gb{border:1px solid transparent;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(140deg,var(--pk),var(--line) 45%,var(--cy)) border-box}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.gt{background:linear-gradient(90deg,var(--pk),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring{animation:approach 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes approach{0%{transform:scale(1.5);opacity:0}60%{opacity:.8}100%{transform:scale(1);opacity:0}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}
+.rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.chip{transition:transform .2s ease,border-color .2s ease}.chip:hover{transform:translateY(-3px);border-color:var(--pk)}
+.sr{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="t-dark" style="position: relative; overflow: clip; background: var(--bg); color: var(--tx); font-family: Nunito, sans-serif; min-height: 100vh">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 0">
+<div style="position: absolute; width: 1000px; height: 1000px; left: -380px; top: -420px; background: radial-gradient(circle, rgba(255,94,168,.22), transparent 62%)"></div>
+<div style="position: absolute; width: 1000px; height: 1000px; right: -360px; top: -120px; background: radial-gradient(circle, rgba(61,214,245,.16), transparent 62%)"></div>
+<svg width="100%" height="100%" style="position: absolute; inset: 0; opacity: .07"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#gn)"></rect></svg>
+</div>
+
+<header class="glass" style="position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line)">
+<div style="max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 16px">
+<span style="display: flex; align-items: center; gap: 10px">
+<svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5EA8"></stop><stop offset="1" stop-color="#3DD6F5"></stop></linearGradient></defs><circle class="ring" cx="18" cy="18" r="15" fill="none" stroke="url(#lg)" stroke-width="2"></circle><circle cx="18" cy="18" r="11" fill="url(#lg)"></circle><path d="M12 21 L16 15 L20 19 L24 13" fill="none" stroke="#120F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">osu!path</span>
+</span>
+<nav style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+<a href="#como" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; color: var(--mu); text-decoration: none; font-weight: 700">Cómo funciona</a>
+<div role="group" aria-label="Idioma" style="display: flex; border-radius: 999px; border: 1px solid var(--line); background: var(--s2); overflow: hidden">
+<button aria-pressed="true" style="min-height: 44px; padding: 0 14px; border: 0; background: var(--pk); color: var(--pk-ink); font: 800 14px Nunito, sans-serif; cursor: pointer; border-radius: 999px">ES</button>
+<button aria-pressed="false" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--mu); font: 800 14px Nunito, sans-serif; cursor: pointer">EN</button>
+</div>
+</nav>
+</div>
+</header>
+
+<section style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 64px 32px 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 48px; align-items: center">
+<div class="rise" style="display: flex; flex-direction: column; gap: 22px">
+<span class="glass" style="align-self: flex-start; font: 800 14px Nunito, sans-serif; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--cy)">Para jugadores de osu!standard</span>
+<h1 style="margin: 0; font: 700 60px/1.04 Fredoka, sans-serif; text-wrap: balance">Descubre qué mapa jugar para <span class="gt">subir tu pp</span></h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.5; color: var(--mu); max-width: 540px">Leemos tu perfil, entendemos cómo juegas y te damos mapas nuevos: de tu estilo, para pulir lo que te falta y los que farmean los jugadores cerca de tu puesto.</p>
+<form role="search" class="gb" style="display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; max-width: 560px; box-shadow: var(--sh), 0 20px 60px -24px var(--glow-pk)">
+<label for="usuario" class="sr">Usuario de osu!</label>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="margin-left: 16px; color: var(--mu); flex: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="usuario" placeholder="Escribe tu usuario de osu!" style="flex: 1; min-width: 0; min-height: 52px; border: 0; outline: none; background: transparent; color: var(--tx); font: 700 18px Nunito, sans-serif">
+<a href="jugador.html" style="flex: none; min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 999px; background: var(--pk); color: var(--pk-ink); text-decoration: none; font: 800 17px Nunito, sans-serif; box-shadow: 0 10px 30px -10px var(--glow-pk)">Ver mi ruta</a>
+</form>
+<div style="font-size: 14px; color: var(--mu)">También puedes pegar el link de tu perfil.</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font: 800 13px Nunito, sans-serif; color: var(--mu); text-transform: uppercase; letter-spacing: .08em">O prueba con</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="jugador.html" class="chip glass" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--tx)"><span style="width: 34px; height: 34px; border-radius: 999px; background: var(--s2); border: 2px solid var(--pk); display: grid; place-items: center; font: 700 15px Fredoka, sans-serif; color: var(--pk)">A</span><span style="font-weight: 800">AlmeisZ</span><span style="color: var(--mu); font-weight: 700; font-size: 14px">DT · 3.137 pp</span></a>
+<a href="jugador.html" class="chip glass" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--tx)"><span style="width: 34px; height: 34px; border-radius: 999px; background: var(--s2); border: 2px solid var(--cy); display: grid; place-items: center; font: 700 15px Fredoka, sans-serif; color: var(--cy)">S</span><span style="font-weight: 800">SCT_WyZN</span><span style="color: var(--mu); font-weight: 700; font-size: 14px">DT · 3.324 pp</span></a>
+<a href="jugador.html" class="chip glass" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--tx)"><span style="width: 34px; height: 34px; border-radius: 999px; background: var(--s2); border: 2px solid var(--pk); display: grid; place-items: center; font: 700 15px Fredoka, sans-serif; color: var(--pk)">W</span><span style="font-weight: 800">WakaWakaEP</span><span style="color: var(--mu); font-weight: 700; font-size: 14px">Nomod · 3.283 pp</span></a>
+</div>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: relative; height: 500px">
+<svg width="520" height="520" viewBox="0 0 520 520" style="position: absolute; left: 50%; top: 50%; margin: -260px 0 0 -260px; opacity: .5"><circle cx="260" cy="260" r="250" fill="none" stroke="rgba(255,94,168,.35)" stroke-width="2"></circle><circle cx="260" cy="260" r="180" fill="none" stroke="rgba(61,214,245,.35)" stroke-width="2"></circle><circle class="ring" cx="260" cy="260" r="110" fill="none" stroke="rgba(255,94,168,.6)" stroke-width="3"></circle></svg>
+<div class="float" style="position: absolute; right: 0; bottom: 20px; width: 290px; animation-delay: -2s">
+<div class="tile" style="overflow: hidden; transform: perspective(1200px) rotateY(-18deg) rotateX(8deg) rotateZ(5deg); box-shadow: var(--sh), 0 30px 80px -30px var(--glow-cy)">
+<div style="height: 120px; position: relative; background: #120F1C"><div style="position: absolute; inset: 0; background: radial-gradient(120% 120% at 80% 0%, rgba(61,214,245,.55), transparent 55%)"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M70 104 C 140 40, 220 130, 292 48" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="30" stroke-linecap="round"></path><circle cx="292" cy="48" r="20" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="3"></circle><circle cx="70" cy="104" r="22" fill="#FFFFFF" fill-opacity=".92"></circle></svg></div><span style="position: absolute; right: 10px; top: 10px; font: 800 12px Nunito, sans-serif; padding: 4px 10px; border-radius: 999px; background: rgba(12,10,20,.6); color: #FFFFFF">DT HD</span></div>
+<div style="padding: 14px 16px; display: flex; justify-content: space-between; align-items: center"><div><div style="font-weight: 800">Audrey</div><div style="font-size: 13px; color: var(--mu)">Kyairie's Hard</div></div><div style="font: 700 22px Fredoka, sans-serif; color: var(--pk)">174 pp</div></div>
+</div>
+</div>
+<div class="float" style="position: absolute; left: 10px; top: 10px; width: 360px">
+<div class="gb" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px; transform: perspective(1200px) rotateY(14deg) rotateX(6deg) rotateZ(-3deg); box-shadow: var(--sh), 0 40px 100px -36px var(--glow-pk)">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 64px; height: 64px; border-radius: 999px; padding: 3px; box-sizing: border-box; background: linear-gradient(140deg, var(--pk), var(--cy))"><div style="width: 100%; height: 100%; border-radius: 999px; background: var(--s2); display: grid; place-items: center"><span class="gt" style="font: 700 28px Fredoka, sans-serif">A</span></div></div>
+<div><div style="font: 700 28px/1 Fredoka, sans-serif">AlmeisZ</div><span style="display: inline-block; margin-top: 6px; font: 800 12px Nunito, sans-serif; padding: 4px 10px; border-radius: 999px; background: var(--pk); color: var(--pk-ink)">Jugador de DT</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: var(--s2); border-radius: 16px; padding: 12px 14px"><div style="font: 700 12px Nunito, sans-serif; color: var(--mu)">Performance</div><div style="font: 700 24px Fredoka, sans-serif; color: var(--pk)">3.137 pp</div></div>
+<div style="background: var(--s2); border-radius: 16px; padding: 12px 14px"><div style="font: 700 12px Nunito, sans-serif; color: var(--mu)">Colombia</div><div style="font: 700 24px Fredoka, sans-serif">#971</div></div>
+</div>
+<svg viewBox="40 30 220 220" style="width: 150px; align-self: center"><polygon points="150,40 254.6,116 214.7,239 85.3,239 45.4,116" fill="var(--s2)" stroke="var(--line)" stroke-width="2"></polygon><polygon points="150,64.2 202.3,133 206.9,228.3 104.7,212.3 113.4,138.1" fill="rgba(255,94,168,.35)" stroke="#FF5EA8" stroke-width="3" stroke-linejoin="round"></polygon></svg>
+</div>
+</div>
+</div>
+</section>
+
+<section id="como" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 24px 32px 80px; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font: 600 30px Fredoka, sans-serif">Cómo funciona</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
+<div class="tile" style="padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 999px; padding: 2px; box-sizing: border-box; background: linear-gradient(140deg, var(--pk), var(--cy))"><span style="width: 100%; height: 100%; border-radius: 999px; background: var(--s1); display: grid; place-items: center; font: 700 20px Fredoka, sans-serif">1</span></span>
+<h3 style="margin: 0; font: 600 21px Fredoka, sans-serif">Leemos tu top 100</h3>
+<p style="margin: 0; color: var(--mu); line-height: 1.5">Tus mejores plays dicen si eres de DT o nomod, en qué estrellas y BPM rindes, y si tu fuerte es el aim o el speed.</p>
+</div>
+<div class="tile" style="padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 999px; padding: 2px; box-sizing: border-box; background: linear-gradient(140deg, var(--pk), var(--cy))"><span style="width: 100%; height: 100%; border-radius: 999px; background: var(--s1); display: grid; place-items: center; font: 700 20px Fredoka, sans-serif">2</span></span>
+<h3 style="margin: 0; font: 600 21px Fredoka, sans-serif">Miramos a quienes están cerca</h3>
+<p style="margin: 0; color: var(--mu); line-height: 1.5">Revisamos el top de los jugadores de tu país justo por encima de ti y sacamos los mapas que tú no has jugado.</p>
+</div>
+<div class="tile" style="padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 999px; padding: 2px; box-sizing: border-box; background: linear-gradient(140deg, var(--pk), var(--cy))"><span style="width: 100%; height: 100%; border-radius: 999px; background: var(--s1); display: grid; place-items: center; font: 700 20px Fredoka, sans-serif">3</span></span>
+<h3 style="margin: 0; font: 600 21px Fredoka, sans-serif">Te damos tu ruta</h3>
+<p style="margin: 0; color: var(--mu); line-height: 1.5">Tres listas con la dificultad y los mods exactos: para tu estilo, para pulir lo que te falta y para robar pp.</p>
+</div>
+</div>
+</section>
+<footer style="position: relative; z-index: 1; border-top: 1px solid var(--line)"><div style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; color: var(--mu); font-size: 14px">osu!path es un proyecto de código abierto de la comunidad. No está afiliado a osu! ni a ppy.</div></footer>
+</div>
+</body>
+</html>

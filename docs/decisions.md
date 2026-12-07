@@ -10,6 +10,57 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 008 · Diseño aprobado: tokens, tema, fuentes, portadas reales y estrellas con mods (dic 2026)
+
+**Contexto.** El PR 5 lleva la web a los mockups aprobados (`docs/design/`, subidos tal cual
+llegaron y fuera de Prettier): inicio, jugador en oscuro y en claro, y la carta, que queda para un
+PR posterior. Son HTML estáticos con datos de ejemplo y sin interacción.
+
+**Decisión.**
+
+- **Tokens.**
+  - Los valores salen de `.t-dark` y `.t-light` de los mockups y van en `src/app/globals.css`,
+    conectados a los tokens de shadcn de la plantilla: fondo → `background`, superficie → `card`,
+    segunda superficie → `muted`, línea → `border`, texto suave → `muted-foreground`, rosado →
+    `primary` y cian → `ring`. Así el login y el dashboard de la plantilla toman el mismo tema.
+  - Los tokens nuevos son el cian (`highlight`), el vidrio, la sombra de tile, los glows, las luces
+    de ambiente, el grano y el arte de las portadas (`art`, `art-ink`, `scrim`), con sus filas en
+    `docs/DESIGN.md`.
+  - El inicio, que solo existe en oscuro, usa en claro los mismos tokens del jugador claro.
+- **Tema.**
+  - Oscuro por defecto, con el botón de cambio en el encabezado.
+  - Se usa next-themes, que la plantilla ya traía: guarda la elección en `localStorage` y su script,
+    con el nonce de la CSP, pone la clase antes del primer pintado, así que no hay parpadeo. No hizo
+    falta una cookie.
+  - "Como el sistema" sigue disponible en los ajustes privados de la plantilla.
+- **Fuentes** con `next/font` (alojadas en la propia app; la CSP no cambia): Fredoka 500/600/700
+  para títulos y cifras, y Nunito 400/600/700/800 para el texto.
+- **Portadas y avatares reales**, directo de osu! sin el optimizador de imágenes de Next
+  (`unoptimized`): la portada `assets.ppy.sh/beatmaps/<set>/covers/card@2x.jpg`, con un degradado
+  encima para leer los chips, y el avatar de `a.ppy.sh`. `img-src` de la CSP suma esos dos dominios
+  y `next.config` ya no tiene `remotePatterns`. Si una portada no carga, se usa el arte generado del
+  mockup; si el avatar no carga, la inicial.
+- **Estrellas con mods en todas las tarjetas**, en lugar de las "base" del mockup, para que se lean
+  igual que las tarjetas de rangos y las listas.
+- **Escalas fijas** del radar y de las tarjetas de rangos (`SCALES` en las reglas del perfil):
+  estrellas 3–7★, BPM 120–260, duración 0:00–3:00 y precisión 90–100 %. En el radar, aim y speed
+  son su proporción, y BPM y stamina son el centro de su rango cómodo.
+- **Listas en pestañas** (Para tu estilo, Para pulir, Robar pp): la elegida va en `?lista=` con
+  `history.replaceState`, que Next sincroniza con `useSearchParams`, sin volver a pedir datos al
+  servidor.
+- **El grupo de rutas `(site)`** junta el inicio y el jugador con su fondo y su pie. Cada página pone
+  su encabezado: el del jugador lleva el buscador. El buscador acepta el link del perfil.
+- **Movimiento:** entrada escalonada, barras que se llenan, radar que crece, anillo del logo y tilt
+  3D solo en la carta del jugador. Todo se apaga con `prefers-reduced-motion`, y el tilt solo
+  responde al mouse.
+- **El selector ES/EN queda fuera** hasta el PR del inglés, igual que "Descargar mi carta" hasta el
+  PR de la carta.
+
+**Consecuencia.** La interfaz pasa de unas 600 a unas 1.750 líneas, casi todas JSX y CSS. Las
+capturas de comparación se generan con Playwright y `OSU_API_MOCK=true` en `docs/design/capturas/`,
+fuera de git. Una portada que no exista se registra en la consola del navegador como un 404 antes de
+pasar al arte generado.
+
 ## osu!path 007 · "Para pulir", siguiente paso, ajustes a las listas y descarga por comando (dic 2026)
 
 **Contexto.** El PR 4 cierra la Fase 0: la tercera lista, el siguiente paso del jugador y la

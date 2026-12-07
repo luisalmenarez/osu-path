@@ -6,16 +6,15 @@ test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
 test('sees the download command of a list and copies it', async ({ page }) => {
   await page.goto('/u/AlmeisZ');
-  const polish = page
-    .locator('[data-slot=card]')
-    .filter({ has: page.getByRole('heading', { name: 'Para pulir' }) });
-  await expect(
-    polish.getByRole('heading', { name: 'Siguiente paso: Sube tu speed' }),
-  ).toBeVisible();
+  const nextStep = page.getByRole('region', { name: 'Tu siguiente paso' });
+  await expect(nextStep.getByRole('heading', { name: 'Sube tu speed' })).toBeVisible();
+  await nextStep.getByRole('link', { name: 'Ver mapas para pulir' }).click();
+  await expect(page).toHaveURL(/\?lista=pulir/);
 
+  const panel = page.getByRole('tabpanel', { name: /^Para pulir/ });
   const command = 'bun run maps:download --user AlmeisZ --list pulir';
-  await expect(polish.locator('code')).toHaveText(command);
-  await polish.getByRole('button', { name: 'Copiar comando' }).click();
-  await expect(polish.getByRole('status')).toHaveText('Copiado');
+  await expect(panel.locator('code')).toHaveText(command);
+  await panel.getByRole('button', { name: 'Copiar comando' }).click();
+  await expect(panel.getByRole('status')).toHaveText('Copiado');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
 });

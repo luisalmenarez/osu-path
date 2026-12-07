@@ -1,8 +1,7 @@
 'use client';
 
+import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
-
-import { Button } from '@/components/ui/button';
 
 /** The download command of a list, on view and one click away from the clipboard. */
 export function CopyCommand({ command }: { command: string }) {
@@ -18,17 +17,26 @@ export function CopyCommand({ command }: { command: string }) {
   }
 
   return (
-    <div className='flex flex-col gap-2'>
-      <code className='overflow-x-auto rounded-md bg-muted px-3 py-2 text-xs'>{command}</code>
-      <div className='flex items-center gap-3'>
-        <Button type='button' variant='outline' onClick={() => void copy()}>
-          Copiar comando
-        </Button>
-        <span role='status' className='text-sm text-muted-foreground'>
-          {state === 'copied' ? 'Copiado' : null}
-          {state === 'failed' ? 'No se pudo copiar: selecciónalo y cópialo a mano.' : null}
-        </span>
-      </div>
+    <div className='flex max-w-full flex-wrap items-center gap-2.5'>
+      <code className='max-w-full overflow-x-auto rounded-full border border-border bg-muted px-3.5 py-2 font-mono text-xs whitespace-nowrap text-muted-foreground'>
+        {command}
+      </code>
+      <button
+        type='button'
+        onClick={() => void copy()}
+        className='inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-highlight px-[18px] text-[15px] font-extrabold text-highlight focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
+      >
+        {state === 'copied' ? (
+          <Check aria-hidden className='size-4' />
+        ) : (
+          <Copy aria-hidden className='size-4' />
+        )}
+        Copiar comando
+      </button>
+      <span role='status' className='text-sm font-bold text-muted-foreground'>
+        {state === 'copied' ? 'Copiado' : null}
+        {state === 'failed' ? 'No se pudo copiar: selecciónalo y cópialo a mano.' : null}
+      </span>
     </div>
   );
 }

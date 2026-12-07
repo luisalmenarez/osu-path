@@ -1,7 +1,7 @@
 import './globals.css';
 
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Fredoka, Geist_Mono, Nunito } from 'next/font/google';
 import { headers } from 'next/headers';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
@@ -10,7 +10,17 @@ import { SITE } from '@/config/site';
 import { NONCE_HEADER } from '@/lib/content-security-policy';
 import { cn } from '@/lib/utils';
 
-const sans = Geist({ subsets: ['latin'], variable: '--font-sans' });
+// Fredoka for titles and figures, Nunito for text (docs/design/README.md).
+const heading = Fredoka({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-fredoka',
+});
+const sans = Nunito({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-nunito',
+});
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
@@ -25,12 +35,18 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     // next-themes sets the theme's class on <html> before React hydrates.
-    <html lang='es-CO' className={cn(sans.variable, mono.variable)} suppressHydrationWarning>
+    <html
+      lang='es-CO'
+      className={cn(heading.variable, sans.variable, mono.variable)}
+      suppressHydrationWarning
+    >
       <body>
         <ThemeProvider
           nonce={nonce}
           attribute='class'
-          defaultTheme='system'
+          // Dark by default; the choice is kept in localStorage, and next-themes' script sets the
+          // class before the first paint, so the page never flashes the other theme.
+          defaultTheme='dark'
           enableSystem
           disableTransitionOnChange
         >

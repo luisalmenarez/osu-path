@@ -314,3 +314,69 @@ export function downloadCommand(username: string, list: ListName): string {
   const user = /^[\w.-]+$/.test(username) ? username : `'${username.replaceAll("'", `'\\''`)}'`;
   return `bun run maps:download --user ${user} --list ${list}`;
 }
+
+const SKILL_NAMES: Record<Skill, string> = { aim: 'aim', speed: 'speed', stamina: 'stamina' };
+const STYLE_NAMES: Record<StyleKind, string> = {
+  dt: 'DT',
+  nomod: 'sin mods de velocidad',
+  mixed: 'con cualquier mod',
+};
+const skillShare = (m: { aim: number; speed: number }, skill: 'aim' | 'speed') =>
+  m.aim + m.speed > 0 ? (skill === 'aim' ? m.aim : m.speed) / (m.aim + m.speed) : 0.5;
+const playerShare = (player: PlayerContext, skill: 'aim' | 'speed') =>
+  skill === 'aim' ? (player.aimShare ?? 0.5) : 1 - (player.aimShare ?? 0.5);
+
+/** Two shares as percents: whole, or with one decimal when both would round to the same whole. */
+export function sharePercents(share: number, other: number): [string, string] {
+  const digits = Math.round(share * 100) === Math.round(other * 100) ? 1 : 0;
+  const format = new Intl.NumberFormat('es-CO', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return [`${format.format(share * 100)} %`, `${format.format(other * 100)} %`];
+}
+
+/** The chip of a "Para pulir" map: how much of the skill to polish it asks ("Speed 41 %"). */
+export function polishChip(
+  m: { aim: number; speed: number; length: number },
+  player: PlayerContext,
+) {
+  if (player.skill === 'stamina') return `Dura ${duration(m.length)}`;
+  const [share] = sharePercents(skillShare(m, player.skill), playerShare(player, player.skill));
+  return `${player.skill === 'aim' ? 'Aim' : 'Speed'} ${share}`;
+}
+
+const starsRange = (low: number, high: number) =>
+  `${decimal.format(low)}–${decimal.format(high)}★ con mods`;
+
+/** The sentence above each list: what it holds, from the same rules that made it. */
+export function listSentence(
+  list: ListName,
+  maps: { aim: number; speed: number }[],
+  player: PlayerContext & { nearby: number },
+): string {
+  const { stars, bpm, length } = player.comfort;
+  if (list === 'estilo') {
+    const zone =
+      stars && bpm && length
+        ? `: ${starsRange(stars.low, stars.high)}, BPM ${integer.format(bpm.low)}–${integer.format(bpm.high)} y ${duration(length.low)}–${duration(length.high)}, con un poco de margen`
+        : '';
+    return `Mapas nuevos ${STYLE_NAMES[player.style]} dentro de tu rango cómodo${zone}. El pp es la mediana de los jugadores cercanos que lo tienen.`;
+  }
+  if (list === 'pulir') {
+    const low = stars?.low ?? 0;
+    const below = `Un poco por debajo de tu zona (${starsRange(low - POLISH_BELOW.most, low - POLISH_BELOW.least)})`;
+    if (player.skill === 'stamina') {
+      return `${below} y más largos que la mediana de tu top (${duration(player.medianLength ?? 0)}), para sostener tu nivel más tiempo.`;
+    }
+    const skill = player.skill;
+    const mine = playerShare(player, skill);
+    const most = Math.max(...maps.map((m) => skillShare(m, skill)));
+    if (maps.length === 0) {
+      return `${below} y con más ${SKILL_NAMES[skill]} que tu top, donde es el ${sharePercents(mine, mine)[0]}.`;
+    }
+    const [top, yours] = sharePercents(most, mine);
+    return `${below} y con más ${SKILL_NAMES[skill]} que tu top: en tus plays es el ${yours} de la dificultad, y estos mapas llegan al ${top}.`;
+  }
+  return `Del top de los ${player.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${integer.format(player.ppToBeat)} pp) y llegan hasta tu techo + ${new Intl.NumberFormat('es-CO').format(STEAL_REACH)}★; primero los de los mods que más juegas.`;
+}
