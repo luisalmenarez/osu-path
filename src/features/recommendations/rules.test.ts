@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildProfile, toPlay } from '@/features/profile/rules';
+import { ATTRIBUTE_PLAYS, buildProfile, toPlay } from '@/features/profile/rules';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 import nearby from '@/lib/osu-api/fixtures/almeisz-nearby.json';
 
 import { listsInput } from './load-lists';
 import {
+  ATTRIBUTE_CANDIDATES,
   canonicalMods,
   collectCandidates,
   downloadCommand,
   estimateStars,
+  LIST_ALIASES,
   LIST_SIZE,
   listSentence,
   nearbyPlayerIds,
   nearbyRankingPage,
   onePerSet,
   type PlayerContext,
+  POLISH_LOOSEN,
+  POLISH_MIN,
   polishChip,
   polishList,
   ppToBeat,
@@ -232,13 +236,19 @@ describe('lists', () => {
     expect(downloadCommand("it's", 'estilo')).toBe(
       "bun run maps:download --user 'it'\\''s' --list estilo",
     );
+    // The English page copies the list's English name, which the script also takes.
+    expect(downloadCommand('AlmeisZ', 'robar', true)).toBe(
+      'bun run maps:download --user AlmeisZ --list steal',
+    );
+    expect(LIST_ALIASES).toEqual({ estilo: 'style', pulir: 'polish', robar: 'steal' });
   });
 
   it('builds the three lists for AlmeisZ from the snapshot', () => {
     const profileAttributes: Record<string, OsuAttributes> = fixture.attributes;
-    const plays = fixture.scores.map((score) => {
+    // Like the app (load-profile.ts): attributes for the best plays only, estimates for the rest.
+    const plays = fixture.scores.map((score, index) => {
       const key = `${score.beatmap.id}:${score.mods.map((mod) => mod.acronym).join(',')}`;
-      return toPlay(score, profileAttributes[key] ?? null);
+      return toPlay(score, index < ATTRIBUTE_PLAYS ? (profileAttributes[key] ?? null) : null);
     });
     const user = fixture.user;
     const input = listsInput(
@@ -250,7 +260,7 @@ describe('lists', () => {
     const attributes: Record<string, OsuAttributes> = nearby.attributes;
     const played = new Set([...nearby.mostPlayed, ...fixture.scores].map((m) => m.beatmapset.id));
     const short = shortlist(collectCandidates(tops, played), player);
-    expect(short.length).toBeLessThanOrEqual(50);
+    expect(short.length).toBeLessThanOrEqual(ATTRIBUTE_CANDIDATES);
     const all = short.flatMap((c) => {
       const found = attributes[`${c.beatmapId}:${c.mods.join(',')}`];
       return found
@@ -269,15 +279,18 @@ describe('lists', () => {
       polishList(all, player),
       stealList(all, player),
     ];
-    expect(style.length).toBeGreaterThan(0);
+    expect(style.length).toBeGreaterThanOrEqual(10);
     expect(polish.length).toBeGreaterThan(0);
     expect(steal).toHaveLength(LIST_SIZE);
     expect(style.every((m) => m.mods.includes('DT') && !played.has(m.setId))).toBe(true);
     const low = player.comfort.stars?.low ?? 0;
     expect(polish.every((m) => m.stars >= low - 0.8 && m.stars <= low - 0.2)).toBe(true);
-    // The snapshot's aim share is even with its range (osu!path 012): longer maps to polish.
+    // The snapshot's aim share is even with its range (osu!path 012): longer maps to polish, or
+    // close to the median when it had to loosen to reach 8 (osu!path 013).
     expect(player.skill).toBe('stamina');
-    expect(polish.every((m) => m.length > (player.medianLength ?? Infinity))).toBe(true);
+    const median = player.medianLength ?? Infinity;
+    expect(polish.length).toBeGreaterThanOrEqual(POLISH_MIN);
+    expect(polish.every((m) => m.length > median - POLISH_LOOSEN.stamina.most)).toBe(true);
     expect(steal.every((m) => m.refPp > player.ppToBeat)).toBe(true);
     for (const list of [style, polish, steal]) {
       expect(new Set(list.map((m) => m.setId)).size).toBe(list.length);

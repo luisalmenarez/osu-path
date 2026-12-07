@@ -327,10 +327,16 @@ export function stealList(rated: RatedCandidate[], player: PlayerContext) {
 
 export type ListName = 'estilo' | 'pulir' | 'robar';
 
-/** The command that downloads a list, with the username quoted for the shell when it needs it. */
-export function downloadCommand(username: string, list: ListName): string {
+/** The name of each list in English, which `--list` also takes (style, polish, steal). */
+export const LIST_ALIASES = { estilo: 'style', pulir: 'polish', robar: 'steal' } as const;
+
+/**
+ * The command that downloads a list, with the username quoted for the shell when it needs it; on
+ * the English page, with the list's English name.
+ */
+export function downloadCommand(username: string, list: ListName, english = false): string {
   const user = /^[\w.-]+$/.test(username) ? username : `'${username.replaceAll("'", `'\\''`)}'`;
-  return `bun run maps:download --user ${user} --list ${list}`;
+  return `bun run maps:download --user ${user} --list ${english ? LIST_ALIASES[list] : list}`;
 }
 
 const skillShare = (m: { aim: number; speed: number }, skill: 'aim' | 'speed') =>

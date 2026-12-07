@@ -8,18 +8,16 @@ Está en la Fase 0: en `/u/<usuario>` muestra el perfil del jugador, su siguient
 de mapas ("Para tu estilo", "Para pulir" y "Robar pp"), y cada lista se descarga con un comando. La
 visión y el alcance están en el [PDD](docs/PDD.md), el estado en
 [`docs/ESTADO.md`](docs/ESTADO.md) y las decisiones en [`docs/decisions.md`](docs/decisions.md).
-El proyecto nace de una plantilla personal de Next.js 16 (Bun, Prisma, Better Auth, Tailwind,
-Vitest y Playwright).
+El proyecto nace de una plantilla personal de Next.js 16 (Bun, Prisma, Tailwind, Vitest y
+Playwright).
 
 ## Correrlo en local
 
-Requisitos: [Bun](https://bun.sh) 1.4.4, Node 24 y Docker.
+Requisitos: [Bun](https://bun.sh) 1.4.4 y Node 24. No hace falta base de datos.
 
 ```sh
 bun install
-cp .env.example .env     # completa BETTER_AUTH_SECRET (openssl rand -base64 32) y las de osu!
-bun run db:up            # Postgres 17 en Docker, en el puerto 5434
-bun run db:migrate
+cp .env.example .env     # completa OSU_CLIENT_ID y OSU_CLIENT_SECRET
 bun run osu:check <usuario>   # comprueba las credenciales de osu!
 bun run dev              # http://localhost:3000
 ```

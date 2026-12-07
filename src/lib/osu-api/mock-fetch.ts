@@ -3,9 +3,11 @@ import nearby from './fixtures/almeisz-nearby.json';
 
 /*
  * The osu! API answered from a real snapshot of AlmeisZ, with no network (OSU_API_MOCK, for E2E and
- * CI): their profile, top and most played maps, the two pages of the Colombian ranking right above
- * them, the top 50 of those 40 players and the attributes the lists ask for. Any other player
- * doesn't exist, and a beatmap with mods outside the snapshot has no attributes.
+ * CI): their profile and top (almeisz.json), and what the lists read around them, recorded with
+ * the current rules by `bun run osu:snapshot` (almeisz-nearby.json): the page of the Colombian
+ * ranking right above them, those players' tops, their most played maps and the attributes the
+ * lists ask for. Any other player doesn't exist, and a beatmap with mods outside the snapshot has
+ * no attributes.
  */
 
 const json = (body: unknown, status = 200) =>

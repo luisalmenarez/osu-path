@@ -1,8 +1,6 @@
-import { getSessionCookie } from 'better-auth/cookies';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { isSitePath } from '@/config/routes';
-import { loginPathFor, requiresSession } from '@/features/auth/rules';
+import { isSitePath, ROUTES } from '@/config/routes';
 import {
   contentSecurityPolicy,
   newNonce,
@@ -53,8 +51,9 @@ function withPolicy(request: NextRequest, locale: Locale, rewrite?: URL): NextRe
 /**
  * The site's language (docs/decisions.md, osu!path 014). Spanish has no prefix: its pages are
  * served from /es inside, and /es/… goes to the same path without it. English is under /en.
- * Without a prefix, the saved choice (cookie) or, the first time, the browser's language decides;
- * ?lang= is the switch: it saves the choice and goes to the same page in that language.
+ * Only the home page (/) follows the saved choice (cookie) or, the first time, the browser's
+ * language; a link to a player opens in the language of the link. ?lang= is the switch: it saves
+ * the choice and goes to the same page in that language.
  */
 function routeLocale(request: NextRequest): NextResponse | { locale: Locale; rewrite?: URL } {
   const { pathname, searchParams } = request.nextUrl;
@@ -80,26 +79,20 @@ function routeLocale(request: NextRequest): NextResponse | { locale: Locale; rew
   if (prefix === DEFAULT_LOCALE) return NextResponse.redirect(go(DEFAULT_LOCALE));
   if (prefix) return { locale: prefix };
 
-  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(saved) ? saved : negotiateLocale(request.headers.get('accept-language'));
-  if (locale !== DEFAULT_LOCALE) return NextResponse.redirect(go(locale));
+  if (path === ROUTES.search) {
+    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+    const locale = isLocale(saved)
+      ? saved
+      : negotiateLocale(request.headers.get('accept-language'));
+    if (locale !== DEFAULT_LOCALE) return NextResponse.redirect(go(locale));
+  }
   const inside = request.nextUrl.clone();
   inside.pathname = `/${DEFAULT_LOCALE}${path === '/' ? '' : path}`;
   return { locale: DEFAULT_LOCALE, rewrite: inside };
 }
 
-/**
- * Every page gets its Content-Security-Policy. Before that, a coarse filter: a
- * page that needs a session, requested without the session cookie, goes to
- * the login. It only looks at the cookie, never validates it, and it is never
- * the barrier (standard v2.1, section 9): every layout, loader, Server Action
- * and API endpoint checks the session itself.
- */
+/** Every page gets its language (routeLocale) and its Content-Security-Policy. */
 export default function proxy(request: NextRequest): NextResponse {
-  const { pathname, search } = request.nextUrl;
-  if (requiresSession(pathname) && !getSessionCookie(request)) {
-    return NextResponse.redirect(new URL(loginPathFor(`${pathname}${search}`), request.url));
-  }
   const routed = routeLocale(request);
   if (routed instanceof NextResponse) return routed;
   return withPolicy(request, routed.locale, routed.rewrite);

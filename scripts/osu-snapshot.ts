@@ -1,0 +1,76 @@
+/*
+ * `bun run osu:snapshot`: rebuilds the snapshot the mock mode answers the lists from
+ * (src/lib/osu-api/fixtures/almeisz-nearby.json), with the current rules. The profile stays the
+ * one in almeisz.json; the ranking, the nearby tops, the most played maps and the attributes the
+ * lists ask for come from the real osu! API, recorded as the lists read them. Needs
+ * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
+ */
+import { writeFile } from 'node:fs/promises';
+
+import { loadProfile } from '../src/features/profile/load-profile';
+import { listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
+import { type OsuApi, plainApi } from '../src/lib/osu-api/api';
+import { createOsuClient } from '../src/lib/osu-api/client';
+import fixture from '../src/lib/osu-api/fixtures/almeisz.json';
+import { mockFetch } from '../src/lib/osu-api/mock-fetch';
+
+const clientId = process.env['OSU_CLIENT_ID'];
+const clientSecret = process.env['OSU_CLIENT_SECRET'];
+if (!clientId || !clientSecret) {
+  console.error('Set OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env first.');
+  process.exit(1);
+}
+
+const mock = plainApi(
+  createOsuClient({ clientId: '1', clientSecret: 'x', fetch: mockFetch, rateLimit: null }),
+);
+const live = plainApi(createOsuClient({ clientId, clientSecret }));
+
+const recorded = {
+  ranking: {} as Record<number, unknown>,
+  tops: {} as Record<number, unknown>,
+  mostPlayed: [] as unknown[],
+  attributes: {} as Record<string, unknown>,
+};
+
+// The player from the snapshot; everything around them from the real API, recorded.
+const api: OsuApi = {
+  getUser: mock.getUser,
+  getBestScores: mock.getBestScores,
+  async getCountryRanking(country, page) {
+    const result = await live.getCountryRanking(country, page);
+    recorded.ranking[page ?? 1] = {
+      cursor: result.nextPage ? { page: result.nextPage } : null,
+      ranking: result.players,
+    };
+    return result;
+  },
+  async getNearbyBestScores(userId) {
+    const scores = await live.getNearbyBestScores(userId);
+    recorded.tops[userId] = scores;
+    return scores;
+  },
+  async getMostPlayed(userId, page) {
+    const played = await live.getMostPlayed(userId, page);
+    recorded.mostPlayed.push(...played);
+    return played;
+  },
+  async getBeatmapAttributes(beatmapId, mods = []) {
+    const attributes = await live.getBeatmapAttributes(beatmapId, mods);
+    recorded.attributes[`${beatmapId}:${mods.join(',')}`] = attributes;
+    return attributes;
+  },
+};
+
+const profile = await loadProfile(api, fixture.user.username);
+if (profile.status !== 'ok') throw new Error(`The snapshot's profile is ${profile.status}`);
+const lists = await loadMapLists(api, listsInput(profile.player, profile.profile));
+if (lists.status !== 'ok') throw new Error(`No lists: ${lists.status}`);
+
+await writeFile(
+  new URL('../src/lib/osu-api/fixtures/almeisz-nearby.json', import.meta.url),
+  `${JSON.stringify({ capturedAt: new Date().toISOString(), ...recorded })}\n`,
+);
+console.log(
+  `Snapshot: estilo ${lists.style.length}, pulir ${lists.polish.length}, robar ${lists.steal.length}`,
+);

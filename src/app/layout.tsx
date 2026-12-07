@@ -28,7 +28,7 @@ const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
   // The base of the absolute URLs that link previews need (the Open Graph image).
-  metadataBase: new URL(env.BETTER_AUTH_URL),
+  metadataBase: new URL(env.SITE_URL),
   title: { default: SITE.name, template: `%s · ${SITE.name}` },
   description: SITE.description,
 };

@@ -46,6 +46,7 @@ export const en: Dictionary = {
   },
   search: {
     label: 'Enter your osu! username',
+    placeholder: 'osu! username',
     submit: 'Show my path',
     headerLabel: 'Search for a player',
     headerPlaceholder: 'Look up another player',

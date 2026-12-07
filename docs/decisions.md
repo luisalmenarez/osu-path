@@ -10,6 +10,54 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 015 · Sin usuarios: fuera Better Auth y el área privada de la plantilla; Postgres queda opcional; reemplaza en parte a 015, 030, 031 y 032 de la plantilla (dic 2026)
+
+**Contexto.** osu!path es un sitio público de solo lectura: no tiene usuarios, sesiones ni datos
+propios de nadie. De la plantilla quedaban el login, el registro, el panel y los ajustes (sin
+enlace desde el sitio), Better Auth con sus tablas, permisos, API keys, la API `/api/v1` con su
+límite por IP y un webhook de ejemplo.
+
+**Decisión.**
+
+- **Se quitan:**
+  - Las páginas de la plantilla, los features `auth`, `dashboard` y `settings`, y Better Auth
+    (`better-auth` y `@better-auth/api-key`).
+  - En `src/lib`: sesión, permisos y lectura de la IP del cliente.
+  - En la API de Hono: las API keys, `/api/v1/me`, el CORS, el límite por IP y el webhook de
+    ejemplo.
+  - Los scripts `user:create` y `apikey:*`, y los componentes de formulario que solo usaban esas
+    páginas.
+  - El proxy ya no revisa la sesión: solo pone el idioma y el CSP.
+  - La API de Hono queda con `/api/health` y su documento OpenAPI.
+- **Variables:**
+  - Se van `BETTER_AUTH_SECRET`, `AUTH_SIGNUP_ENABLED`, `TRUSTED_IP_HEADER`, `CORS_ORIGINS` y
+    `WEBHOOK_EXAMPLE_SECRET`.
+  - `BETTER_AUTH_URL` pasa a ser `SITE_URL`, la URL pública: la base de la vista previa del link
+    y la dirección que imprime la carta.
+- **Postgres queda, opcional:**
+  - La migración `drop_auth` borra las tablas de Better Auth, y el esquema queda sin modelos.
+  - Prisma, las migraciones en el build y la revisión de RLS se quedan para el limitador
+    compartido de llamadas a osu! (PR 13): en serverless cada instancia lleva su propio conteo, y
+    Postgres es el lugar compartido que la plantilla ya sabe desplegar en Vercel con Supabase.
+  - Mientras tanto `DATABASE_URL` es opcional: correr el sitio en local no pide Docker.
+- **La E2E de humo** comprueba que `/api/health` responda y que el inicio muestre el buscador.
+- **Idioma por navegador solo en la portada:**
+  - La elección guardada y el idioma del navegador deciden solo en `/`. Un link directo a un
+    perfil (`/u/AlmeisZ`) se abre en el idioma del link (cambia lo dicho en osu!path 014).
+- **Comando de descarga en inglés:** `--list` acepta también `style`, `polish` y `steal`, y la
+  página en inglés copia esos nombres.
+- **Snapshot del modo mock:** `bun run osu:snapshot` regenera `almeisz-nearby.json` con las
+  reglas actuales y la API real, a partir del perfil de `almeisz.json`. Las listas del modo mock
+  quedan con 12, 15 y 20 mapas, como con la API real.
+
+**Consecuencia.**
+
+- El repo pierde la mitad de la plantilla que no se usaba, y el sitio corre en local con solo las
+  credenciales de osu!.
+- Si algún día hay cuentas (por ejemplo, para guardar progreso), vuelven con su propio ADR.
+- Las decisiones 015, 030 (en lo que toca a sesiones y API keys), 031 y 032 de la plantilla quedan
+  como historia.
+
 ## osu!path 014 · Español e inglés con diccionarios propios, el español sin prefijo y el inglés en /en (dic 2026)
 
 **Contexto.** El sitio tiene que funcionar en español e inglés, con el español por defecto. La

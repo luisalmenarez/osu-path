@@ -18,14 +18,14 @@ scripts de Bun el cliente simple.
 
 ## Comandos
 
-- `bun run dev`: la app en <http://localhost:3000> (antes, `bun run db:up`).
+- `bun run dev`: la app en <http://localhost:3000>. No necesita base de datos: `DATABASE_URL` es
+  opcional (`docs/decisions.md`, osu!path 015).
 - `bun run lint`, `bun run typecheck`, `bun run format:check`, `bun run test`,
   `bun run test:e2e`: lo mismo que corre el CI.
 - `bun run db:migrate`: crea y aplica una migración en local. `bun run db:check-rls`: revisa que
   toda tabla tenga RLS.
-- `bun run user:create --email <correo>`: crea un usuario (el registro está cerrado por defecto).
-- `bun run apikey:create --email <dueño> --name <sistema>`: crea la API key de un sistema externo
-  (`apikey:list`, `apikey:revoke --id`). Los endpoints HTTP del plugin están apagados.
+- `bun run osu:calls <usuario>`, `osu:reference` y `osu:snapshot`: medir un perfil en frío,
+  recalcular la tabla del siguiente paso y regenerar el snapshot del modo mock.
 
 ## Dónde va cada cosa
 
@@ -35,18 +35,17 @@ scripts de Bun el cliente simple.
   - `<feature>-data.ts`: loaders, `server-only`;
   - `actions.ts`: Server Actions;
   - `components/`.
-- `src/app/(public)/` y `src/app/(private)/`: rutas. Todo es privado salvo `PUBLIC_PATHS`
-  (`src/config/routes.ts`).
-- `src/api/`: la API de Hono (`app.ts`, `router.ts`, `middleware/`, `routes/`). Los endpoints de
-  un feature van en `features/<feature>/api.ts` y se montan en `app.ts`.
+- `src/api/`: la API de Hono (`app.ts`, `router.ts`, `middleware/`, `routes/`); hoy solo
+  `/api/health`. Los endpoints de un feature van en `features/<feature>/api.ts` y se montan en
+  `app.ts`. El sitio no tiene usuarios ni sesiones: todo es público (osu!path 015).
 - `src/app/(site)/[lang]/`: el sitio público (buscador y jugador) por idioma; el español sin
   prefijo (el proxy lo reescribe a `/es`) y el inglés en `/en` (`docs/decisions.md`, osu!path 014).
 - `src/lib/i18n/`: idiomas y diccionarios `es` y `en`. Todo texto visible del sitio sale de ahí:
   las reglas devuelven una clave con sus valores (`messages.ts`), y la interfaz arma el texto con
   el diccionario y `formatFor(locale)` de `src/lib/format.ts`.
-- `src/lib/`: infraestructura compartida (`env`, `prisma`, `auth`, `session`, `api-errors`,
-  `validation`, `logger`, `dates`).
-- `src/config/`: rutas, navegación, permisos, nombre del sitio.
+- `src/lib/`: infraestructura compartida (`env`, `prisma`, `api-errors`, `validation`, `logger`,
+  `dates`, `format`, `osu-api`, `i18n`).
+- `src/config/`: rutas, nombre del sitio y Sentry.
 - `src/components/ui/` (shadcn), `shared/` (dos o más features) y `layouts/`.
 - `src/hooks/`: todo `useEffect` vive aquí.
 
@@ -115,10 +114,9 @@ se puede confirmar, no se publica.
 
 1. Las pantallas de la app leen con loaders `*-data.ts` y escriben con Server Actions. La API de
    Hono (`src/api/`) es solo para lo que se consume desde afuera: webhooks, n8n, apps móviles e
-   integraciones; ninguna pantalla la llama. Toda Server Action, endpoint y loader verifica sesión,
-   permiso (`can()`, de `src/config/permissions.ts`; en la API, `requirePermission()`) y propiedad
-   del recurso concreto antes de ejecutar cualquier lógica. Una página protegida no protege sus
-   acciones, y el proxy no es la barrera.
+   integraciones; ninguna pantalla la llama. El sitio no tiene sesiones ni datos de usuarios
+   (osu!path 015): si algún día los tiene, toda Server Action, endpoint y loader verifica sesión,
+   permiso y propiedad del recurso antes de ejecutar cualquier lógica, y el proxy no es la barrera.
 2. Toda entrada del cliente (formularios, params, search params, body) se valida con Zod en el
    servidor: `parseFormData` en las Server Actions y los esquemas de `createRoute()` en la API.
    También las respuestas de servicios externos, antes de entrar
@@ -195,7 +193,7 @@ se puede confirmar, no se publica.
 ### Pruebas
 
 27. Toda regla de negocio nueva o modificada tiene prueba en el `rules.test.ts` del feature.
-28. Todo permiso nuevo tiene una prueba por rol, incluida la verificación de propiedad del recurso.
+28. Si vuelven los permisos, cada uno tiene una prueba por rol, incluida la propiedad del recurso.
 29. Todo `fix:` de un bug deja una prueba de regresión que falla sin el arreglo.
 30. Las specs E2E importan `test` de `tests/fixtures/csp-guard.ts`, y todo flujo crítico tiene la
     suya.

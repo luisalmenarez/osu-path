@@ -6,7 +6,7 @@ import { withDocs } from '@/api/openapi';
 interface Document {
   openapi: string;
   paths: Record<string, Record<string, { security?: unknown; responses: Record<string, unknown> }>>;
-  components: { schemas: Record<string, unknown>; securitySchemes: Record<string, unknown> };
+  components: { schemas: Record<string, unknown> };
 }
 
 async function document(): Promise<Document> {
@@ -19,38 +19,17 @@ describe('/api/openapi.json', () => {
   it('is an OpenAPI 3.1 document with every route, under /api', async () => {
     const doc = await document();
     expect(doc.openapi).toBe('3.1.0');
-    expect(Object.keys(doc.paths).sort()).toEqual(['/api/health', '/api/v1/me']);
+    expect(Object.keys(doc.paths).sort()).toEqual(['/api/health']);
   });
 
   it('writes each route from the Zod schemas that validate it', async () => {
-    const me = (await document()).paths['/api/v1/me']?.get;
-    expect(me?.security).toEqual([{ session: [] }, { apiKey: [] }]);
-    expect(me?.responses['200']).toMatchObject({
+    const health = (await document()).paths['/api/health']?.get;
+    expect(health?.responses['200']).toMatchObject({
       content: {
         'application/json': {
-          schema: {
-            type: 'object',
-            properties: { id: { type: 'string' }, name: { type: 'string' } },
-            required: ['id', 'name', 'email'],
-          },
+          schema: { type: 'object', properties: { status: { type: 'string', enum: ['ok'] } } },
         },
       },
-    });
-    expect(me?.responses['401']).toMatchObject({
-      content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/Problem' } } },
-    });
-  });
-
-  it('describes Problem Details and both credentials once, as components', async () => {
-    const { components } = await document();
-    expect(components.schemas.Problem).toMatchObject({
-      required: ['type', 'title', 'status', 'detail', 'code', 'requestId'],
-    });
-    expect(components.securitySchemes.session).toMatchObject({ type: 'apiKey', in: 'cookie' });
-    expect(components.securitySchemes.apiKey).toMatchObject({
-      type: 'apiKey',
-      in: 'header',
-      name: 'x-api-key',
     });
   });
 });

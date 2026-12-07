@@ -3,7 +3,7 @@
  * for a login), to drag into osu!lazer afterwards.
  *
  *   bun run maps:download <setId> <setId> ...
- *   bun run maps:download --user <usuario> --list estilo|pulir|robar
+ *   bun run maps:download --user <usuario> --list estilo|pulir|robar (o style|polish|steal)
  *
  * The second form computes the list with the same features as the web (src/features), so it
  * needs OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it). --out <folder> changes where
@@ -53,7 +53,8 @@ function fail(message: string): never {
 
 /** The sets of a list, computed like the web does, with a guide of which difficulty and mods to play. */
 async function setsOfList(username: string, list: string): Promise<Map<number, string>> {
-  if (!(list in LIST_KEYS)) fail('--list tiene que ser estilo, pulir o robar.');
+  if (!(list in LIST_KEYS))
+    fail('--list tiene que ser estilo, pulir o robar (en inglés: style, polish o steal).');
   const clientId = process.env['OSU_CLIENT_ID'];
   const clientSecret = process.env['OSU_CLIENT_SECRET'];
   if (!clientId || !clientSecret) fail('Pon OSU_CLIENT_ID y OSU_CLIENT_SECRET en .env primero.');

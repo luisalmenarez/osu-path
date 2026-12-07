@@ -63,7 +63,7 @@ export async function MapLists({
     name,
     label: t.lists.names[name],
     sentence: t.lists.sentence(listSentence(name, maps, player), f),
-    command: downloadCommand(username, name),
+    command: downloadCommand(username, name, messages.locale === 'en'),
     maps: maps.map((map) => toCard(map, messages, chip(map))),
   });
   return (
