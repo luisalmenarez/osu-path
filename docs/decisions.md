@@ -10,6 +10,61 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 027 · Fondo y anillos sin repintar: grano PNG fijo y animaciones infinitas en la GPU (dic 2026)
+
+**Contexto.** El sitio publicado parpadeaba, rápido y corto, al hacer scroll y también en reposo.
+Trazas de Performance en Chrome (pantalla de 120 Hz, 1440 px) en producción:
+
+- **En reposo**, /u/AlmeisZ hacía un recálculo de estilo, un layout y un raster en cada cuadro
+  (1280 en 10,8 s). La causa: el anillo de aproximación del logo (y los del inicio y de la tarjeta
+  del puesto) animaba `transform` y `opacity` sobre un `<circle>` de SVG. Chrome no lleva a la GPU
+  la animación de ningún elemento SVG, ni siquiera del `<svg>` raíz, así que la corre en el hilo
+  principal y repinta. El logo vive dentro del encabezado de vidrio (`backdrop-filter`), que
+  vuelve a desenfocar lo que tiene debajo.
+- **Al hacer scroll**, el grano era un `feTurbulence` de SVG sobre toda la altura de la página
+  (más de 5000 px en /mapas), dentro de la capa del documento. Cada repintado del documento
+  volvía a calcular el ruido. /u/AlmeisZ bajaba a 83 fps, con un cuadro de 218 ms y 14 de más de
+  20 ms.
+
+Las luces de ambiente (degradados radiales) se pintan una vez y no aparecieron en las trazas.
+
+**Decisión.**
+
+- **Grano:** la misma textura PNG de 128 px de la carta (`card/grain.png`, osu!path 010), como
+  utilidad `grain` de `globals.css`, en una capa `fixed` del tamaño de la ventana: el scroll no la
+  repinta. El ruido PNG es opaco y el de `feTurbulence` era translúcido. Para que se vea igual,
+  el token `--grain` baja de 0,07 a 0,022 en oscuro y de 0,035 a 0,011 en claro, medido como la
+  diferencia de luminancia entre píxeles vecinos sobre el fondo (2,39 contra 2,33).
+- **Anillos infinitos:** el anillo animado va en su propio `<svg>`, dentro de un `<span>` que
+  lleva `animate-approach`. Chrome anima una caja HTML en el compositor, sin estilo, layout ni
+  pintura por cuadro. Los anillos quietos siguen en su SVG.
+- **Fuera de pantalla se pausan:** `PauseOffscreen` (`components/shared`, con el hook
+  `use-pause-offscreen`) marca su caja con `data-offscreen` mientras no se ve, con un
+  `IntersectionObserver`. Una regla de `globals.css` fuera de las capas pone
+  `animation-play-state: paused` (dentro de una capa, el shorthand `animation` de las utilidades
+  la devolvía a `running`). La usan la ilustración del inicio, la tarjeta del puesto y el
+  medallón de la comparación. El logo no la necesita: el encabezado siempre está a la vista.
+- **Encabezado:** se queda con su `backdrop-filter`. Sin la animación del logo y sin el ruido
+  debajo, ya no fuerza repintados en reposo.
+- **Menos movimiento:** la regla de `prefers-reduced-motion` suma `animation-iteration-count: 1`.
+  Un anillo infinito de 0,01 ms mostraba un cuadro al azar en cada repintado.
+- **Prueba:** `tests/e2e/repaint.spec.ts` revisa que no haya `feTurbulence` ni animaciones
+  infinitas sobre elementos SVG, y que el anillo de la tarjeta del puesto se pause fuera de
+  pantalla y vuelva a correr al verse. Falla contra el main anterior.
+
+**Consecuencia.**
+
+- Medido en Chrome real con la build de producción, antes en producción y después en local:
+  - **/u/AlmeisZ en reposo:** de unos 118 commits por segundo, cada uno con layout y raster, a
+    unos 16, sin layout ni raster.
+  - **/u/AlmeisZ con scroll:** de 83 a 124 fps; el peor cuadro, de 218 a 15 ms.
+  - **/mapas en reposo:** sin layout ni raster (antes, uno de cada uno por cuadro).
+  - **/mapas con scroll:** se queda en 120 fps; el peor cuadro, de 26 a 16 ms; los rasters, de
+    764 a 196.
+- Una animación infinita nueva va sobre una caja HTML, nunca sobre un elemento SVG, y dentro de
+  `PauseOffscreen` si puede salir de la pantalla.
+- El grano ya no es ruido continuo: la textura se repite cada 128 px, como en la carta.
+
 ## osu!path 024 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
 
 **Contexto.** Con el catálogo (osu!path 021) hay algo que recorrer sin buscar a un jugador. Hacen

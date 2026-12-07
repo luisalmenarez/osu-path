@@ -182,6 +182,11 @@
     del jugador, en qué tops aparece y con cuánto pp, el botón de descarga y el link a osu!.
   - Las tarjetas de mapa de las listas llevan a esa página.
 
+- **Sin parpadeo** (ADR osu!path 027): el grano pasa a la textura PNG de la carta en una capa fija,
+  y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
+  fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
+  en reposo.
+
 ## Sigue
 
 - Las funcionalidades en curso en sus propias ramas.

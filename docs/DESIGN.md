@@ -55,7 +55,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 | `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                              |
 | `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                 |
 | `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`                  | Luz de ambiente cian                   |
-| `grain`               | `.035`                                       | `.07`                                   | Opacidad del grano                     |
+| `grain`               | `.011`                                       | `.022`                                  | Opacidad del grano (PNG en mosaico)    |
 | `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                                   | Arte de un mapa sin portada            |
 | `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                                   | Chips y degradado sobre la portada     |
 
