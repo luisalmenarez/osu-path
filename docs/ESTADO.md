@@ -173,6 +173,14 @@
 - **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
   imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
   BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
+- **Explorar mapas** (ADR osu!path 024):
+  - `/mapas` (y `/en/mapas`), con un link en el encabezado: cuadrícula de mapas con filtros de
+    estrellas con mods, BPM, duración, mods y habilidad, y orden por popularidad, estrellas o pp.
+    Los filtros van en la URL.
+  - "Para mi nivel" aplica el rango cómodo del último jugador buscado.
+  - `/mapas/[set]`: portada, dificultades con estrellas por mods, radar del mapa con las escalas
+    del jugador, en qué tops aparece y con cuánto pp, el botón de descarga y el link a osu!.
+  - Las tarjetas de mapa de las listas llevan a esa página.
 
 ## Sigue
 

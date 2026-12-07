@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import { radarValues } from '@/features/profile/radar';
-import { axisGaps, radarAxes, type Range, SCALES, spanOnScale } from '@/features/profile/rules';
+import { axisGaps, radarAxes, type Range, spanOnScale } from '@/features/profile/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
+import { SCALES } from '@/lib/skill-scales';
 import { cn } from '@/lib/utils';
 
 import { CompareRadar } from './CompareRadar';

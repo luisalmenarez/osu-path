@@ -1,7 +1,8 @@
 /*
  * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page, their
- * nearby players and AlmeisZ vs SCT_WyZN at 1440 and 390 px, dark and light, and in English (dark), plus the comparison's
- * Open Graph image. Run against the app with the osu! snapshot:
+ * nearby players, AlmeisZ vs SCT_WyZN, the map catalog and a map's page at 1440 and 390 px, dark
+ * and light, and in English (dark), plus the comparison's Open Graph image. The catalog pages
+ * need the database with its seed (bun run db:deploy). Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000] [only captures whose name has this]
  * It fails on console errors and on a page wider than the viewport.
@@ -69,6 +70,8 @@ for (const width of [1440, 390]) {
     await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
     await shot(`cercanos-${suffix}`, '/u/AlmeisZ/cercanos', width, theme);
     await shot(`comparar-${suffix}`, COMPARE, width, theme);
+    await shot(`mapas-${suffix}`, '/mapas', width, theme);
+    await shot(`mapa-${suffix}`, '/mapas/770300', width, theme);
   }
   await shot(`inicio-en-oscuro-${width}`, '/en', width, 'dark', 'en-US');
   await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');

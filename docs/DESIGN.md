@@ -70,6 +70,20 @@ de su carta, polígono del radar, barras de los rangos y valores. Las cartas se 
 segundo en espejo desde `md`) con un medallón "vs" en `bg-brand` y el anillo de aproximación del
 logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más. Sin tokens nuevos.
 
+## Catálogo de mapas (`/mapas`)
+
+Sin mockup; sale de las mismas piezas (osu!path 024):
+
+- El título con la palabra clave en `text-gradient` y el conteo de sets en una píldora de vidrio,
+  como el inicio. "Para mi nivel" es un `gradient-border` con glow rosado.
+- Los filtros, en un tile fijo a la izquierda en escritorio y plegados en el celular. Las opciones
+  son píldoras: rosado la elegida, `muted` las demás. El orden es un control segmentado de vidrio.
+- La cuadrícula usa la `MapCard` de las listas, con "En N tops" como chip.
+- La página de un mapa abre con la portada ancha bajo un degradado de `art` a `scrim`, con el
+  título en `art-ink` en los dos temas. Abajo van las dificultades como píldoras de mods con
+  estrellas en cian, un radar de cuatro ejes con el estilo del radar del jugador y los tops en
+  filas `muted` con el pp en rosado.
+
 ## Movimiento
 
 Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece

@@ -294,6 +294,8 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      /* An inline stagger would keep an element at its first frame (opacity 0) until it ends. */
+      animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
     }
   }

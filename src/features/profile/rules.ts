@@ -4,6 +4,7 @@
  */
 import type { AxisGap, NextStep } from '@/lib/i18n/messages';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
+import { onScale, type Scale, SCALES } from '@/lib/skill-scales';
 
 import mapsAimShareTable from './maps-aim-share.json';
 
@@ -245,19 +246,6 @@ export function nextStep(
   if (reference - aim >= SKILL_MARGIN) return { key: 'aim', values };
   return { key: 'stamina', values };
 }
-
-/** The fixed scales of the range cards and the radar (docs/design/mockups/jugador.html). */
-export const SCALES = {
-  stars: { min: 3, max: 7 },
-  bpm: { min: 120, max: 260 },
-  length: { min: 0, max: 180 },
-  accuracy: { min: 90, max: 100 },
-} as const;
-type Scale = { min: number; max: number };
-
-/** Where a value sits on a scale, from 0 to 1. */
-export const onScale = (value: number, { min, max }: Scale) =>
-  Math.min(1, Math.max(0, (value - min) / (max - min)));
 
 /** A range on a scale, as the left edge and the width of its bar (fractions of the track). */
 export function spanOnScale(range: Range, scale: Scale) {

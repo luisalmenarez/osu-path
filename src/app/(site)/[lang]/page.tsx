@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
-import { playerPath } from '@/config/routes';
+import { playerPath, ROUTES } from '@/config/routes';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
 import { MapCard } from '@/features/recommendations/components/MapCard';
@@ -25,7 +25,6 @@ const PREVIEW = {
   map: {
     key: 'preview',
     setId: 0,
-    beatmapId: 0,
     title: 'Audrey',
     version: "Kyairie's Hard",
     mods: ['DT', 'HD'],
@@ -35,7 +34,7 @@ const PREVIEW = {
   player: { pp: 3137, country: 'CO', rank: 971, accuracy: 97.8 },
 };
 
-function Preview({ t, f }: Messages) {
+function Preview({ t, f, locale }: Messages) {
   const { map, player } = PREVIEW;
   return (
     // Decoration: hidden from assistive tech and inert, so its card link is never focused.
@@ -75,7 +74,12 @@ function Preview({ t, f }: Messages) {
       <div className='absolute right-0 bottom-0 w-[290px] animate-float [animation-delay:-2s]'>
         <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
           <MapCard
-            map={{ ...map, stars: t.lists.withMods(f.stars(map.stars)), pp: f.pp(map.refPp) }}
+            map={{
+              ...map,
+              href: localePath(locale, ROUTES.maps),
+              stars: t.lists.withMods(f.stars(map.stars)),
+              pp: f.pp(map.refPp),
+            }}
             index={1}
             downloadable={false}
           />

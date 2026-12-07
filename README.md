@@ -17,7 +17,8 @@ Every map, or a whole list, downloads as an `.osz` with one click, straight from
 to the player's browser. It also shows their profile, the next skill to work on and a shareable player card, puts two
 players side by side (their skills, ranges and the maps from the other's top they haven't played),
 and shows where they stand against the players right above them in their country, with a goal
-rank and a simulator of how much a new play would add to their total pp. The site
+rank and a simulator of how much a new play would add to their total pp. Its catalog (`/mapas`)
+holds every map it has measured, with filters and a page per map. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
@@ -43,6 +44,9 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   país con su estilo y un mini radar, cuánto pp te falta para tu próxima meta (la realista, que
   alcanzas con 3 plays como tu mejor, o top 500, top 250…)
   y un simulador: "si haces una play de X pp, tu pp total sube Y y quedarías cerca del puesto Z".
+- **Un catálogo para explorar** (`/mapas`): los mapas que osu!path ha medido, con filtros por
+  estrellas con mods, BPM, duración, mods y habilidad, y una página por mapa con su radar y los
+  tops donde aparece. "Para mi nivel" aplica tu rango cómodo.
 
 | Inicio                            | Listas                                     | En el celular                                                              | Carta                                      |
 | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------ |
@@ -61,7 +65,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    play (o tres) para llegar, con la ponderación de osu!.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-023). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+024). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
 ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local

@@ -1,4 +1,4 @@
-import { Swords } from 'lucide-react';
+import { Compass, Swords } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -13,7 +13,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 /**
  * The glass header, fixed on top: the logo, what the page adds next to it (a search), what it adds
- * on the right (a link), the comparison, the language and the theme.
+ * on the right (a link), the map catalog, the comparison, the language and the theme.
  */
 export function SiteHeader({
   locale,
@@ -36,12 +36,26 @@ export function SiteHeader({
           className='flex min-h-11 items-center gap-2.5 rounded-full text-foreground no-underline'
         >
           <Logo />
-          <span className='font-heading text-[22px] font-semibold'>{SITE.name}</span>
+          {/* Below 440 px only the logo: with the maps and the comparison the row is full. */}
+          <span className='font-heading text-[22px] font-semibold max-[440px]:sr-only'>
+            {SITE.name}
+          </span>
         </Link>
         {children}
         <div className='ml-auto flex items-center gap-2.5'>
           {actions}
-          {/* On a phone, only the icon: the logo, the language and the theme share the row. */}
+          {/* On a phone, only the icons: the logo, the language and the theme share the row. */}
+          <Link
+            href={localePath(locale, ROUTES.maps)}
+            aria-label={t.maps.nav}
+            aria-current={path.startsWith(ROUTES.maps) ? 'page' : undefined}
+            className='inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border bg-muted px-3 text-sm font-extrabold text-foreground no-underline hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none aria-[current=page]:border-highlight sm:px-4'
+          >
+            <Compass aria-hidden className='size-[18px] text-highlight' />
+            <span aria-hidden className='hidden sm:inline'>
+              {t.maps.nav}
+            </span>
+          </Link>
           <Link
             href={localePath(locale, ROUTES.compare)}
             aria-label={t.compare.headerLink}
