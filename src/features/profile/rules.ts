@@ -22,6 +22,7 @@ export type Play = {
   attributes: { stars: number; aim: number; speed: number } | null;
 };
 export type Range = { low: number; high: number };
+export type StyleKind = 'dt' | 'nomod' | 'mixed';
 export type Profile = ReturnType<typeof buildProfile>;
 
 const weightOf = (position: number) => 0.95 ** position;
@@ -74,12 +75,9 @@ export function buildProfile(plays: Play[]) {
     hd: share((play) => play.mods.includes('HD')),
     noSpeed: share((play) => !hasAny(play.mods, SPEED_MODS)),
   };
-  const label =
-    style.dt >= STYLE_SHARE
-      ? 'Jugador de DT'
-      : style.noSpeed >= STYLE_SHARE
-        ? 'Jugador nomod'
-        : 'Mixto';
+  const kind: StyleKind =
+    style.dt >= STYLE_SHARE ? 'dt' : style.noSpeed >= STYLE_SHARE ? 'nomod' : 'mixed';
+  const label = { dt: 'Jugador de DT', nomod: 'Jugador nomod', mixed: 'Mixto' }[kind];
 
   const rate = (play: Play) => (hasAny(play.mods, SPEED_UP) ? 1.5 : 1);
   const rated = weighted.flatMap(({ play, weight }) =>
@@ -96,7 +94,7 @@ export function buildProfile(plays: Play[]) {
     .flatMap((play) => (play.attributes ? [play.attributes.stars] : []));
 
   return {
-    style: { ...style, label },
+    style: { ...style, kind, label },
     comfort: {
       stars: comfortRange(stars),
       bpm: comfortRange(

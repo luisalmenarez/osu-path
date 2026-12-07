@@ -1,45 +1,9 @@
 import 'server-only';
 
-import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
-import { createOsuClient, OsuApiError } from '@/lib/osu-api/client';
-import { mockFetch } from '@/lib/osu-api/mock-fetch';
+import { attributesOrNull, inBatches, isUnavailable, osu } from '@/lib/osu-api/server';
 
 import { ATTRIBUTE_PLAYS, buildProfile, MIN_SCORES, toPlay } from './rules';
-
-const DAY_SECONDS = 86_400;
-const TIMEOUT_MS = 10_000;
-const PARALLEL_CALLS = 5;
-
-/** The attributes of a beatmap with its mods stay a day in Next's fetch cache; nothing else is cached. */
-const cachedFetch: typeof fetch = (input, init) =>
-  fetch(input, {
-    ...init,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    ...(String(input).endsWith('/attributes')
-      ? { cache: 'force-cache', next: { revalidate: DAY_SECONDS } }
-      : { cache: 'no-store' }),
-  });
-
-// One client per server instance, so its token serves every request until it expires.
-const osu = createOsuClient({
-  clientId: env.OSU_CLIENT_ID,
-  clientSecret: env.OSU_CLIENT_SECRET,
-  fetch: env.OSU_API_MOCK ? mockFetch : cachedFetch,
-});
-
-/** Runs `task` over `items`, `size` at a time. */
-async function inBatches<T, R>(items: T[], size: number, task: (item: T) => Promise<R>) {
-  const results: R[] = [];
-  for (let start = 0; start < items.length; start += size) {
-    results.push(...(await Promise.all(items.slice(start, start + size).map(task))));
-  }
-  return results;
-}
-
-const isUnavailable = (error: unknown): error is Error =>
-  error instanceof OsuApiError ||
-  (error instanceof Error && ['TimeoutError', 'AbortError', 'TypeError'].includes(error.name));
 
 /** A player's profile by username or ID, with only what the page shows. Public: no session. */
 export async function getPlayerProfile(query: string) {
@@ -49,6 +13,7 @@ export async function getPlayerProfile(query: string) {
     );
     if (!user) return { status: 'not-found' as const };
     const player = {
+      id: user.id,
       username: user.username,
       countryCode: user.country_code,
       avatarUrl: user.avatar_url,
@@ -57,16 +22,11 @@ export async function getPlayerProfile(query: string) {
     const scores = await osu.getBestScores(user.id);
     if (scores.length < MIN_SCORES) return { status: 'few-scores' as const, player };
 
-    const attributes = await inBatches(scores.slice(0, ATTRIBUTE_PLAYS), PARALLEL_CALLS, (score) =>
-      osu
-        .getBeatmapAttributes(
-          score.beatmap.id,
-          score.mods.map((mod) => mod.acronym),
-        )
-        .catch((error: unknown) => {
-          if (error instanceof OsuApiError && error.status === 404) return null; // a map without them
-          throw error;
-        }),
+    const attributes = await inBatches(scores.slice(0, ATTRIBUTE_PLAYS), (score) =>
+      attributesOrNull(
+        score.beatmap.id,
+        score.mods.map((mod) => mod.acronym),
+      ),
     );
     const ranked = scores.map((score, index) => ({
       score,
