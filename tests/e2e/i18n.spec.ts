@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '../fixtures/csp-guard';
 
 // Spanish by default and without prefix, English under /en (docs/decisions.md, osu!path 014).
@@ -38,14 +40,18 @@ test.describe('in English', () => {
   });
 });
 
+// The style chip, inside the profile: while the page streams in, a hidden copy can sit outside it.
+const profileEs = (page: Page) => page.getByRole('region', { name: 'Tu perfil' });
+const profileEn = (page: Page) => page.getByRole('region', { name: 'Your profile' });
+
 test('switches the language on the same page and remembers it', async ({ page }) => {
   await page.goto('/u/AlmeisZ?lista=robar');
-  await expect(page.getByText('Jugador de DT', { exact: true })).toBeVisible();
+  await expect(profileEs(page).getByText('Jugador de DT', { exact: true })).toBeVisible();
   const language = page.getByRole('navigation', { name: 'Idioma' });
 
   await language.getByRole('link', { name: 'EN' }).click();
   await expect(page).toHaveURL(/\/en\/u\/AlmeisZ\?lista=robar$/);
-  await expect(page.getByText('DT player', { exact: true })).toBeVisible();
+  await expect(profileEn(page).getByText('DT player', { exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: /^Steal pp/ })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -56,7 +62,7 @@ test('switches the language on the same page and remembers it', async ({ page })
   await expect(page).toHaveURL(/\/en$/);
   await page.goto('/u/AlmeisZ');
   await expect(page).toHaveURL(/\/u\/AlmeisZ$/);
-  await expect(page.getByText('Jugador de DT', { exact: true })).toBeVisible();
+  await expect(profileEs(page).getByText('Jugador de DT', { exact: true })).toBeVisible();
 
   await page.goto('/en');
   await page

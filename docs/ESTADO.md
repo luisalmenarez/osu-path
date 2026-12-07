@@ -165,7 +165,12 @@
     osu!; sin base, el sitio sigue igual.
   - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
     `bun run catalog:seed`.
-- **Explorar mapas** (ADR osu!path 022):
+- **Meta realista** (ADR osu!path 022): la página de cercanos abre con el mejor puesto que el
+  jugador alcanza con 3 plays como su mejor (hasta 3 páginas más del ranking, caché de un día).
+  - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
+    siguiente cifra redonda.
+  - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
+- **Explorar mapas** (ADR osu!path 023):
   - `/mapas` (y `/en/mapas`), con un link en el encabezado: cuadrícula de mapas con filtros de
     estrellas con mods, BPM, duración, mods y habilidad, y orden por popularidad, estrellas o pp.
     Los filtros van en la URL.

@@ -278,8 +278,15 @@ export const es = {
     place: (country: string) => `Tu lugar en ${country}`,
     loading: 'Leyendo el ranking de tu país…',
     goal: 'Tu meta',
-    goalName: (rank: number, f: Format) =>
-      rank === 1 ? 'El #1 del país' : `Top ${f.integer(rank)}`,
+    goalName: (rank: number, round: boolean, f: Format) =>
+      rank === 1 ? 'El #1 del país' : round ? `Top ${f.integer(rank)}` : `Puesto ${f.rank(rank)}`,
+    realistic: 'Meta realista',
+    realisticNote: (pp: string) => `Hasta donde llegas con 3 plays como tu mejor (${pp}).`,
+    realisticFallback:
+      'Con 3 plays como tu mejor todavía no pasas a nadie: esta es tu siguiente cifra redonda.',
+    likeBest: (pp: string) => `Con plays como tu mejor (${pp})`,
+    about: (n: string) => `unas ${n}`,
+    tooMany: 'no alcanzan',
     missing: 'Te faltan',
     goalAt: (rank: string, pp: string) => `El puesto ${rank} tiene ${pp} hoy.`,
     progress: (share: string) => `Llevas el ${share} del pp de la meta`,

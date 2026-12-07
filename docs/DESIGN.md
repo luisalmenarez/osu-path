@@ -72,7 +72,7 @@ logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más
 
 ## Catálogo de mapas (`/mapas`)
 
-Sin mockup; sale de las mismas piezas (osu!path 022):
+Sin mockup; sale de las mismas piezas (osu!path 023):
 
 - El título con la palabra clave en `text-gradient` y el conteo de sets en una píldora de vidrio,
   como el inicio. "Para mi nivel" es un `gradient-border` con glow rosado.

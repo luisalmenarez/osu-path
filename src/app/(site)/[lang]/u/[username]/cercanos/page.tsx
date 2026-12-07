@@ -10,7 +10,7 @@ import { LadderView } from '@/features/ladder/components/LadderView';
 import type { Neighbor } from '@/features/ladder/components/NeighborList';
 import { PlaceCard } from '@/features/ladder/components/PlaceCard';
 import { getLadder } from '@/features/ladder/ladder-data';
-import { defaultGoal, goalChoices, validGoal } from '@/features/ladder/rules';
+import { goalChoices, validGoal } from '@/features/ladder/rules';
 import { goalParamSchema } from '@/features/ladder/schema';
 import { PlayerProfileView } from '@/features/profile/components/PlayerProfileView';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
@@ -55,7 +55,7 @@ async function Ladder({
 }: {
   player: Player;
   countryRank: number;
-  goal: number;
+  goal: number | 'realistic';
   messages: Messages;
 }) {
   const { t, f, locale } = messages;
@@ -121,9 +121,11 @@ export default async function NearbyPage({
     : { status: 'not-found' as const };
   const countryRank = result.status === 'ok' ? (result.player.country_rank ?? null) : null;
   const asked = goalParamSchema.safeParse(meta);
-  const goal = countryRank
-    ? (validGoal(asked.success ? asked.data : undefined, countryRank) ?? defaultGoal(countryRank))
-    : null;
+  // Without a goal in the URL (or with one that isn't above the player), the realistic one.
+  const goal =
+    countryRank && countryRank > 1
+      ? (validGoal(asked.success ? asked.data : undefined, countryRank) ?? 'realistic')
+      : null;
 
   return (
     <>

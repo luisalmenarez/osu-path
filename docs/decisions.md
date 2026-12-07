@@ -10,7 +10,7 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 022 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
+## osu!path 023 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
 
 **Contexto.** Con el catálogo (osu!path 021) hay algo que recorrer sin buscar a un jugador. Hacen
 falta una página para filtrarlo y otra por mapa, con el mismo sistema de diseño y en los dos
@@ -61,6 +61,41 @@ idiomas.
 - Si la base no está, `/mapas` y la página de un mapa muestran que el catálogo no está
   disponible; el resto del sitio sigue igual.
 - Las pruebas E2E dependen de la semilla del catálogo, que el CI aplica con `db:deploy`.
+
+## osu!path 022 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
+
+**Contexto.** La meta por defecto de la página de cercanos era la siguiente cifra redonda (osu!path
+019). Para AlmeisZ (#969 en Colombia, mejor play de 185 pp) era el top 500: le faltaban 1.126 pp y
+"Para llegar" pedía una play de 1.263 pp, un número que no le sirve a nadie.
+
+**Decisión.**
+
+- **Meta realista por defecto:** el mejor puesto del país que el jugador alcanzaría con 3 plays
+  del pp de su mejor play (su pp total más lo que esas 3 suman con la ponderación de osu!). Es un
+  botón más, "Meta realista" / "Realistic goal", seleccionado cuando la URL no trae `?meta=`; los
+  botones de las cifras redondas (las 4 más cercanas por encima) se quedan.
+- **Encontrar ese puesto** pide leer el ranking del país, que solo se pagina de a 50. Se parte de
+  la página de los cercanos (ya en caché) y se leen **hasta 3 páginas más**: entre dos puestos
+  conocidos se interpola, y por encima de todos se extrapola con su pendiente
+  (`nextRankingPage`). La meta es el mejor puesto conocido cuyo pp supera ese total, así que
+  siempre se tiene su pp exacto y las 3 plays alcanzan. Cada página se guarda un día y la
+  comparten todos los jugadores del país. Para AlmeisZ bastó 1 página (la 18): meta #890.
+- **Si esas 3 plays no pasan a nadie**, la meta es la siguiente cifra redonda por encima
+  (`defaultGoal`), con una línea que lo explica.
+- **"Para llegar":** si la play que pide la meta vale más del doble de la mejor del jugador, no se
+  muestra. En su lugar: "Con plays como tu mejor (185 pp), unas N". La de tres plays sigue la
+  misma regla, y si las dos se reemplazan queda una sola tarjeta. Si ni con 100 plays así alcanza
+  (los pesos se desvanecen), dice "no alcanzan". El simulador quita el atajo "La de la meta" en
+  ese caso.
+- Un puesto que no es cifra redonda se titula "Puesto #892" / "Rank #892", no "Top 892".
+- El radar de 3 ejes se queda como está.
+
+**Consecuencia.**
+
+- La página abre con una meta que el jugador puede alcanzar. Cuesta entre 0 y 3 llamadas más que
+  antes, una sola vez al día por país y página.
+- `bun run osu:snapshot` graba las páginas que lee la meta realista y la de la siguiente cifra
+  redonda.
 
 ## osu!path 021 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
 

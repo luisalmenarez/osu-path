@@ -29,7 +29,7 @@ const chipClass =
 /**
  * A recommended map (docs/design/mockups/jugador.html), with the set's real cover straight from
  * assets.ppy.sh and a gradient over it so the chips read; the generated art if it doesn't load.
- * The card opens the map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 022);
+ * The card opens the map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 023);
  * the download button sits on the cover, beside the link and not inside it (a button can't live
  * in a link).
  */

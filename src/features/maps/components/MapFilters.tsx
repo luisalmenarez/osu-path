@@ -106,7 +106,7 @@ function Pills({
 }
 
 /**
- * The catalog's filters (docs/decisions.md, osu!path 022): a GET form, so it works without
+ * The catalog's filters (docs/decisions.md, osu!path 023): a GET form, so it works without
  * JavaScript; with it, empty fields stay out of the URL and a mods or skill pill applies at once.
  * Folded on the phone behind a button with how many filters are on.
  */
