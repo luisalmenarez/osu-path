@@ -54,6 +54,7 @@
   --color-grade-b: var(--grade-b);
   --color-grade-c: var(--grade-c);
   --color-grade-d: var(--grade-d);
+  --color-grade-ink: var(--grade-ink);
   --color-glass: var(--glass);
   --color-glow-primary: var(--glow-primary);
   --color-glow-highlight: var(--glow-highlight);
@@ -159,13 +160,14 @@
   --sidebar-border: rgba(40, 24, 70, 0.1);
   --sidebar-ring: #0e7c99;
   --highlight: #0b708b;
-  /* The grades of a play (SS and S gold, silver with HD, then A to D): 5:1 or more on muted. */
+  /* The grades of a play (SS and S gold, silver with HD, then A to D), filled under grade-ink: 5.8:1 or more. */
   --grade-gold: #8a5a00;
   --grade-silver: #5a6272;
   --grade-a: #0f7440;
   --grade-b: #1d5ca3;
   --grade-c: #6b3cc0;
   --grade-d: #b3202b;
+  --grade-ink: #ffffff;
   --gradient-mid: #7b3fd0;
   --glass: rgba(255, 255, 255, 0.72);
   --tile-shadow:
@@ -228,6 +230,7 @@
   --grade-b: #7cc2ff;
   --grade-c: #c9a8ff;
   --grade-d: #ff8f8f;
+  --grade-ink: #140f1f;
   --gradient-mid: #a98bff;
   --glass: rgba(21, 18, 31, 0.62);
   --tile-shadow:

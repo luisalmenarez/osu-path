@@ -77,6 +77,7 @@ function Preview({ t, f }: Messages) {
           <MapCard
             map={{ ...map, stars: t.lists.withMods(f.stars(map.stars)), pp: f.pp(map.refPp) }}
             index={1}
+            downloadable={false}
           />
         </div>
       </div>
