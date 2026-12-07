@@ -10,7 +10,73 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 027 · Fondo y anillos sin repintar: grano PNG fijo y animaciones infinitas en la GPU (dic 2026)
+## osu!path 028 · Sitio liviano en Brave: un solo desenfoque, fondo en el body y `?fx=` para depurar; reemplaza en parte a 027 (dic 2026)
+
+**Contexto.** Después de 027 el parpadeo seguía en el equipo de quien mantiene el proyecto (Brave
+en un Mac con monitores por un dock DisplayLink), y el sitio se sentía pesado. Las trazas de
+Chrome salían bien. Medido en Brave real (Playwright con su ejecutable, 1440×900, scroll con la
+rueda y el mouse sobre la página), /u/AlmeisZ bajaba a 66 fps, con un cuadro de 408 ms y 17 de más
+de 34 ms. Lo que se encontró:
+
+- **Destello rosado bajo el encabezado:** con un scroll corto en el perfil, la pestaña activa
+  "Resumen" (rosada) pasa debajo del encabezado. `blur(18px) saturate(150%)` la convertía en una
+  mancha rosada detrás del logo que se apagaba unos cuadros después.
+- **Vidrio desenfocado en todas partes:** pestañas, chips de las portadas y el botón de descarga
+  llevaban `backdrop-filter`, que vuelve a calcular lo que pasa debajo en cada cuadro del scroll.
+- **Hovers que repintan:** las tarjetas de mapa y las filas de mejores plays cambiaban
+  `border-color` y animaban un `box-shadow` grande al pasar el mouse. Con el mouse quieto y la
+  página moviéndose debajo, cada tarjeta que entraba y salía repintaba la sombra.
+- **La carta del jugador:** el glow grande iba en la caja que se inclina, y el brillo movía un
+  degradado del tamaño de la carta cambiando su posición, que repinta.
+- **Capas fijas:** las luces de ambiente y el grano iban en dos capas `fixed` del tamaño de la
+  ventana, compuestas otra vez en cada cuadro del scroll.
+
+**Decisión.**
+
+- **Un solo desenfoque, en el encabezado** (utilidad `glass-header`, token `header`): sin
+  `saturate`, y más denso que el vidrio (0,86 en oscuro, 0,88 en claro). Pestañas, chips y paneles
+  usan `glass`, semitransparente y sin desenfoque.
+- **Fondo en el `body`:** las luces de ambiente (tres degradados radiales en posiciones fijas de
+  la página) y el grano (la textura PNG de la carta bajo un velo del color de fondo) van en
+  `background-image` del `body`, que se propaga al lienzo. Sin capas `fixed`. El grano mide lo
+  mismo que en 027 (2,35 contra 2,39). Se borra `AmbientBackground` y la utilidad `grain`.
+- **Glow pintado una vez:** el glow y el borde rosado del hover van en un `::after` quieto cuya
+  opacidad sube al pasar el mouse (tarjetas de mapa y filas de mejores plays). La sombra grande
+  de la carta va en una caja que no se mueve, por fuera de la que se inclina. El brillo de la
+  carta es un círculo que se desplaza con `transform`.
+- **Portadas:** `next/image` ya las sirve con `loading="lazy"`, `decoding="async"` y su ancho y
+  alto, dentro de cajas de alto fijo. Sin cambios.
+- **`?fx=` para depurar:** un script en línea (con el nonce del CSP) lee el parámetro antes de
+  pintar y pone una clase `fx-*` en `<html>` por cada opción: `nograin`, `noambient`, `noblur`,
+  `nosticky`, `noanim`, `no3d`, y `none` para todas. Sin el parámetro no cambia nada. Detalle en
+  `docs/DESIGN.md`.
+- **Descartado:**
+  - `content-visibility: auto` en las listas largas. En Brave subió los layouts y los repintados
+    al hacer scroll (cada tarjeta que entra se vuelve a renderizar) y recortaba las sombras.
+  - Apagar el `pointer-events` de la página mientras hace scroll: bajaba los repintados, pero se
+    tragaba los clics hechos justo después de un scroll (cerraba el menú "mi perfil").
+- **Prueba:** `tests/e2e/debug-fx.spec.ts` revisa que sin `?fx=` no haya clases ni cambios, que
+  cada opción apague solo lo suyo, que las desconocidas se ignoren y que `none` lo apague todo.
+
+**Consecuencia.**
+
+- Medido en Brave con la build de producción, antes en producción y después en local (fps al
+  hacer scroll y peor cuadro):
+
+  | Página     | Normal, antes  | Normal, después | CPU 4x, antes  | CPU 4x, después |
+  | ---------- | -------------- | --------------- | -------------- | --------------- |
+  | /          | 118 fps, 32 ms | 119 fps, 15 ms  | 120 fps, 16 ms | 120 fps, 16 ms  |
+  | /u/AlmeisZ | 66 fps, 408 ms | 113 fps, 55 ms  | 84 fps, 42 ms  | 101 fps, 25 ms  |
+  | /mapas     | 109 fps, 89 ms | 121 fps, 17 ms  | 103 fps, 60 ms | 115 fps, 24 ms  |
+
+  En /u/AlmeisZ, los cuadros de más de 34 ms bajan de 17 a 2. En reposo, ninguna página pinta.
+
+- Un `backdrop-filter` nuevo fuera del encabezado necesita su propia medición en Brave.
+- Un glow nuevo de hover va en un pseudo-elemento quieto, nunca en un `box-shadow` animado.
+- Las luces de ambiente ya no siguen la ventana: se quedan arriba de la página, donde están en
+  los mockups.
+
+## osu!path 027 · Fondo y anillos sin repintar: grano PNG fijo y animaciones infinitas en la GPU; reemplazada en parte por 028 (dic 2026)
 
 **Contexto.** El sitio publicado parpadeaba, rápido y corto, al hacer scroll y también en reposo.
 Trazas de Performance en Chrome (pantalla de 120 Hz, 1440 px) en producción:

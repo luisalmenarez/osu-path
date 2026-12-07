@@ -26,7 +26,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 - `docs/design/mockups/`: los mockups aprobados (inicio, jugador oscuro y claro, carta). Se suben tal
   cual llegaron y Prettier no los toca.
 - `src/app/globals.css`: los tokens, con su valor claro y oscuro, y las utilidades `tile`,
-  `gradient-border`, `glass`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
+  `gradient-border`, `glass`, `glass-header`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
 - La carta como imagen (`/u/[usuario]/carta.png` y la Open Graph) usa los tokens del tema oscuro
   copiados en `src/features/profile/card/palette.ts`, que una prueba mantiene iguales.
 - `docs/design/capturas/`: capturas locales de comparación (fuera de git), con
@@ -34,34 +34,65 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 
 ## Colores
 
-| Token                 | Claro                                        | Oscuro                                  | Rol                                    |
-| --------------------- | -------------------------------------------- | --------------------------------------- | -------------------------------------- |
-| `background`          | `#F5F2FA`                                    | `#0C0A14`                               | Fondo                                  |
-| `card`                | `#FFFFFF`                                    | `#15121F`                               | Tiles y tarjetas                       |
-| `muted`               | `#F2EEF8`                                    | `#1E1A2C`                               | Segunda superficie                     |
-| `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`                    | Encabezado, pestañas y chips de vidrio |
-| `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)`                 | Líneas                                 |
-| `foreground`          | `#1B1726`                                    | `#F5F2FB`                               | Texto                                  |
-| `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`                               | Texto suave                            |
-| `primary`             | `#D6246F`                                    | `#FF5EA8`                               | Rosado                                 |
-| `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`                               | Texto sobre rosado                     |
-| `highlight`           | `#0B708B`                                    | `#3DD6F5`                               | Cian                                   |
-| `gradient-mid`        | `#7B3FD0`                                    | `#A98BFF`                               | Violeta del medio del texto degradado  |
-| `grade-gold`          | `#8A5A00`                                    | `#FFCF5C`                               | Rango SS y S                           |
-| `grade-silver`        | `#5A6272`                                    | `#D9DEE8`                               | Rango SS y S con HD (plateado)         |
-| `grade-a` … `grade-d` | `#0F7440` `#1D5CA3` `#6B3CC0` `#B3202B`      | `#5FE3A1` `#7CC2FF` `#C9A8FF` `#FF8F8F` | Rangos A, B, C y D                     |
-| `grade-ink`           | `#FFFFFF`                                    | `#140F1F`                               | Letras de la insignia de rango rellena |
-| `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`                   | Glow rosado                            |
-| `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                              |
-| `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                 |
-| `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`                  | Luz de ambiente cian                   |
-| `grain`               | `.011`                                       | `.022`                                  | Opacidad del grano (PNG en mosaico)    |
-| `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                                   | Arte de un mapa sin portada            |
-| `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                                   | Chips y degradado sobre la portada     |
+| Token                 | Claro                                        | Oscuro                                  | Rol                                       |
+| --------------------- | -------------------------------------------- | --------------------------------------- | ----------------------------------------- |
+| `background`          | `#F5F2FA`                                    | `#0C0A14`                               | Fondo                                     |
+| `card`                | `#FFFFFF`                                    | `#15121F`                               | Tiles y tarjetas                          |
+| `muted`               | `#F2EEF8`                                    | `#1E1A2C`                               | Segunda superficie                        |
+| `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`                    | Pestañas, chips y paneles, sin desenfoque |
+| `header`              | `rgba(255,255,255,.88)`                      | `rgba(21,18,31,.86)`                    | Encabezado, el único con desenfoque       |
+| `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)`                 | Líneas                                    |
+| `foreground`          | `#1B1726`                                    | `#F5F2FB`                               | Texto                                     |
+| `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`                               | Texto suave                               |
+| `primary`             | `#D6246F`                                    | `#FF5EA8`                               | Rosado                                    |
+| `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`                               | Texto sobre rosado                        |
+| `highlight`           | `#0B708B`                                    | `#3DD6F5`                               | Cian                                      |
+| `gradient-mid`        | `#7B3FD0`                                    | `#A98BFF`                               | Violeta del medio del texto degradado     |
+| `grade-gold`          | `#8A5A00`                                    | `#FFCF5C`                               | Rango SS y S                              |
+| `grade-silver`        | `#5A6272`                                    | `#D9DEE8`                               | Rango SS y S con HD (plateado)            |
+| `grade-a` … `grade-d` | `#0F7440` `#1D5CA3` `#6B3CC0` `#B3202B`      | `#5FE3A1` `#7CC2FF` `#C9A8FF` `#FF8F8F` | Rangos A, B, C y D                        |
+| `grade-ink`           | `#FFFFFF`                                    | `#140F1F`                               | Letras de la insignia de rango rellena    |
+| `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`                   | Glow rosado                               |
+| `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                                 |
+| `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                    |
+| `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`                  | Luz de ambiente cian                      |
+| `grain`               | `.011`                                       | `.022`                                  | Opacidad del grano (PNG en mosaico)       |
+| `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                                   | Arte de un mapa sin portada               |
+| `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                                   | Chips y degradado sobre la portada        |
 
 **Reglas:** el rosado es la acción y el pp; el cian, el segundo acento. El arte de las portadas es
 oscuro en los dos temas, como las portadas que reemplaza. Ningún color va suelto en un componente:
 ESLint lo rechaza.
+
+## Rendimiento
+
+- Solo el encabezado lleva `backdrop-filter` (`glass-header`). Las demás superficies de vidrio son
+  semitransparentes, sin desenfoque (`glass`).
+- Las luces de ambiente y el grano son el fondo del `body` (`--bg-lights` y `--bg-grain` en
+  `globals.css`), sin capas fijas que cubran la pantalla.
+- El glow del hover va en un `::after` quieto que cambia de opacidad, nunca en un `box-shadow`
+  animado. Las sombras grandes no van en cajas que se mueven.
+- Una animación infinita va sobre una caja HTML, no sobre un elemento SVG (osu!path 027).
+
+Detalle y medición en `docs/decisions.md`, osu!path 028.
+
+### Depurar efectos con `?fx=`
+
+Para buscar qué efecto parpadea en un equipo, el parámetro `?fx=` apaga efectos sueltos,
+combinables con comas (`?fx=nograin,noblur`). Solo pone clases `fx-*` en `<html>` antes de
+pintar (`src/lib/debug-fx.ts`); sin el parámetro no cambia nada y no se guarda entre páginas.
+
+| Opción      | Apaga                                             |
+| ----------- | ------------------------------------------------- |
+| `nograin`   | El grano del fondo                                |
+| `noambient` | Las luces de ambiente                             |
+| `noblur`    | El `backdrop-filter` (el encabezado queda sólido) |
+| `nosticky`  | El encabezado pegado arriba                       |
+| `noanim`    | Todas las animaciones y transiciones              |
+| `no3d`      | El tilt 3D y el brillo de la carta del jugador    |
+| `none`      | Todo lo anterior                                  |
+
+Ejemplo: <https://osu-path.vercel.app/u/AlmeisZ?fx=noblur>.
 
 ## Comparación
 

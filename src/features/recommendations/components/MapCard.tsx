@@ -24,7 +24,7 @@ export type MapCardData = {
 };
 
 const chipClass =
-  'absolute top-3 rounded-full border border-scrim-line bg-scrim px-[11px] py-[5px] text-[13px] font-extrabold text-art-ink backdrop-blur-[10px]';
+  'absolute top-3 rounded-full border border-scrim-line bg-scrim px-[11px] py-[5px] text-[13px] font-extrabold text-art-ink';
 
 /**
  * A recommended map (docs/design/mockups/jugador.html), with the set's real cover straight from
@@ -44,13 +44,13 @@ export function MapCard({
   downloadable?: boolean;
 }) {
   return (
-    <div className='group tile relative flex flex-col overflow-hidden transition-[transform,box-shadow,border-color] duration-250 ease-(--ease-out-soft) hover:-translate-y-1.5 hover:border-primary hover:shadow-[var(--tile-shadow),0_24px_60px_-24px_var(--glow-primary)] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/60'>
+    <div className='group tile relative flex flex-col transition-transform duration-250 ease-(--ease-out-soft) after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_var(--primary),0_24px_60px_-24px_var(--glow-primary)] after:transition-opacity after:duration-250 hover:-translate-y-1.5 hover:after:opacity-100 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/60'>
       <Link
         href={map.href}
         prefetch={false}
         className='flex flex-1 flex-col text-foreground no-underline focus-visible:outline-none'
       >
-        <div className='relative h-[150px] overflow-hidden bg-art'>
+        <div className='relative h-[150px] overflow-hidden rounded-t-[23px] bg-art'>
           <div className='absolute inset-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:scale-[1.07]'>
             <CoverArt setId={map.setId} index={index} />
             <div className='absolute inset-0 bg-[linear-gradient(180deg,var(--scrim),transparent_55%)]' />

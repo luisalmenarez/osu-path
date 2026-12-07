@@ -35,7 +35,7 @@ export function DownloadButton({
   const downloaded = useDownloadedSets().has(setId);
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   const look = cn(
-    'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-scrim-line bg-scrim px-3.5 text-[13px] font-extrabold text-art-ink no-underline backdrop-blur-[10px] transition-colors duration-200 hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
+    'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-scrim-line bg-scrim px-3.5 text-[13px] font-extrabold text-art-ink no-underline transition-colors duration-200 hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
     className,
   );
   const map = <span className='sr-only'>{title}</span>;

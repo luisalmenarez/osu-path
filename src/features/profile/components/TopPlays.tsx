@@ -58,7 +58,7 @@ function Row({
         href={`https://osu.ppy.sh/beatmapsets/${play.setId}#osu/${play.beatmapId}`}
         target='_blank'
         rel='noreferrer'
-        className={`group ${ROW_GRID} rounded-stat border border-border bg-card px-3 py-2.5 text-foreground no-underline shadow-[var(--tile-shadow)] transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-[var(--tile-shadow),0_12px_36px_-18px_var(--glow-primary)] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none lg:px-4`}
+        className={`group ${ROW_GRID} rounded-stat border border-border bg-card px-3 py-2.5 text-foreground no-underline relative shadow-[var(--tile-shadow)] after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_var(--primary),0_12px_36px_-18px_var(--glow-primary)] after:transition-opacity after:duration-200 hover:after:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none lg:px-4`}
       >
         <span className='text-gradient font-heading text-xl font-bold [grid-area:rank] lg:text-2xl'>
           #{index + 1}
