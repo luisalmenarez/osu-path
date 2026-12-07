@@ -2,11 +2,13 @@
 export const ROUTES = {
   search: '/',
   player: '/u',
+  compare: '/comparar',
 } as const;
 
-/** The site's own pages, in every language: the search and the players. */
+/** The site's own pages, in every language: the search, the players and the comparisons. */
 export const isSitePath = (path: string) =>
-  path === ROUTES.search || path === ROUTES.player || path.startsWith(`${ROUTES.player}/`);
+  path === ROUTES.search ||
+  [ROUTES.player, ROUTES.compare].some((route) => path === route || path.startsWith(`${route}/`));
 
 /** A player's profile page. */
 export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;
@@ -14,3 +16,7 @@ export const playerPath = (query: string) => `${ROUTES.player}/${encodeURICompon
 /** A player's card as a PNG, next to their page, in a language (?lang=en; Spanish by default). */
 export const playerCardPath = (query: string, lang = 'es') =>
   `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;
+
+/** Two players side by side: the first is "you". */
+export const comparePath = (first: string, second: string) =>
+  `${ROUTES.compare}/${encodeURIComponent(first)}/${encodeURIComponent(second)}`;

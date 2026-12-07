@@ -63,6 +63,13 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 oscuro en los dos temas, como las portadas que reemplaza. Ningún color va suelto en un componente:
 ESLint lo rechaza.
 
+## Comparación
+
+En `/comparar/[a]/[b]` el primer jugador ("tú") es rosado y el segundo cian en todo: borde y glow
+de su carta, polígono del radar, barras de los rangos y valores. Las cartas se enfrentan (la del
+segundo en espejo desde `md`) con un medallón "vs" en `bg-brand` y el anillo de aproximación del
+logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más. Sin tokens nuevos.
+
 ## Movimiento
 
 Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece

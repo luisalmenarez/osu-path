@@ -1,3 +1,4 @@
+import { Swords } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -12,7 +13,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 /**
  * The glass header, fixed on top: the logo, what the page adds next to it (a search), what it adds
- * on the right (a link), the language and the theme.
+ * on the right (a link), the comparison, the language and the theme.
  */
 export function SiteHeader({
   locale,
@@ -40,6 +41,17 @@ export function SiteHeader({
         {children}
         <div className='ml-auto flex items-center gap-2.5'>
           {actions}
+          {/* On a phone, only the icon: the logo, the language and the theme share the row. */}
+          <Link
+            href={localePath(locale, ROUTES.compare)}
+            aria-label={t.compare.headerLink}
+            className='inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border bg-muted px-3 text-sm font-extrabold text-foreground no-underline hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:px-4'
+          >
+            <Swords aria-hidden className='size-[18px] text-primary' />
+            <span aria-hidden className='hidden sm:inline'>
+              {t.compare.headerLink}
+            </span>
+          </Link>
           <LocaleSwitch current={locale} path={path} label={t.site.language} />
           <ThemeToggle labels={{ toLight: t.site.themeToLight, toDark: t.site.themeToDark }} />
         </div>

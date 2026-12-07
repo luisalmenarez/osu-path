@@ -29,7 +29,16 @@ const chipClass =
  * The card links to the map on osu!; the download button sits on the cover, beside the link and
  * not inside it (a button can't live in a link).
  */
-export function MapCard({ map, index }: { map: MapCardData; index: number }) {
+export function MapCard({
+  map,
+  index,
+  downloadable = true,
+}: {
+  map: MapCardData;
+  index: number;
+  /** False in the home page's preview, an illustration. */
+  downloadable?: boolean;
+}) {
   return (
     <div className='group tile relative flex flex-col overflow-hidden transition-[transform,box-shadow,border-color] duration-250 ease-(--ease-out-soft) hover:-translate-y-1.5 hover:border-primary hover:shadow-[var(--tile-shadow),0_24px_60px_-24px_var(--glow-primary)] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/60'>
       <a
@@ -55,7 +64,13 @@ export function MapCard({ map, index }: { map: MapCardData; index: number }) {
           </div>
         </div>
       </a>
-      <DownloadButton setId={map.setId} title={map.title} className='absolute top-[94px] right-3' />
+      {downloadable ? (
+        <DownloadButton
+          setId={map.setId}
+          title={map.title}
+          className='absolute top-[94px] right-3'
+        />
+      ) : null}
     </div>
   );
 }

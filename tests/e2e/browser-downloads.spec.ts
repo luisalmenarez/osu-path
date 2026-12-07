@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// Downloading maps from the browser (docs/decisions.md, osu!path 018) against a simulated mirror:
+// Downloading maps from the browser (docs/decisions.md, osu!path 019) against a simulated mirror:
 // the tests never download from the real ones. The osu! API answers from the AlmeisZ snapshot.
 const ZIP = Buffer.from('PK\u0003\u0004 a simulated .osz');
 const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/octet-stream' };

@@ -4,12 +4,18 @@
  * --out saves the lists and the next step, to compare two versions of the rules. Every attribute
  * it measures goes to scripts/data/map-attributes.json, for `bun run osu:reference`. Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
+ * `--vs <other>` measures a comparison instead: both profiles and the first player's map list
+ * against the other's top (/comparar/<username>/<other>).
  */
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { loadProfile } from '../src/features/profile/load-profile';
-import { listsInput, loadMapLists } from '../src/features/recommendations/load-lists';
+import {
+  listsInput,
+  loadMapLists,
+  loadRivalMaps,
+} from '../src/features/recommendations/load-lists';
 import { getDictionary } from '../src/lib/i18n/dictionaries';
 import { plainApi } from '../src/lib/osu-api/api';
 import { createOsuClient } from '../src/lib/osu-api/client';
@@ -17,7 +23,7 @@ import { addToStore, attributesKey, type StoredAttributes } from './attribute-st
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string' } },
+  options: { out: { type: 'string' }, vs: { type: 'string' } },
 });
 const query = positionals[0]?.trim();
 const clientId = process.env['OSU_CLIENT_ID'];
@@ -72,6 +78,33 @@ const api = {
   },
 };
 
+const countCalls = () => [...calls.values()].reduce((sum, n) => sum + n, 0);
+
+if (values.vs) {
+  const started = performance.now();
+  // Like the page: both profiles at once, then the map list.
+  const [first, second] = await Promise.all([loadProfile(api, query), loadProfile(api, values.vs)]);
+  if (first.status !== 'ok' || second.status !== 'ok') {
+    console.error(`No comparison: ${first.status} vs ${second.status}`);
+    process.exit(1);
+  }
+  const profilesMs = performance.now() - started;
+  const rival = await loadRivalMaps(
+    api,
+    { userId: first.player.id, comfort: first.profile.comfort },
+    second.topPlays,
+  );
+  const totalMs = performance.now() - started;
+  console.log(
+    `${first.player.username} vs ${second.player.username}: ${countCalls()} llamadas en frío`,
+  );
+  for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
+  console.log(
+    `Perfiles en ${(profilesMs / 1000).toFixed(1)} s; con los mapas, ${(totalMs / 1000).toFixed(1)} s (${rival.maps.length} mapas)`,
+  );
+  process.exit(0);
+}
+
 const started = performance.now();
 const profile = await loadProfile(api, query);
 if (profile.status !== 'ok') {
@@ -83,8 +116,7 @@ const lists = await loadMapLists(api, listsInput(profile.player, profile.profile
 const totalMs = performance.now() - started;
 
 const { t, f } = getDictionary('es');
-const total = [...calls.values()].reduce((sum, n) => sum + n, 0);
-console.log(`${profile.player.username}: ${total} llamadas en frío`);
+console.log(`${profile.player.username}: ${countCalls()} llamadas en frío`);
 for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
 console.log(
   `Perfil en ${(profileMs / 1000).toFixed(1)} s; con las listas, ${(totalMs / 1000).toFixed(1)} s`,
