@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { OsuAttributes } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 
-import { buildProfile, type Play, toPlay, weightedPercentile } from './rules';
+import { buildProfile, nextStep, type Play, toPlay, weightedPercentile } from './rules';
 
 const play = (mods: string[], extra: Partial<Play> = {}): Play => ({
   pp: 100,
@@ -58,5 +58,23 @@ describe('buildProfile', () => {
     expect(profile.aimShare).toBeCloseTo(0.61, 2);
     expect(profile.ceiling.bestPp).toBeCloseTo(184.69, 2);
     expect(profile.ceiling.top10Stars).toBeCloseTo(5.09, 2);
+    expect(profile.medianLength).toBeCloseTo(56, 0);
+    expect(profile.nextStep.skill).toBe('speed');
+  });
+});
+
+describe('nextStep', () => {
+  it('polishes speed when aim leads by 10 points or more, aim the other way, stamina if even', () => {
+    expect(nextStep(0.61)).toEqual({
+      skill: 'speed',
+      title: 'Sube tu speed',
+      reason:
+        'Tu aim (61 %) le saca 22 puntos a tu speed (39 %): los mapas que piden más speed te dan el siguiente salto.',
+    });
+    expect(nextStep(0.55).skill).toBe('speed'); // exactly 10 points
+    expect(nextStep(0.54).skill).toBe('stamina');
+    expect(nextStep(0.4)).toMatchObject({ skill: 'aim', title: 'Sube tu aim' });
+    expect(nextStep(0.5)).toMatchObject({ skill: 'stamina', title: 'Aguanta mapas más largos' });
+    expect(nextStep(null).skill).toBe('stamina');
   });
 });

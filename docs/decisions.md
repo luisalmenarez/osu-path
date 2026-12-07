@@ -10,6 +10,69 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 007 · "Para pulir", siguiente paso, ajustes a las listas y descarga por comando (dic 2026)
+
+**Contexto.** El PR 4 cierra la Fase 0: la tercera lista, el siguiente paso del jugador y la
+descarga. El PR 3 dejó tres dudas abiertas: la tolerancia de "Para tu estilo", "Robar pp" sin
+estilo (para AlmeisZ, todo DT, los primeros eran nomod) y varias dificultades del mismo set en una
+lista. 006 no se edita; esto lo complementa.
+
+**Decisión.**
+
+- **"Para tu estilo"** mantiene la tolerancia de 006: estrellas ±0,25, BPM ±5 % y duración de ×0,75
+  a ×1,5.
+- **"Robar pp" ponderada por el estilo:** el puntaje de cada mapa es jugadores cercanos que lo
+  tienen × pp de referencia × proporción de su familia de mods en el top del jugador. Las familias:
+  DT/NC; HT; y sin mods de velocidad (para AlmeisZ, 0,9 y 0,1). No se excluye nada, solo baja.
+- **Una dificultad por set en cada lista:** la primera en el orden de esa lista, que es la que mejor
+  encaja. El shortlist también toma una por set en cada cupo.
+- **Siguiente paso** (`nextStep`, en las reglas del perfil), regla v1 con el aim/speed redondeado a
+  puntos de 100:
+  - si el aim le saca 10 puntos o más al speed, la habilidad a pulir es speed ("Sube tu speed");
+  - si el speed le saca 10 o más al aim, es aim ("Sube tu aim");
+  - si están parejos, o no hay atributos, es stamina ("Aguanta mapas más largos").
+  - Cada uno trae una frase con los números del jugador.
+- **"Para pulir":**
+  - Mismo pool, en cualquier mod.
+  - Estrellas con mods entre 0,8★ y 0,2★ por debajo del mínimo cómodo.
+  - Solo mapas que piden más de la habilidad que el top del jugador. Para speed o aim, la proporción
+    `speed / (aim + speed)` (o la de aim) por encima de la suya; para stamina, la duración efectiva
+    por encima de su mediana ponderada (`medianLength`, nueva en el perfil).
+  - Primero los que más la piden. Máximo 20, una por set.
+  - El siguiente paso se muestra arriba de la lista.
+- **Cupos de atributos: 50 llamadas como máximo para las tres listas** (antes 40 para dos):
+  1. Hasta 15 para "Para tu estilo": su estilo, con BPM y duración ya en la zona; los más repetidos
+     primero.
+  2. Hasta 15 para "Para pulir": estrellas estimadas en su ventana, primero las más cercanas a su
+     centro (por cuántos tops los tienen se iban a mapas de ~5★); para stamina, también más largos
+     que la mediana.
+  3. El resto para "Robar pp", por su puntaje.
+  - Las ~50 llamadas de atributos del perfil (su top 50) son aparte, como en 002.
+- **Descarga por comando:** `scripts/download-maps.ts` (`bun run maps:download`), del script que ya
+  se usaba.
+  - Dos formas: sets sueltos por ID, o `--user <usuario> --list estilo|pulir|robar`.
+  - Mantiene lo que funcionaba: cuatro mirrors de terceros en orden con User-Agent de navegador, el
+    archivo solo vale si empieza por "PK", registro `.descargados.txt` en la carpeta (también de los
+    `.osz` que ya estén), 1,5 s entre descargas, un reintento tras 60 s si la mitad de los mirrors o
+    más frenan, y parada limpia si siguen bloqueando.
+  - La carpeta por defecto es `~/Downloads/osu-mapas`; `--out` la cambia.
+  - Del script viejo no pasan las cuentas fijas, la lista fija de jugadores ni los rangos de
+    estrellas de `--robar`: la lista sale de las reglas.
+  - En la web, cada lista muestra su comando con un botón **Copiar comando** (portapapeles del
+    navegador; si no hay permiso, pide copiarlo a mano). El usuario va entre comillas simples si
+    tiene caracteres que la shell interpretaría.
+- **Los features no dependen de Next para leer de osu!:** `load-profile.ts` y `load-lists.ts`
+  reciben la API (`OsuApi`, `src/lib/osu-api/api.ts`). La web les pasa la API con caché de
+  `server.ts`, por medio de `profile-data.ts` y `recommendations-data.ts`, que suman el estado "osu!
+  no responde"; el script les pasa el cliente simple. Así el script calcula las listas igual que la
+  web sin importar `server-only` ni `unstable_cache`.
+
+**Consecuencia.** Medido con AlmeisZ: el siguiente paso es speed (aim 61 % y speed 39 %).
+"Para pulir" sale corta con la API real (6 mapas): de los 15 cupos, varios quedan fuera por
+estrellas reales o porque no piden más speed que su top. Si hace falta más, se suben sus cupos sin
+pasar de 50, o se relaja la ventana. El script sin caché vuelve a pedir todo en cada corrida (~150
+llamadas). Los mirrors son de terceros: si cierran o cambian, la lista se cambia en el script.
+
 ## osu!path 006 · Listas "Para tu estilo" y "Robar pp" desde los jugadores cercanos del país (dic 2026)
 
 **Contexto.** El PR 3 agrega las dos primeras listas de mapas en `/u/[usuario]`, a partir del perfil

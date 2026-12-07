@@ -17,8 +17,18 @@
   número de tops, motivo y link al set. Cargan después del perfil (Suspense). Caché de la API por
   argumentos con `unstable_cache`. E2E del flujo crítico (b). ADR osu!path 005 y 006.
 
+- **PR 4 · "Para pulir", siguiente paso y descarga.** El siguiente paso del jugador (speed, aim o
+  stamina) y la lista "Para pulir" debajo de él. "Robar pp" ponderada por el estilo, una dificultad
+  por set en las tres listas y 50 llamadas de atributos como máximo para las listas.
+  `bun run maps:download` (sets sueltos o `--user … --list estilo|pulir|robar`) y botón "Copiar
+  comando" en cada lista. E2E del flujo crítico (c). ADR osu!path 007. **Con esto cierra la Fase 0.**
+
 ## Sigue
 
-- **PR 4 · feat: descarga y "Para pulir".** Comando de descarga copiable por lista, primera lista
-  "Para pulir" con la regla simple de aim/speed y E2E del flujo (c).
-- **Diseño final** de las pantallas, en un PR aparte.
+- **PR 5 · diseño final** de las pantallas.
+
+## Pendiente antes de abrir el repo
+
+- Bajar las llamadas a la API en frío: hoy un perfil con sus listas hace unas 144 la primera vez,
+  más de las 60 por minuto que pide osu!.
+- Actualizar Next.js (16.4.3) por la vulnerabilidad conocida que avisa al arrancar.

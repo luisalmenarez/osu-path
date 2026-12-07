@@ -12,7 +12,9 @@ Web de código abierto que lee el perfil público de un jugador de osu! y le rec
 tu estilo" (DT o nomod), "Para pulir" y "Robar pp" (de jugadores cercanos en su país). Alcance y
 flujos críticos de la Fase 0: `docs/decisions.md` (osu!path 001); estado: `docs/ESTADO.md`. La API
 de osu! se usa solo por `src/lib/osu-api` (sin React); sus credenciales nunca se imprimen. En la
-Fase 0 no hay tablas nuevas ni login para ver perfiles.
+Fase 0 no hay tablas nuevas ni login para ver perfiles. Los features leen de osu! en `load-*.ts`,
+que reciben la API (`OsuApi`): la web les pasa la de `src/lib/osu-api/server.ts`, con caché, y los
+scripts de Bun el cliente simple.
 
 ## Comandos
 

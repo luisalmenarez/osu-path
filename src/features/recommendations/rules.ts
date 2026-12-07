@@ -1,6 +1,6 @@
 /*
  * Map recommendations from the tops of the players right above in the country ranking
- * (docs/decisions.md, osu!path 006). Pure functions: the loader fetches, these decide.
+ * (docs/decisions.md, osu!path 006 and 007). Pure functions: the loaders fetch, these decide.
  */
 import { decimal, duration, integer } from '@/lib/format';
 import type { OsuScore } from '@/lib/osu-api/client';
@@ -9,8 +9,11 @@ import type { OsuScore } from '@/lib/osu-api/client';
 export const NEARBY_PLAYERS = 40;
 /** Players per page of the API's country ranking. */
 export const RANKING_PAGE_SIZE = 50;
-/** Candidates that get attributes with their mods: one API call each. */
-export const ATTRIBUTE_CANDIDATES = 40;
+/** Candidates that get attributes with their mods (one API call each), and how they're shared. */
+export const ATTRIBUTE_CANDIDATES = 50;
+const SLOTS = { style: 15, polish: 15 }; // "Robar pp" gets the rest
+/** "Para pulir": stars with mods this far below the bottom of the comfort range. */
+const POLISH_BELOW = { most: 0.8, least: 0.2 };
 export const LIST_SIZE = 20;
 /** How far above the ceiling (top 10 stars with mods) "Robar pp" reaches. */
 const STEAL_REACH = 0.3;
@@ -25,15 +28,21 @@ const IGNORED_MODS = ['CL', 'SD', 'PF', 'NF', 'TD'];
 
 export type Range = { low: number; high: number };
 export type StyleKind = 'dt' | 'nomod' | 'mixed';
+export type Skill = 'aim' | 'speed' | 'stamina';
 /** What the lists need from the player's profile. */
 export type PlayerContext = {
   style: StyleKind;
+  /** Weighted share of the top with DT/NC, and without speed mods. */
+  styleShares: { dt: number; noSpeed: number };
   comfort: { stars: Range | null; bpm: Range | null; length: Range | null };
+  medianLength: number | null;
+  aimShare: number | null;
+  skill: Skill;
   ceilingStars: number | null;
   ppToBeat: number;
 };
 export type Candidate = ReturnType<typeof collectCandidates>[number];
-export type RatedCandidate = Candidate & { stars: number };
+export type RatedCandidate = Candidate & { stars: number; aim: number; speed: number };
 export type Recommendation = ReturnType<typeof styleList>[number];
 
 /** The ranking pages that hold the `count` players right above `countryRank`. */
@@ -147,26 +156,82 @@ function zoneOf({ stars, bpm, length }: PlayerContext['comfort']) {
   };
 }
 
+/** The first of each set: the one that fits best, when the list is already in order. */
+export function onePerSet<T extends { setId: number }>(maps: T[]): T[] {
+  const seen = new Set<number>();
+  return maps.filter((map) => !seen.has(map.setId) && Boolean(seen.add(map.setId)));
+}
+
+/** How much of the player's top is in the map's mod family: DT/NC, HT, or no speed mod. */
+function familyShare(mods: string[], { dt, noSpeed }: PlayerContext['styleShares']) {
+  if (mods.includes('DT')) return dt;
+  if (mods.includes('HT')) return Math.max(0, 1 - dt - noSpeed);
+  return noSpeed;
+}
+
+/** "Robar pp" order: nearby tops × reference pp, times how much the player plays that mod family. */
+const stealScore = (c: Candidate, player: PlayerContext) =>
+  c.holders * c.refPp * familyShare(c.mods, player.styleShares);
+
+/** The share of the map's difficulty the skill to polish takes, above the player's own. */
+function demand(m: RatedCandidate, player: PlayerContext): number {
+  if (player.skill === 'stamina') return m.length - (player.medianLength ?? Infinity);
+  const aim = m.aim + m.speed > 0 ? m.aim / (m.aim + m.speed) : 0.5;
+  const playerAim = player.aimShare ?? 0.5;
+  return player.skill === 'aim' ? aim - playerAim : playerAim - aim;
+}
+
 /**
- * The candidates worth their attributes, with base stars times a rough mod factor between the
- * bottom of the comfort range and the "Robar pp" reach (with slack): up to LIST_SIZE of the
- * player's style whose BPM and length already fit, then the most held for "Robar pp".
+ * The candidates worth their attributes, one per set in each part, by base stars times a rough mod
+ * factor (with slack): up to SLOTS.style of the player's style whose BPM and length already fit,
+ * up to SLOTS.polish below the comfort range, closest to its middle (longer than the median, for
+ * stamina), and the rest
+ * for "Robar pp", by its score.
  */
 export function shortlist(candidates: Candidate[], player: PlayerContext): Candidate[] {
-  const low = (player.comfort.stars?.low ?? 0) - ESTIMATE_SLACK;
-  const high = (player.ceilingStars ?? Infinity) + STEAL_REACH + ESTIMATE_SLACK;
+  const comfortLow = player.comfort.stars?.low ?? 0;
+  const comfortHigh = player.comfort.stars?.high ?? Infinity;
   const estimate = (c: Candidate) =>
     c.mods.reduce((stars, mod) => stars * (STAR_FACTOR[mod] ?? 1), c.baseStars);
+  const inStars = (c: Candidate, low: number, high: number) =>
+    estimate(c) >= low - ESTIMATE_SLACK && estimate(c) <= high + ESTIMATE_SLACK;
   const zone = zoneOf(player.comfort);
-  const reachable = candidates
-    .filter((c) => estimate(c) >= low && estimate(c) <= high)
-    .sort(byHoldersThenPp);
-  const forStyle = reachable
-    .filter((c) => fitsStyle(c.mods, player.style))
-    .filter((c) => within(c.bpm, zone.bpm) && within(c.length, zone.length))
-    .slice(0, LIST_SIZE);
-  const rest = reachable.filter((c) => !forStyle.includes(c));
-  return [...forStyle, ...rest.slice(0, ATTRIBUTE_CANDIDATES - forStyle.length)];
+  const taken = new Set<Candidate>();
+  const take = (from: Candidate[], count: number, test: (c: Candidate) => boolean) => {
+    const picked = onePerSet(from.filter((c) => !taken.has(c) && test(c))).slice(0, count);
+    picked.forEach((c) => taken.add(c));
+    return picked;
+  };
+  const byHolders = [...candidates].sort(byHoldersThenPp);
+  const style = take(
+    byHolders,
+    SLOTS.style,
+    (c) =>
+      fitsStyle(c.mods, player.style) &&
+      inStars(c, comfortLow - TOLERANCE.stars, comfortHigh + TOLERANCE.stars) &&
+      within(c.bpm, zone.bpm) &&
+      within(c.length, zone.length),
+  );
+  // Closest to the middle of its window first: the most held maps sit near the player's level.
+  const polishMiddle = comfortLow - (POLISH_BELOW.most + POLISH_BELOW.least) / 2;
+  const byPolishFit = [...byHolders].sort(
+    (a, b) => Math.abs(estimate(a) - polishMiddle) - Math.abs(estimate(b) - polishMiddle),
+  );
+  const polish = take(
+    byPolishFit,
+    SLOTS.polish,
+    (c) =>
+      inStars(c, comfortLow - POLISH_BELOW.most, comfortLow - POLISH_BELOW.least) &&
+      (player.skill !== 'stamina' || c.length > (player.medianLength ?? Infinity)),
+  );
+  const reach = (player.ceilingStars ?? 0) + STEAL_REACH;
+  const byScore = [...candidates].sort((a, b) => stealScore(b, player) - stealScore(a, player));
+  const steal = take(
+    byScore,
+    ATTRIBUTE_CANDIDATES - style.length - polish.length,
+    (c) => c.refPp > player.ppToBeat && inStars(c, 0, reach),
+  );
+  return [...style, ...polish, ...steal];
 }
 
 /** 0 at the middle of the range, 1 at its edges. */
@@ -184,31 +249,68 @@ const holdersText = (n: number) =>
 export function styleList(rated: RatedCandidate[], player: PlayerContext) {
   const { stars, bpm, length } = player.comfort;
   const zone = zoneOf(player.comfort);
-  return rated
+  const fit = (m: RatedCandidate) =>
+    2 * offCenter(m.stars, stars) + offCenter(m.bpm, bpm) + offCenter(m.length, length);
+  const maps = rated
     .filter((m) => fitsStyle(m.mods, player.style))
     .filter((m) => within(m.stars, zone.stars) && within(m.bpm, zone.bpm))
     .filter((m) => within(m.length, zone.length))
-    .map((m) => ({
-      m,
-      fit: 2 * offCenter(m.stars, stars) + offCenter(m.bpm, bpm) + offCenter(m.length, length),
-    }))
-    .sort((a, b) => a.fit - b.fit)
+    .sort((a, b) => fit(a) - fit(b));
+  return onePerSet(maps)
     .slice(0, LIST_SIZE)
-    .map(({ m }) => ({
+    .map((m) => ({
       ...m,
       reason: `En tu zona: ${decimal.format(m.stars)}★ a ${integer.format(m.bpm)} BPM en ${duration(m.length)}, y lo tienen ${holdersText(m.holders)}.`,
     }));
 }
 
-/** "Robar pp": reference pp above the play to beat, up to the ceiling + 0.3★; the most held first. */
+/**
+ * "Para pulir": any mods, 0.8★ to 0.2★ below the comfort range, that ask more of the skill to
+ * polish than the player's top does; the ones that ask the most first.
+ */
+export function polishList(rated: RatedCandidate[], player: PlayerContext) {
+  const low = player.comfort.stars?.low ?? 0;
+  const maps = rated
+    .filter((m) => m.stars >= low - POLISH_BELOW.most && m.stars <= low - POLISH_BELOW.least)
+    .filter((m) => demand(m, player) > 0)
+    .sort((a, b) => demand(b, player) - demand(a, player));
+  const why = (m: RatedCandidate) => {
+    if (player.skill === 'stamina') {
+      return `Dura ${duration(m.length)}, más que tu mediana de ${duration(player.medianLength ?? 0)}`;
+    }
+    const share = player.skill === 'aim' ? m.aim : m.speed;
+    return `El ${integer.format((100 * share) / (m.aim + m.speed))} % de su dificultad es ${player.skill}, más que en tu top`;
+  };
+  return onePerSet(maps)
+    .slice(0, LIST_SIZE)
+    .map((m) => ({
+      ...m,
+      reason: `${why(m)}, a ${decimal.format(m.stars)}★: un poco por debajo de tu zona.`,
+    }));
+}
+
+/**
+ * "Robar pp": reference pp above the play to beat, up to the ceiling + 0.3★. Ordered by nearby
+ * tops × reference pp, weighted by how much the player plays the map's mod family: nothing is
+ * left out, a family they rarely play only goes down.
+ */
 export function stealList(rated: RatedCandidate[], player: PlayerContext) {
   const reach = (player.ceilingStars ?? 0) + STEAL_REACH;
-  return rated
+  const maps = rated
     .filter((m) => m.refPp > player.ppToBeat && m.stars <= reach)
-    .sort(byHoldersThenPp)
+    .sort((a, b) => stealScore(b, player) - stealScore(a, player));
+  return onePerSet(maps)
     .slice(0, LIST_SIZE)
     .map((m) => ({
       ...m,
       reason: `Lo tienen ${holdersText(m.holders)} con ~${integer.format(m.refPp)} pp; tu play #50 da ${integer.format(player.ppToBeat)} pp.`,
     }));
+}
+
+export type ListName = 'estilo' | 'pulir' | 'robar';
+
+/** The command that downloads a list, with the username quoted for the shell when it needs it. */
+export function downloadCommand(username: string, list: ListName): string {
+  const user = /^[\w.-]+$/.test(username) ? username : `'${username.replaceAll("'", `'\\''`)}'`;
+  return `bun run maps:download --user ${user} --list ${list}`;
 }

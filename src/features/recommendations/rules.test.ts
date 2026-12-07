@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildProfile, toPlay } from '@/features/profile/rules';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 import nearby from '@/lib/osu-api/fixtures/almeisz-nearby.json';
 
+import { listsInput } from './load-lists';
 import {
   canonicalMods,
   collectCandidates,
+  downloadCommand,
   LIST_SIZE,
   nearbyPlayerIds,
   nearbyRankingPages,
+  onePerSet,
   type PlayerContext,
+  polishList,
   ppToBeat,
   type RatedCandidate,
   shortlist,
@@ -48,6 +53,10 @@ const PLAYER: PlayerContext = {
     bpm: { low: 187, high: 198 },
     length: { low: 35, high: 67 },
   },
+  medianLength: 50,
+  styleShares: { dt: 0.9, noSpeed: 0.1 },
+  aimShare: 0.61,
+  skill: 'speed',
   ceilingStars: 5.1,
   ppToBeat: 106,
 };
@@ -65,6 +74,8 @@ const rated = (key: string, extra: Partial<RatedCandidate>): RatedCandidate => (
   holders: 1,
   refPp: 100,
   stars: 5.05,
+  aim: 3,
+  speed: 2,
   ...extra,
 });
 
@@ -127,11 +138,11 @@ describe('candidates', () => {
 describe('lists', () => {
   it('"Para tu estilo" keeps maps of the style inside the zone, closest to its middle first', () => {
     const maps = [
-      rated('edge', { stars: 5.5, bpm: 199 }),
-      rated('middle', { stars: 5.05, bpm: 192 }),
-      rated('nomod', { mods: [] }),
-      rated('too-hard', { stars: 5.7 }),
-      rated('too-long', { length: 120 }),
+      rated('edge', { setId: 1, stars: 5.5, bpm: 199 }),
+      rated('middle', { setId: 2, stars: 5.05, bpm: 192 }),
+      rated('nomod', { setId: 3, mods: [] }),
+      rated('too-hard', { setId: 4, stars: 5.7 }),
+      rated('too-long', { setId: 5, length: 120 }),
     ];
     const list = styleList(maps, PLAYER);
     expect(list.map((m) => m.key)).toEqual(['middle', 'edge']);
@@ -140,33 +151,116 @@ describe('lists', () => {
     );
   });
 
-  it('"Robar pp" beats the play to beat up to the ceiling + 0.3★, the most held first', () => {
+  it('"Robar pp" beats the play to beat up to the ceiling + 0.3★, weighted by the mod family', () => {
     const maps = [
-      rated('one', { refPp: 180, holders: 1 }),
-      rated('three', { refPp: 120, holders: 3 }),
-      rated('three-more-pp', { refPp: 150, holders: 3 }),
-      rated('low-pp', { refPp: 100, holders: 5 }),
-      rated('too-hard', { stars: 5.5, refPp: 200, holders: 5 }),
+      rated('one', { setId: 1, refPp: 180, holders: 1 }),
+      rated('three', { setId: 2, refPp: 120, holders: 3 }),
+      rated('three-more-pp', { setId: 3, refPp: 150, holders: 3 }),
+      rated('nomod-six', { setId: 4, mods: [], refPp: 130, holders: 6 }),
+      rated('low-pp', { setId: 5, refPp: 100, holders: 5 }),
+      rated('too-hard', { setId: 6, stars: 5.5, refPp: 200, holders: 5 }),
     ];
-    expect(stealList(maps, PLAYER).map((m) => m.key)).toEqual(['three-more-pp', 'three', 'one']);
+    // 3 × 150 × 0.9, 3 × 120 × 0.9, 1 × 180 × 0.9, then 6 × 130 × 0.1: down, not out.
+    expect(stealList(maps, PLAYER).map((m) => m.key)).toEqual([
+      'three-more-pp',
+      'three',
+      'one',
+      'nomod-six',
+    ]);
     expect(stealList(maps, PLAYER)[1]?.reason).toBe(
       'Lo tienen 3 jugadores cercanos con ~120 pp; tu play #50 da 106 pp.',
     );
   });
 
-  it('builds both lists for AlmeisZ from the snapshot', () => {
+  it('keeps one difficulty per set: the first, which fits the list best', () => {
+    const maps = [rated('a', { setId: 1 }), rated('b', { setId: 2 }), rated('c', { setId: 1 })];
+    expect(onePerSet(maps).map((m) => m.key)).toEqual(['a', 'b']);
+    const sameSet = [rated('worse', { stars: 5.4 }), rated('better', { stars: 5.05 })];
+    expect(styleList(sameSet, PLAYER).map((m) => m.key)).toEqual(['better']);
+  });
+
+  it('"Para pulir" goes 0.8★ to 0.2★ below the comfort range, asking more of the skill first', () => {
+    const maps = [
+      rated('more-speed', { setId: 1, stars: 4.3, aim: 1, speed: 1 }),
+      rated('a-bit-more', { setId: 2, stars: 4.5, aim: 1.5, speed: 1 }),
+      rated('less-speed', { setId: 3, stars: 4.3, aim: 3, speed: 1 }),
+      rated('too-easy', { setId: 4, stars: 3.9, aim: 1, speed: 1 }),
+      rated('in-the-zone', { setId: 5, stars: 4.7, aim: 1, speed: 1 }),
+    ];
+    const speed = polishList(maps, PLAYER);
+    expect(speed.map((m) => m.key)).toEqual(['more-speed', 'a-bit-more']);
+    expect(speed[0]?.reason).toBe(
+      'El 50 % de su dificultad es speed, más que en tu top, a 4,30★: un poco por debajo de tu zona.',
+    );
+    const stamina = polishList(
+      [
+        rated('long', { setId: 1, stars: 4.3, length: 90 }),
+        rated('short', { setId: 2, stars: 4.3 }),
+      ],
+      { ...PLAYER, skill: 'stamina' },
+    );
+    expect(stamina.map((m) => m.key)).toEqual(['long']);
+  });
+
+  it('copies a command that quotes the username for the shell when it needs it', () => {
+    expect(downloadCommand('AlmeisZ', 'pulir')).toBe(
+      'bun run maps:download --user AlmeisZ --list pulir',
+    );
+    expect(downloadCommand('- ice -', 'robar')).toBe(
+      "bun run maps:download --user '- ice -' --list robar",
+    );
+    expect(downloadCommand("it's", 'estilo')).toBe(
+      "bun run maps:download --user 'it'\\''s' --list estilo",
+    );
+  });
+
+  it('builds the three lists for AlmeisZ from the snapshot', () => {
+    const profileAttributes: Record<string, OsuAttributes> = fixture.attributes;
+    const plays = fixture.scores.map((score) => {
+      const key = `${score.beatmap.id}:${score.mods.map((mod) => mod.acronym).join(',')}`;
+      return toPlay(score, profileAttributes[key] ?? null);
+    });
+    const user = fixture.user;
+    const input = listsInput(
+      { id: user.id, countryCode: user.country_code, country_rank: user.statistics.country_rank },
+      buildProfile(plays),
+    );
+    const player = { ...input, ppToBeat: ppToBeat(fixture.scores) };
     const tops: OsuScore[][] = Object.values(nearby.tops);
     const attributes: Record<string, OsuAttributes> = nearby.attributes;
     const played = new Set([...nearby.mostPlayed, ...fixture.scores].map((m) => m.beatmapset.id));
-    const short = shortlist(collectCandidates(tops, played), PLAYER);
+    const short = shortlist(collectCandidates(tops, played), player);
+    expect(short.length).toBeLessThanOrEqual(50);
     const all = short.flatMap((c) => {
       const found = attributes[`${c.beatmapId}:${c.mods.join(',')}`];
-      return found ? [{ ...c, stars: found.star_rating }] : [];
+      return found
+        ? [
+            {
+              ...c,
+              stars: found.star_rating,
+              aim: found.aim_difficulty,
+              speed: found.speed_difficulty,
+            },
+          ]
+        : [];
     });
-    const [style, steal] = [styleList(all, PLAYER), stealList(all, PLAYER)];
+    const [style, polish, steal] = [
+      styleList(all, player),
+      polishList(all, player),
+      stealList(all, player),
+    ];
     expect(style.length).toBeGreaterThan(0);
+    expect(polish.length).toBeGreaterThan(0);
     expect(steal).toHaveLength(LIST_SIZE);
     expect(style.every((m) => m.mods.includes('DT') && !played.has(m.setId))).toBe(true);
-    expect(steal.every((m) => m.refPp > PLAYER.ppToBeat && m.stars <= 5.4)).toBe(true);
+    const low = player.comfort.stars?.low ?? 0;
+    expect(polish.every((m) => m.stars >= low - 0.8 && m.stars <= low - 0.2)).toBe(true);
+    expect(polish.every((m) => m.speed / (m.aim + m.speed) > 1 - (player.aimShare ?? 0))).toBe(
+      true,
+    );
+    expect(steal.every((m) => m.refPp > player.ppToBeat)).toBe(true);
+    for (const list of [style, polish, steal]) {
+      expect(new Set(list.map((m) => m.setId)).size).toBe(list.length);
+    }
   });
 });

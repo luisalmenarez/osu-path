@@ -1,25 +1,33 @@
 import { CloudOff, Users } from 'lucide-react';
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getMapLists, type ListsInput } from '@/features/recommendations/recommendations-data';
-import type { Recommendation } from '@/features/recommendations/rules';
+import { CopyCommand } from '@/features/recommendations/components/CopyCommand';
+import type { ListsInput } from '@/features/recommendations/load-lists';
+import { getMapLists } from '@/features/recommendations/recommendations-data';
+import {
+  downloadCommand,
+  type ListName,
+  type Recommendation,
+} from '@/features/recommendations/rules';
 import { decimal, duration, integer } from '@/lib/format';
 
 /*
- * "Para tu estilo" and "Robar pp". Functional on purpose: the final design comes in its own PR.
+ * "Para tu estilo", "Para pulir" and "Robar pp", each with its download command. Functional on
+ * purpose: the final design comes in its own PR.
  */
 
-function MapList({
-  title,
-  description,
-  maps,
-}: {
+type MapListProps = {
   title: string;
   description: string;
   maps: Recommendation[];
-}) {
+  command: string;
+  intro?: ReactNode;
+};
+
+function MapList({ title, description, maps, command, intro }: MapListProps) {
   return (
     <Card>
       <CardHeader>
@@ -28,7 +36,8 @@ function MapList({
         </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className='flex flex-col gap-4'>
+        {intro}
         {maps.length === 0 ? (
           <p className='text-sm text-muted-foreground'>Por ahora no hay mapas para esta lista.</p>
         ) : (
@@ -63,13 +72,21 @@ function MapList({
             ))}
           </ol>
         )}
+        <CopyCommand command={command} />
       </CardContent>
     </Card>
   );
 }
 
-/** The two lists; the page shows them inside Suspense, after the profile. */
-export async function MapLists({ input }: { input: ListsInput }) {
+type MapListsProps = {
+  input: ListsInput;
+  username: string;
+  /** The skill to polish, shown above "Para pulir" (profile rules, nextStep). */
+  nextStep: { title: string; reason: string };
+};
+
+/** The three lists; the page shows them inside Suspense, after the profile. */
+export async function MapLists({ input, username, nextStep }: MapListsProps) {
   const lists = await getMapLists(input);
   if (lists.status === 'no-nearby') {
     return (
@@ -89,17 +106,32 @@ export async function MapLists({ input }: { input: ListsInput }) {
       />
     );
   }
+  const command = (list: ListName) => downloadCommand(username, list);
   return (
     <>
       <MapList
         title='Para tu estilo'
         description='Mapas de tu estilo que, con sus mods, caen en tus estrellas, BPM y duración.'
         maps={lists.style}
+        command={command('estilo')}
+      />
+      <MapList
+        title='Para pulir'
+        description='Un poco por debajo de tu zona, con más de la habilidad que te falta.'
+        maps={lists.polish}
+        command={command('pulir')}
+        intro={
+          <section aria-label='Siguiente paso' className='rounded-lg bg-muted p-3'>
+            <h3 className='font-semibold'>Siguiente paso: {nextStep.title}</h3>
+            <p className='text-sm text-muted-foreground'>{nextStep.reason}</p>
+          </section>
+        }
       />
       <MapList
         title='Robar pp'
-        description={`Del top de los ${lists.nearby} jugadores justo encima de ti en tu país, y que darían más que tu play #50 (${integer.format(lists.ppToBeat)} pp).`}
+        description={`Del top de los ${lists.nearby} jugadores justo encima de ti en tu país, y que darían más que tu play #50 (${integer.format(lists.ppToBeat)} pp). Primero los de tus mods.`}
         maps={lists.steal}
+        command={command('robar')}
       />
     </>
   );
@@ -110,8 +142,9 @@ export function MapListsSkeleton() {
   return (
     <div aria-busy className='flex flex-col gap-4'>
       <span className='sr-only'>Buscando mapas para ti…</span>
-      <div className='h-64 rounded-xl bg-muted motion-safe:animate-pulse' />
-      <div className='h-64 rounded-xl bg-muted motion-safe:animate-pulse' />
+      {['style', 'polish', 'steal'].map((list) => (
+        <div key={list} className='h-64 rounded-xl bg-muted motion-safe:animate-pulse' />
+      ))}
     </div>
   );
 }
