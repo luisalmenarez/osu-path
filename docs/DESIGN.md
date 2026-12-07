@@ -34,26 +34,29 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 
 ## Colores
 
-| Token                 | Claro                                        | Oscuro                  | Rol                                    |
-| --------------------- | -------------------------------------------- | ----------------------- | -------------------------------------- |
-| `background`          | `#F5F2FA`                                    | `#0C0A14`               | Fondo                                  |
-| `card`                | `#FFFFFF`                                    | `#15121F`               | Tiles y tarjetas                       |
-| `muted`               | `#F2EEF8`                                    | `#1E1A2C`               | Segunda superficie                     |
-| `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`    | Encabezado, pestañas y chips de vidrio |
-| `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)` | Líneas                                 |
-| `foreground`          | `#1B1726`                                    | `#F5F2FB`               | Texto                                  |
-| `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`               | Texto suave                            |
-| `primary`             | `#D6246F`                                    | `#FF5EA8`               | Rosado                                 |
-| `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`               | Texto sobre rosado                     |
-| `highlight`           | `#0B708B`                                    | `#3DD6F5`               | Cian                                   |
-| `gradient-mid`        | `#7B3FD0`                                    | `#A98BFF`               | Violeta del medio del texto degradado  |
-| `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`   | Glow rosado                            |
-| `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`  | Glow cian                              |
-| `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`   | Luz de ambiente rosada                 |
-| `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`  | Luz de ambiente cian                   |
-| `grain`               | `.035`                                       | `.07`                   | Opacidad del grano                     |
-| `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                   | Arte de un mapa sin portada            |
-| `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                   | Chips y degradado sobre la portada     |
+| Token                 | Claro                                        | Oscuro                                  | Rol                                    |
+| --------------------- | -------------------------------------------- | --------------------------------------- | -------------------------------------- |
+| `background`          | `#F5F2FA`                                    | `#0C0A14`                               | Fondo                                  |
+| `card`                | `#FFFFFF`                                    | `#15121F`                               | Tiles y tarjetas                       |
+| `muted`               | `#F2EEF8`                                    | `#1E1A2C`                               | Segunda superficie                     |
+| `glass`               | `rgba(255,255,255,.72)`                      | `rgba(21,18,31,.62)`                    | Encabezado, pestañas y chips de vidrio |
+| `border`              | `rgba(40,24,70,.1)`                          | `rgba(255,255,255,.08)`                 | Líneas                                 |
+| `foreground`          | `#1B1726`                                    | `#F5F2FB`                               | Texto                                  |
+| `muted-foreground`    | `#5E5872`                                    | `#ABA4C0`                               | Texto suave                            |
+| `primary`             | `#D6246F`                                    | `#FF5EA8`                               | Rosado                                 |
+| `primary-foreground`  | `#FFFFFF`                                    | `#1A0B14`                               | Texto sobre rosado                     |
+| `highlight`           | `#0B708B`                                    | `#3DD6F5`                               | Cian                                   |
+| `gradient-mid`        | `#7B3FD0`                                    | `#A98BFF`                               | Violeta del medio del texto degradado  |
+| `grade-gold`          | `#8A5A00`                                    | `#FFCF5C`                               | Rango SS y S                           |
+| `grade-silver`        | `#5A6272`                                    | `#D9DEE8`                               | Rango SS y S con HD (plateado)         |
+| `grade-a` … `grade-d` | `#0F7440` `#1D5CA3` `#6B3CC0` `#B3202B`      | `#5FE3A1` `#7CC2FF` `#C9A8FF` `#FF8F8F` | Rangos A, B, C y D                     |
+| `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`                   | Glow rosado                            |
+| `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                              |
+| `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                 |
+| `ambient-highlight`   | `rgba(61,214,245,.16)`                       | `rgba(61,214,245,.13)`                  | Luz de ambiente cian                   |
+| `grain`               | `.035`                                       | `.07`                                   | Opacidad del grano                     |
+| `art`, `art-ink`      | `#120F1C`, `#FFFFFF`                         | igual                                   | Arte de un mapa sin portada            |
+| `scrim`, `scrim-line` | `rgba(12,10,20,.6)`, `rgba(255,255,255,.14)` | igual                                   | Chips y degradado sobre la portada     |
 
 **Reglas:** el rosado es la acción y el pp; el cian, el segundo acento. El arte de las portadas es
 oscuro en los dos temas, como las portadas que reemplaza. Ningún color va suelto en un componente:

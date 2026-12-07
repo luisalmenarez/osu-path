@@ -9,6 +9,7 @@ import type { Messages } from '@/lib/i18n/dictionaries';
 import { NextStepLink } from './NextStepLink';
 import { PlayerCard } from './PlayerCard';
 import { SkillsRadar } from './SkillsRadar';
+import { TopPlays } from './TopPlays';
 
 type Ok = Extract<PlayerProfile, { status: 'ok' }>;
 
@@ -104,41 +105,6 @@ function RangeCard(props: RangeCardProps) {
   );
 }
 
-function TopPlays({ plays, messages: { t, f } }: { plays: Ok['topPlays']; messages: Messages }) {
-  return (
-    <section className='flex flex-col gap-4'>
-      <h2 className='m-0 text-[26px] font-semibold'>{t.player.topPlays}</h2>
-      <ol
-        aria-label={t.player.topPlays}
-        className='m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-3.5 p-0'
-      >
-        {plays.map((play, index) => (
-          <li key={play.id} className='tile flex min-w-0 flex-col gap-1.5 px-[18px] py-4'>
-            <div className='flex items-center justify-between'>
-              <span className='text-gradient font-heading text-2xl font-bold'>#{index + 1}</span>
-              <span className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-extrabold text-highlight'>
-                {play.mods.filter((mod) => mod !== 'CL').join(' ') || 'NM'}
-              </span>
-            </div>
-            <div className='truncate text-[15px] font-extrabold'>{play.title}</div>
-            <div className='truncate text-[13px] text-muted-foreground'>
-              {play.version} · {f.percent(play.accuracy * 100, 2)}
-            </div>
-            <div className='flex items-baseline justify-between gap-2'>
-              <span className='font-heading text-[22px] font-bold text-primary'>
-                {play.pp == null ? '—' : f.pp(play.pp)}
-              </span>
-              <span className='text-[13px] font-extrabold text-highlight'>
-                {f.stars(play.stars)}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 /** The player's page above the lists (docs/design/mockups/jugador.html), or the state instead. */
 export function PlayerProfileView({
   result,
@@ -220,7 +186,7 @@ export function PlayerProfileView({
           </div>
         </div>
       </section>
-      <TopPlays plays={result.topPlays} messages={messages} />
+      <TopPlays plays={result.topPlays} now={result.readAt} messages={messages} />
     </>
   );
 }

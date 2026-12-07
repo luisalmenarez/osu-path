@@ -29,7 +29,7 @@ test.describe('in English', () => {
     await expect(page.getByRole('img', { name: /^Radar: aim \d+%, speed \d+%/ })).toBeVisible();
     await expect(
       page.getByRole('list', { name: 'Your top plays' }).getByRole('listitem'),
-    ).toHaveCount(5);
+    ).toHaveCount(10);
     await expect(page.getByRole('tab', { name: /^Steal pp/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download my card' })).toHaveAttribute(
       'href',

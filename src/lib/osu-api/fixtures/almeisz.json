@@ -14,6 +14,8 @@
       "accuracy": 0.984277,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-25T00:09:02Z",
+      "rank": "SH",
+      "weight": { "percentage": 100, "pp": 184.688 },
       "beatmap": {
         "id": 1063623,
         "version": "Insane",
@@ -33,6 +35,8 @@
       "accuracy": 0.988148,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-29T01:31:12Z",
+      "rank": "SH",
+      "weight": { "percentage": 95, "pp": 175.103 },
       "beatmap": {
         "id": 449484,
         "version": "Insane",
@@ -48,6 +52,8 @@
       "accuracy": 0.982906,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-24T23:50:58Z",
+      "rank": "SH",
+      "weight": { "percentage": 90.25, "pp": 137.983 },
       "beatmap": {
         "id": 578505,
         "version": "W h i t e's Insane",
@@ -63,6 +69,8 @@
       "accuracy": 0.99701,
       "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-07T03:20:29Z",
+      "rank": "SH",
+      "weight": { "percentage": 85.7375, "pp": 130.317 },
       "beatmap": {
         "id": 1006382,
         "version": "Hard",
@@ -78,6 +86,8 @@
       "accuracy": 0.983165,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-11T02:18:56Z",
+      "rank": "A",
+      "weight": { "percentage": 81.450625, "pp": 123.019 },
       "beatmap": {
         "id": 1492011,
         "version": "Chromstrata's Hitoyasumi",
@@ -97,6 +107,8 @@
       "accuracy": 0.99495,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T04:12:07Z",
+      "rank": "SH",
+      "weight": { "percentage": 77.378094, "pp": 115.705 },
       "beatmap": {
         "id": 1236756,
         "version": "Hard",
@@ -112,6 +124,8 @@
       "accuracy": 0.968137,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-21T00:22:14Z",
+      "rank": "SH",
+      "weight": { "percentage": 73.509189, "pp": 109.083 },
       "beatmap": {
         "id": 500753,
         "version": "Desperate's Insane",
@@ -127,6 +141,8 @@
       "accuracy": 0.970588,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-25T04:09:38Z",
+      "rank": "A",
+      "weight": { "percentage": 69.83373, "pp": 103.544 },
       "beatmap": {
         "id": 1935636,
         "version": "Lami's Insane",
@@ -146,6 +162,8 @@
       "accuracy": 0.961925,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-21T00:25:59Z",
+      "rank": "SH",
+      "weight": { "percentage": 66.342043, "pp": 96.043 },
       "beatmap": {
         "id": 112218,
         "version": "Ami-Insane",
@@ -161,6 +179,8 @@
       "accuracy": 0.98935,
       "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-07T03:54:36Z",
+      "rank": "SH",
+      "weight": { "percentage": 63.024941, "pp": 89.853 },
       "beatmap": {
         "id": 761802,
         "version": "Dark",
@@ -176,6 +196,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-22T03:47:42Z",
+      "rank": "XH",
+      "weight": { "percentage": 59.873694, "pp": 84.511 },
       "beatmap": {
         "id": 2145933,
         "version": "Collab Hyper",
@@ -191,6 +213,8 @@
       "accuracy": 0.970501,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T03:41:53Z",
+      "rank": "SH",
+      "weight": { "percentage": 56.880009, "pp": 78.125 },
       "beatmap": {
         "id": 710169,
         "version": "Light Insane Collab",
@@ -206,6 +230,8 @@
       "accuracy": 0.991453,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-09-12T20:43:00Z",
+      "rank": "S",
+      "weight": { "percentage": 54.036009, "pp": 73.816 },
       "beatmap": {
         "id": 1269592,
         "version": "Noz's Insane",
@@ -221,6 +247,8 @@
       "accuracy": 0.95817,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-08T00:38:02Z",
+      "rank": "SH",
+      "weight": { "percentage": 51.334208, "pp": 69.301 },
       "beatmap": {
         "id": 351796,
         "version": "Selisi's Insane",
@@ -236,6 +264,8 @@
       "accuracy": 0.982609,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-01T03:21:48Z",
+      "rank": "SH",
+      "weight": { "percentage": 48.767498, "pp": 65.163 },
       "beatmap": {
         "id": 3393469,
         "version": "Hard",
@@ -255,6 +285,8 @@
       "accuracy": 0.99362,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T03:30:27Z",
+      "rank": "SH",
+      "weight": { "percentage": 46.329123, "pp": 61.523 },
       "beatmap": {
         "id": 423986,
         "version": "Hard",
@@ -270,6 +302,8 @@
       "accuracy": 0.968254,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T02:34:38Z",
+      "rank": "SH",
+      "weight": { "percentage": 44.012667, "pp": 58.359 },
       "beatmap": {
         "id": 297345,
         "version": "Hard",
@@ -285,6 +319,8 @@
       "accuracy": 0.960373,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-29T01:51:51Z",
+      "rank": "A",
+      "weight": { "percentage": 41.812034, "pp": 54.956 },
       "beatmap": {
         "id": 203993,
         "version": "Insane",
@@ -300,6 +336,8 @@
       "accuracy": 0.967245,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-16T02:07:08Z",
+      "rank": "A",
+      "weight": { "percentage": 39.721432, "pp": 51.706 },
       "beatmap": {
         "id": 748977,
         "version": "Insane",
@@ -315,6 +353,8 @@
       "accuracy": 0.97398,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-25T04:19:06Z",
+      "rank": "SH",
+      "weight": { "percentage": 37.73536, "pp": 48.96 },
       "beatmap": {
         "id": 1933871,
         "version": "Light Insane",
@@ -334,6 +374,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-30T02:10:53Z",
+      "rank": "XH",
+      "weight": { "percentage": 35.848592, "pp": 46.043 },
       "beatmap": {
         "id": 1402715,
         "version": "Dax's Cha Cha Cha",
@@ -349,6 +391,8 @@
       "accuracy": 0.989442,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-17T21:57:11Z",
+      "rank": "A",
+      "weight": { "percentage": 34.056163, "pp": 43.154 },
       "beatmap": {
         "id": 1007353,
         "version": "Hard",
@@ -368,6 +412,8 @@
       "accuracy": 0.973466,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-12T21:02:30Z",
+      "rank": "SH",
+      "weight": { "percentage": 32.353354, "pp": 40.013 },
       "beatmap": {
         "id": 378131,
         "version": "Hard",
@@ -383,6 +429,8 @@
       "accuracy": 0.970195,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-19T02:12:31Z",
+      "rank": "A",
+      "weight": { "percentage": 30.735687, "pp": 37.861 },
       "beatmap": {
         "id": 447506,
         "version": "Insane",
@@ -398,6 +446,8 @@
       "accuracy": 0.988662,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-07T04:32:41Z",
+      "rank": "A",
+      "weight": { "percentage": 29.198902, "pp": 35.881 },
       "beatmap": {
         "id": 2913380,
         "version": "Hytex's Hard",
@@ -413,6 +463,8 @@
       "accuracy": 0.970332,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-07T03:34:47Z",
+      "rank": "A",
+      "weight": { "percentage": 27.738957, "pp": 32.817 },
       "beatmap": {
         "id": 148316,
         "version": "Insane",
@@ -428,6 +480,8 @@
       "accuracy": 0.943723,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-23T03:44:16Z",
+      "rank": "A",
+      "weight": { "percentage": 26.352009, "pp": 30.999 },
       "beatmap": {
         "id": 722238,
         "version": "Shiro's Hollow",
@@ -443,6 +497,8 @@
       "accuracy": 0.994832,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-08-14T00:33:41Z",
+      "rank": "SH",
+      "weight": { "percentage": 25.034409, "pp": 29.344 },
       "beatmap": {
         "id": 1036133,
         "version": "Hard",
@@ -458,6 +514,8 @@
       "accuracy": 0.984357,
       "mods": [],
       "ended_at": "2026-11-28T15:35:57Z",
+      "rank": "S",
+      "weight": { "percentage": 23.782689, "pp": 27.813 },
       "beatmap": {
         "id": 616929,
         "version": "Insane",
@@ -477,6 +535,8 @@
       "accuracy": 0.969033,
       "mods": [],
       "ended_at": "2026-12-05T03:21:39Z",
+      "rank": "A",
+      "weight": { "percentage": 22.593554, "pp": 25.962 },
       "beatmap": {
         "id": 983102,
         "version": "frey's lunatic?",
@@ -492,6 +552,8 @@
       "accuracy": 0.987469,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-11-20T00:59:31Z",
+      "rank": "A",
+      "weight": { "percentage": 21.463876, "pp": 24.624 },
       "beatmap": {
         "id": 1649990,
         "version": "NiNo's Insane",
@@ -507,6 +569,8 @@
       "accuracy": 0.970644,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-21T00:01:49Z",
+      "rank": "A",
+      "weight": { "percentage": 20.390683, "pp": 23.134 },
       "beatmap": {
         "id": 938044,
         "version": "Rolling",
@@ -522,6 +586,8 @@
       "accuracy": 0.988506,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-11-29T17:49:35Z",
+      "rank": "A",
+      "weight": { "percentage": 19.371148, "pp": 21.943 },
       "beatmap": {
         "id": 339058,
         "version": "Insane",
@@ -537,6 +603,8 @@
       "accuracy": 0.987302,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T05:06:24Z",
+      "rank": "SH",
+      "weight": { "percentage": 18.402591, "pp": 20.813 },
       "beatmap": {
         "id": 1098042,
         "version": "Graffin's Hyper",
@@ -552,6 +620,8 @@
       "accuracy": 0.966245,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-11-09T19:15:16Z",
+      "rank": "A",
+      "weight": { "percentage": 17.482461, "pp": 19.755 },
       "beatmap": {
         "id": 266685,
         "version": "Insane",
@@ -571,6 +641,8 @@
       "accuracy": 0.927007,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-11-09T19:18:56Z",
+      "rank": "A",
+      "weight": { "percentage": 16.608338, "pp": 18.695 },
       "beatmap": {
         "id": 727998,
         "version": "wkyik's Memory",
@@ -590,6 +662,8 @@
       "accuracy": 0.968349,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-10-12T03:46:51Z",
+      "rank": "A",
+      "weight": { "percentage": 15.777921, "pp": 17.754 },
       "beatmap": {
         "id": 394141,
         "version": "Akariiin!",
@@ -605,6 +679,8 @@
       "accuracy": 0.965748,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-10-23T23:57:28Z",
+      "rank": "A",
+      "weight": { "percentage": 14.989025, "pp": 16.705 },
       "beatmap": {
         "id": 2461086,
         "version": "Extra",
@@ -620,6 +696,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-12-02T05:18:15Z",
+      "rank": "X",
+      "weight": { "percentage": 14.239574, "pp": 15.786 },
       "beatmap": {
         "id": 1182214,
         "version": "Hard",
@@ -635,6 +713,8 @@
       "accuracy": 0.986038,
       "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-07T04:09:49Z",
+      "rank": "SH",
+      "weight": { "percentage": 13.527595, "pp": 14.898 },
       "beatmap": {
         "id": 705378,
         "version": "apple's Hard+",
@@ -654,6 +734,8 @@
       "accuracy": 0.974624,
       "mods": [],
       "ended_at": "2026-11-29T18:58:34Z",
+      "rank": "A",
+      "weight": { "percentage": 12.851216, "pp": 14.063 },
       "beatmap": {
         "id": 290581,
         "version": "Insane",
@@ -669,6 +751,8 @@
       "accuracy": 0.965162,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-01T04:00:03Z",
+      "rank": "SH",
+      "weight": { "percentage": 12.208655, "pp": 13.325 },
       "beatmap": {
         "id": 233920,
         "version": "Hard",
@@ -684,6 +768,8 @@
       "accuracy": 0.996716,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T04:35:34Z",
+      "rank": "S",
+      "weight": { "percentage": 11.598222, "pp": 12.631 },
       "beatmap": {
         "id": 697225,
         "version": "Apple",
@@ -699,6 +785,8 @@
       "accuracy": 0.976939,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-11-28T03:42:50Z",
+      "rank": "A",
+      "weight": { "percentage": 11.018311, "pp": 11.955 },
       "beatmap": {
         "id": 1031937,
         "version": "Insane",
@@ -714,6 +802,8 @@
       "accuracy": 0.942029,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-23T00:12:32Z",
+      "rank": "A",
+      "weight": { "percentage": 10.467395, "pp": 11.339 },
       "beatmap": {
         "id": 357602,
         "version": "Insane",
@@ -729,6 +819,8 @@
       "accuracy": 0.990821,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-10-16T03:18:17Z",
+      "rank": "A",
+      "weight": { "percentage": 9.944026, "pp": 10.721 },
       "beatmap": {
         "id": 407314,
         "version": "Insane",
@@ -744,6 +836,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-18T19:30:52Z",
+      "rank": "XH",
+      "weight": { "percentage": 9.446824, "pp": 10.184 },
       "beatmap": {
         "id": 1070793,
         "version": "Hard",
@@ -759,6 +853,8 @@
       "accuracy": 0.936404,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T02:50:48Z",
+      "rank": "A",
+      "weight": { "percentage": 8.974483, "pp": 9.628 },
       "beatmap": {
         "id": 142622,
         "version": "Insane",
@@ -774,6 +870,8 @@
       "accuracy": 0.977671,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-28T17:23:42Z",
+      "rank": "A",
+      "weight": { "percentage": 8.525759, "pp": 9.07 },
       "beatmap": {
         "id": 1491266,
         "version": "DavidEd's Hard",
@@ -789,6 +887,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-09-12T20:07:12Z",
+      "rank": "X",
+      "weight": { "percentage": 8.099471, "pp": 8.609 },
       "beatmap": {
         "id": 1149864,
         "version": "Akitoshi's Hard",
@@ -808,6 +908,8 @@
       "accuracy": 0.945799,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-29T01:11:41Z",
+      "rank": "A",
+      "weight": { "percentage": 7.694498, "pp": 8.171 },
       "beatmap": {
         "id": 382042,
         "version": "Insane",
@@ -823,6 +925,8 @@
       "accuracy": 0.948087,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-30T03:25:32Z",
+      "rank": "A",
+      "weight": { "percentage": 7.309773, "pp": 7.756 },
       "beatmap": {
         "id": 246718,
         "version": "Dekaane's Insane",
@@ -838,6 +942,8 @@
       "accuracy": 0.969571,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-12T20:23:51Z",
+      "rank": "SH",
+      "weight": { "percentage": 6.944284, "pp": 7.328 },
       "beatmap": {
         "id": 124028,
         "version": "Lancer",
@@ -853,6 +959,8 @@
       "accuracy": 0.890873,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-11T03:15:56Z",
+      "rank": "B",
+      "weight": { "percentage": 6.59707, "pp": 6.939 },
       "beatmap": {
         "id": 2507296,
         "version": "Hey",
@@ -868,6 +976,8 @@
       "accuracy": 0.947183,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T03:48:19Z",
+      "rank": "A",
+      "weight": { "percentage": 6.267216, "pp": 6.588 },
       "beatmap": {
         "id": 1010879,
         "version": "Slayed's Je Dis Ca Je Dis Rien",
@@ -883,6 +993,8 @@
       "accuracy": 0.961443,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-22T17:46:30Z",
+      "rank": "A",
+      "weight": { "percentage": 5.953856, "pp": 6.255 },
       "beatmap": {
         "id": 757814,
         "version": "Insane",
@@ -898,6 +1010,8 @@
       "accuracy": 0.939007,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-26T17:51:30Z",
+      "rank": "A",
+      "weight": { "percentage": 5.656163, "pp": 5.928 },
       "beatmap": {
         "id": 943019,
         "version": "Insane",
@@ -913,6 +1027,8 @@
       "accuracy": 0.990092,
       "mods": [{ "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-04T20:59:59Z",
+      "rank": "A",
+      "weight": { "percentage": 5.373355, "pp": 5.594 },
       "beatmap": {
         "id": 1053231,
         "version": "DavidEd's Insane",
@@ -932,6 +1048,8 @@
       "accuracy": 0.99458,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-09T03:12:43Z",
+      "rank": "SH",
+      "weight": { "percentage": 5.104687, "pp": 5.314 },
       "beatmap": {
         "id": 2346668,
         "version": "Hazu's Hard",
@@ -947,6 +1065,8 @@
       "accuracy": 0.858607,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-30T17:18:35Z",
+      "rank": "B",
+      "weight": { "percentage": 4.849453, "pp": 5.025 },
       "beatmap": {
         "id": 137111,
         "version": "Insane",
@@ -966,6 +1086,8 @@
       "accuracy": 0.99729,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-11-09T04:51:40Z",
+      "rank": "A",
+      "weight": { "percentage": 4.60698, "pp": 4.767 },
       "beatmap": {
         "id": 171126,
         "version": "Insane",
@@ -981,6 +1103,8 @@
       "accuracy": 0.974555,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-30T03:11:47Z",
+      "rank": "SH",
+      "weight": { "percentage": 4.376631, "pp": 4.515 },
       "beatmap": {
         "id": 575169,
         "version": "Insane",
@@ -996,6 +1120,8 @@
       "accuracy": 0.940669,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-14T02:02:29Z",
+      "rank": "A",
+      "weight": { "percentage": 4.157799, "pp": 4.282 },
       "beatmap": {
         "id": 966307,
         "version": "Insane",
@@ -1011,6 +1137,8 @@
       "accuracy": 0.968294,
       "mods": [],
       "ended_at": "2026-11-28T17:23:46Z",
+      "rank": "A",
+      "weight": { "percentage": 3.949909, "pp": 4.062 },
       "beatmap": {
         "id": 217253,
         "version": "Insane",
@@ -1026,6 +1154,8 @@
       "accuracy": 0.933806,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-11-09T18:03:59Z",
+      "rank": "A",
+      "weight": { "percentage": 3.752414, "pp": 3.844 },
       "beatmap": {
         "id": 2223259,
         "version": "ShadowX's Work In Progress",
@@ -1045,6 +1175,8 @@
       "accuracy": 0.928682,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-09-22T04:13:19Z",
+      "rank": "A",
+      "weight": { "percentage": 3.564793, "pp": 3.65 },
       "beatmap": {
         "id": 130754,
         "version": "cRyo",
@@ -1064,6 +1196,8 @@
       "accuracy": 0.964711,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-12-05T03:32:59Z",
+      "rank": "A",
+      "weight": { "percentage": 3.386554, "pp": 3.465 },
       "beatmap": {
         "id": 966136,
         "version": "Insane",
@@ -1083,6 +1217,8 @@
       "accuracy": 0.972077,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-05T03:46:48Z",
+      "rank": "SH",
+      "weight": { "percentage": 3.217226, "pp": 3.291 },
       "beatmap": {
         "id": 2191417,
         "version": "Insane",
@@ -1098,6 +1234,8 @@
       "accuracy": 0.910525,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-12-07T01:02:06Z",
+      "rank": "A",
+      "weight": { "percentage": 3.056365, "pp": 3.123 },
       "beatmap": {
         "id": 155404,
         "version": "Insane",
@@ -1113,6 +1251,8 @@
       "accuracy": 0.968825,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-23T03:59:44Z",
+      "rank": "A",
+      "weight": { "percentage": 2.903546, "pp": 2.962 },
       "beatmap": {
         "id": 722235,
         "version": "Insane",
@@ -1128,6 +1268,8 @@
       "accuracy": 0.969834,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-28T18:15:40Z",
+      "rank": "A",
+      "weight": { "percentage": 2.758369, "pp": 2.813 },
       "beatmap": {
         "id": 322744,
         "version": "Insane",
@@ -1143,6 +1285,8 @@
       "accuracy": 0.974499,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-26T18:04:16Z",
+      "rank": "SH",
+      "weight": { "percentage": 2.620451, "pp": 2.672 },
       "beatmap": {
         "id": 1322507,
         "version": "HARDKICK",
@@ -1162,6 +1306,8 @@
       "accuracy": 0.947712,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-14T02:15:14Z",
+      "rank": "A",
+      "weight": { "percentage": 2.489428, "pp": 2.537 },
       "beatmap": {
         "id": 445437,
         "version": "Insane",
@@ -1177,6 +1323,8 @@
       "accuracy": 0.867535,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-12-02T05:17:33Z",
+      "rank": "B",
+      "weight": { "percentage": 2.364957, "pp": 2.407 },
       "beatmap": {
         "id": 1182213,
         "version": "ezek's Step Off Fool!",
@@ -1192,6 +1340,8 @@
       "accuracy": 0.98,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-09-24T03:19:19Z",
+      "rank": "A",
+      "weight": { "percentage": 2.246709, "pp": 2.285 },
       "beatmap": {
         "id": 957931,
         "version": "Sotarks' Insane",
@@ -1211,6 +1361,8 @@
       "accuracy": 0.986577,
       "mods": [{ "acronym": "NC" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-05T00:02:06Z",
+      "rank": "SH",
+      "weight": { "percentage": 2.134373, "pp": 2.163 },
       "beatmap": {
         "id": 687271,
         "version": "Hard",
@@ -1226,6 +1378,8 @@
       "accuracy": 0.928571,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T04:17:31Z",
+      "rank": "A",
+      "weight": { "percentage": 2.027655, "pp": 2.051 },
       "beatmap": {
         "id": 1067123,
         "version": "Insane",
@@ -1245,6 +1399,8 @@
       "accuracy": 0.978044,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-05T03:52:09Z",
+      "rank": "A",
+      "weight": { "percentage": 1.926272, "pp": 1.944 },
       "beatmap": {
         "id": 279610,
         "version": "Hard",
@@ -1264,6 +1420,8 @@
       "accuracy": 1,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-11-09T17:48:16Z",
+      "rank": "XH",
+      "weight": { "percentage": 1.829958, "pp": 1.837 },
       "beatmap": {
         "id": 1182090,
         "version": "Heaven",
@@ -1283,6 +1441,8 @@
       "accuracy": 0.923695,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-25T00:07:04Z",
+      "rank": "A",
+      "weight": { "percentage": 1.73846, "pp": 1.725 },
       "beatmap": {
         "id": 4638875,
         "version": "Insane",
@@ -1302,6 +1462,8 @@
       "accuracy": 0.97416,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-18T19:42:48Z",
+      "rank": "A",
+      "weight": { "percentage": 1.651537, "pp": 1.638 },
       "beatmap": {
         "id": 183769,
         "version": "Insane",
@@ -1321,6 +1483,8 @@
       "accuracy": 0.937895,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-14T03:53:04Z",
+      "rank": "A",
+      "weight": { "percentage": 1.568961, "pp": 1.555 },
       "beatmap": {
         "id": 151569,
         "version": "Insane",
@@ -1336,6 +1500,8 @@
       "accuracy": 0.97193,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-28T18:28:35Z",
+      "rank": "SH",
+      "weight": { "percentage": 1.490513, "pp": 1.476 },
       "beatmap": {
         "id": 3370179,
         "version": "insane",
@@ -1351,6 +1517,8 @@
       "accuracy": 0.973333,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-05T03:59:35Z",
+      "rank": "S",
+      "weight": { "percentage": 1.415987, "pp": 1.4 },
       "beatmap": {
         "id": 807414,
         "version": "Forbidden Love",
@@ -1370,6 +1538,8 @@
       "accuracy": 0.985816,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-08-14T22:28:40Z",
+      "rank": "SH",
+      "weight": { "percentage": 1.345188, "pp": 1.33 },
       "beatmap": {
         "id": 4630665,
         "version": "Hard",
@@ -1385,6 +1555,8 @@
       "accuracy": 0.977012,
       "mods": [{ "acronym": "DT" }, { "acronym": "HR" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-26T17:32:23Z",
+      "rank": "SH",
+      "weight": { "percentage": 1.277928, "pp": 1.263 },
       "beatmap": {
         "id": 1492010,
         "version": "Chromstrata's Hard",
@@ -1404,6 +1576,8 @@
       "accuracy": 0.969786,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-10-16T02:25:56Z",
+      "rank": "A",
+      "weight": { "percentage": 1.214032, "pp": 1.189 },
       "beatmap": {
         "id": 540798,
         "version": "Sins",
@@ -1419,6 +1593,8 @@
       "accuracy": 0.965787,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-09-22T03:05:52Z",
+      "rank": "S",
+      "weight": { "percentage": 1.15333, "pp": 1.128 },
       "beatmap": {
         "id": 134621,
         "version": "Insane",
@@ -1434,6 +1610,8 @@
       "accuracy": 0.980392,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-11-04T01:36:20Z",
+      "rank": "SH",
+      "weight": { "percentage": 1.095664, "pp": 1.066 },
       "beatmap": {
         "id": 942386,
         "version": "Dark",
@@ -1449,6 +1627,8 @@
       "accuracy": 0.973974,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-08-14T20:07:20Z",
+      "rank": "S",
+      "weight": { "percentage": 1.04088, "pp": 1.005 },
       "beatmap": {
         "id": 1621175,
         "version": "NiNo's Insane",
@@ -1464,6 +1644,8 @@
       "accuracy": 0.930939,
       "mods": [{ "acronym": "DT" }],
       "ended_at": "2026-11-28T17:39:39Z",
+      "rank": "A",
+      "weight": { "percentage": 0.988836, "pp": 0.954 },
       "beatmap": {
         "id": 1492008,
         "version": "Chromstrata's Extra",
@@ -1483,6 +1665,8 @@
       "accuracy": 0.954272,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T02:45:09Z",
+      "rank": "A",
+      "weight": { "percentage": 0.939395, "pp": 0.905 },
       "beatmap": {
         "id": 1285526,
         "version": "Twilight",
@@ -1498,6 +1682,8 @@
       "accuracy": 0.994413,
       "mods": [{ "acronym": "HR" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2023-05-16T00:52:49Z",
+      "rank": "SH",
+      "weight": { "percentage": 0.892425, "pp": 0.86 },
       "beatmap": {
         "id": 1053235,
         "version": "xDarxen's Hard",
@@ -1517,6 +1703,8 @@
       "accuracy": 0.909091,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-13T03:41:02Z",
+      "rank": "A",
+      "weight": { "percentage": 0.847804, "pp": 0.817 },
       "beatmap": {
         "id": 551348,
         "version": "Insane",
@@ -1532,6 +1720,8 @@
       "accuracy": 0.962517,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-14T03:58:17Z",
+      "rank": "S",
+      "weight": { "percentage": 0.805413, "pp": 0.775 },
       "beatmap": {
         "id": 2834014,
         "version": "vanchanical's hard",
@@ -1551,6 +1741,8 @@
       "accuracy": 0.977897,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-11-30T01:17:17Z",
+      "rank": "A",
+      "weight": { "percentage": 0.765143, "pp": 0.732 },
       "beatmap": {
         "id": 925835,
         "version": "Noz's Insane",
@@ -1566,6 +1758,8 @@
       "accuracy": 0.99093,
       "mods": [{ "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-09-24T17:29:52Z",
+      "rank": "SH",
+      "weight": { "percentage": 0.726886, "pp": 0.688 },
       "beatmap": {
         "id": 486513,
         "version": "Tranquility",
@@ -1581,6 +1775,8 @@
       "accuracy": 0.924087,
       "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
       "ended_at": "2025-10-08T22:55:24Z",
+      "rank": "A",
+      "weight": { "percentage": 0.690541, "pp": 0.653 },
       "beatmap": {
         "id": 450182,
         "version": "Fycho's Insane",
@@ -1596,6 +1792,8 @@
       "accuracy": 0.966667,
       "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
       "ended_at": "2025-10-12T22:27:25Z",
+      "rank": "SH",
+      "weight": { "percentage": 0.656014, "pp": 0.616 },
       "beatmap": {
         "id": 1065901,
         "version": "Leaf's Insane",
@@ -1611,6 +1809,8 @@
       "accuracy": 0.978239,
       "mods": [{ "acronym": "CL" }],
       "ended_at": "2025-10-13T03:50:35Z",
+      "rank": "A",
+      "weight": { "percentage": 0.623214, "pp": 0.584 },
       "beatmap": {
         "id": 968739,
         "version": "Sotarks' Insane",

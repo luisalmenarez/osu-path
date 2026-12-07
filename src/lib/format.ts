@@ -15,6 +15,16 @@ export function duration(seconds: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
+/** The units of "ago", largest first, with their length in seconds (a month is 30 days). */
+const AGO_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 365 * 86_400],
+  ['month', 30 * 86_400],
+  ['week', 7 * 86_400],
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+];
+
 function createFormat(locale: Locale) {
   const tag = LANGUAGE_TAG[locale];
   const withDigits = new Map<number, Intl.NumberFormat>();
@@ -33,6 +43,7 @@ function createFormat(locale: Locale) {
   const percentSign = locale === 'es' ? `${NBSP}%` : '%';
   const regions = new Intl.DisplayNames([tag], { type: 'region' });
   const percent = (points: number, digits = 0) => `${number(points, digits)}${percentSign}`;
+  const relative = new Intl.RelativeTimeFormat(tag, { numeric: 'auto' });
 
   return {
     locale,
@@ -58,6 +69,12 @@ function createFormat(locale: Locale) {
       }
     },
     duration,
+    /** How long ago `date` was, at `now`, in the largest unit that fits: "hace 3 meses" / "3 months ago". */
+    ago(date: string, now: number): string {
+      const seconds = (Date.parse(date) - now) / 1000;
+      const unit = AGO_UNITS.find(([, size]) => Math.abs(seconds) >= size) ?? AGO_UNITS.at(-1)!;
+      return relative.format(Math.round(seconds / unit[1]), unit[0]);
+    },
     /** Shares (0 to 1) as percents: whole, or with one decimal when two round to the same whole. */
     shares(values: number[]): string[] {
       const wholes = new Set(values.map((value) => Math.round(value * 100)));
