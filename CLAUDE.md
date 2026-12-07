@@ -201,8 +201,9 @@ se puede confirmar, no se publica.
 
 ### PR y documentación
 
-33. Un PR cambia menos de 400 líneas, sin contar lockfiles ni código generado. Si pasa, sugiere
-    cómo dividirlo.
+33. Un PR entrega una funcionalidad completa, con unas 800 líneas de código como referencia, sin
+    contar pruebas, fixtures, documentación, lockfiles ni código generado. Si pasa mucho de eso, se
+    avisa antes de abrirlo y se sugiere cómo dividirlo (`docs/decisions.md`, osu!path 004).
 34. Un componente de más de ~200 líneas o un hook de más de ~300 es una señal: pregunta si hay un
     subcomponente o un hook adentro. No es un rechazo.
 35. Un cambio de comportamiento actualiza la documentación en el mismo PR (README,

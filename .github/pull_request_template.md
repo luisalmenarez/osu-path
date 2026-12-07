@@ -31,7 +31,7 @@ Descripción: en español. Borra lo que no aplique, pero no dejes una sección v
 
 ## Checklist
 
-- [ ] Menos de 400 líneas cambiadas sin contar lockfiles ni código generado, o explicado arriba por qué no
+- [ ] Una funcionalidad completa, con unas 800 líneas de código o menos sin contar pruebas, fixtures, docs, lockfiles ni código generado, o explicado arriba por qué no
 - [ ] Dependencias nuevas justificadas: mantenimiento, descargas y si ejecutan scripts de instalación
 - [ ] Tablas nuevas con RLS activado
 - [ ] Si es un `fix:`, trae una prueba de regresión que falla sin el arreglo

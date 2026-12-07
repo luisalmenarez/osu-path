@@ -9,7 +9,7 @@
   jugador, estilo (con el peso del pp), rangos cómodos, barra aim/speed, 5 mejores plays, estados (no
   existe, menos de 10 scores, osu! no responde) y esqueleto de carga. Cliente de osu! en
   `src/lib/osu-api`, atributos cacheados un día y modo `OSU_API_MOCK` con el snapshot de AlmeisZ.
-  E2E del flujo crítico (a). ADR osu!path 002 y 003.
+  E2E del flujo crítico (a). ADR osu!path 002 a 004 (004: un PR por funcionalidad, ~800 líneas).
 
 ## Sigue
 

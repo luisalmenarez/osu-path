@@ -10,6 +10,21 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 004 · Un PR por funcionalidad completa, con unas 800 líneas de código; reemplaza en parte a 005 (dic 2026)
+
+**Contexto.** El límite de 400 líneas (005) obligó a partir el perfil del jugador en dos PRs: uno
+con el cálculo sin pantalla y otro con la pantalla. Ninguno de los dos se podía probar ni revisar
+como funcionalidad completa, y el primero dejaba código sin usar en `main`.
+**Decisión.** Un PR entrega una funcionalidad completa: lógica, pantalla, pruebas y documentación
+juntas. La referencia es de unas 800 líneas de código, sin contar pruebas, fixtures, documentación
+ni lockfiles (tampoco el código generado). Si un PR va a pasar mucho de eso, se avisa a Lucho antes
+de abrirlo, con una propuesta para dividirlo. De 005 sigue lo demás: Conventional Commits y merge
+commit, nunca squash, rebase ni force-push.
+**Consecuencia.** Los PRs son más grandes, pero cada uno se prueba de punta a punta. La revisión
+mira con más cuidado el código y no las pruebas ni los fixtures. La regla 33 de `CLAUDE.md` y la
+checklist de `.github/pull_request_template.md` cambian con esta decisión. Desde el PR 2 (perfil
+del jugador), que vuelve a ser un solo PR.
+
 ## osu!path 003 · Buscador y perfil públicos en `/` y `/u/[usuario]` (dic 2026)
 
 **Contexto.** El flujo crítico (a) de osu!path 001 es escribir un usuario y ver su perfil, sin
