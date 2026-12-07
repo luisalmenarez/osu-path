@@ -1,0 +1,116 @@
+/*
+ * The player's profile from their top 100, each play weighted like pp: 0.95^position
+ * (docs/decisions.md, osu!path 002).
+ */
+import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
+
+/** Fewer scores than this and there is no profile to compute. */
+export const MIN_SCORES = 10;
+/** Only the best plays get difficulty attributes from the API: one call each. */
+export const ATTRIBUTE_PLAYS = 50;
+/** The weighted share of plays a style needs for its label. */
+const STYLE_SHARE = 0.6;
+const SPEED_UP = ['DT', 'NC'];
+const SPEED_MODS = [...SPEED_UP, 'HT', 'DC'];
+
+/** One play of the top, best first. `attributes` are with its mods, when the API gave them. */
+export type Play = {
+  pp: number | null;
+  mods: string[];
+  bpm: number;
+  length: number;
+  attributes: { stars: number; aim: number; speed: number } | null;
+};
+export type Range = { low: number; high: number };
+export type Profile = ReturnType<typeof buildProfile>;
+
+const weightOf = (position: number) => 0.95 ** position;
+
+/** A score of the API as a play, with the attributes of its beatmap and mods if there are. */
+export function toPlay(score: OsuScore, attributes: OsuAttributes | null): Play {
+  return {
+    pp: score.pp,
+    mods: score.mods.map((mod) => mod.acronym),
+    bpm: score.beatmap.bpm,
+    length: score.beatmap.total_length,
+    attributes: attributes && {
+      stars: attributes.star_rating,
+      aim: attributes.aim_difficulty,
+      speed: attributes.speed_difficulty,
+    },
+  };
+}
+
+const hasAny = (mods: string[], wanted: string[]) => mods.some((mod) => wanted.includes(mod));
+
+/** The value where the cumulative weight reaches `p` of the total, over values sorted ascending. */
+export function weightedPercentile(values: { value: number; weight: number }[], p: number) {
+  const sorted = [...values].sort((a, b) => a.value - b.value);
+  const target = p * sorted.reduce((sum, { weight }) => sum + weight, 0);
+  let cumulative = 0;
+  for (const { value, weight } of sorted) {
+    cumulative += weight;
+    if (cumulative >= target) return value;
+  }
+  return sorted.at(-1)?.value ?? null;
+}
+
+/** From the 25th to the 75th weighted percentile; null without values. */
+function comfortRange(values: { value: number; weight: number }[]): Range | null {
+  const low = weightedPercentile(values, 0.25);
+  const high = weightedPercentile(values, 0.75);
+  return low === null || high === null ? null : { low, high };
+}
+
+export function buildProfile(plays: Play[]) {
+  const weighted = plays.map((play, position) => ({ play, weight: weightOf(position) }));
+  const totalWeight = weighted.reduce((sum, { weight }) => sum + weight, 0);
+  const share = (test: (play: Play) => boolean) =>
+    weighted.reduce((sum, { play, weight }) => sum + (test(play) ? weight : 0), 0) / totalWeight;
+
+  const style = {
+    dt: share((play) => hasAny(play.mods, SPEED_UP)),
+    hr: share((play) => play.mods.includes('HR')),
+    hd: share((play) => play.mods.includes('HD')),
+    noSpeed: share((play) => !hasAny(play.mods, SPEED_MODS)),
+  };
+  const label =
+    style.dt >= STYLE_SHARE
+      ? 'Jugador de DT'
+      : style.noSpeed >= STYLE_SHARE
+        ? 'Jugador nomod'
+        : 'Mixto';
+
+  const rate = (play: Play) => (hasAny(play.mods, SPEED_UP) ? 1.5 : 1);
+  const rated = weighted.flatMap(({ play, weight }) =>
+    play.attributes ? [{ ...play.attributes, weight }] : [],
+  );
+  const stars = rated.map(({ stars, weight }) => ({ value: stars, weight }));
+  const aimShares = rated.map(({ aim, speed, weight }) => ({
+    value: aim + speed > 0 ? aim / (aim + speed) : 0.5,
+    weight,
+  }));
+  const aimWeight = aimShares.reduce((sum, { weight }) => sum + weight, 0);
+  const top10 = plays
+    .slice(0, 10)
+    .flatMap((play) => (play.attributes ? [play.attributes.stars] : []));
+
+  return {
+    style: { ...style, label },
+    comfort: {
+      stars: comfortRange(stars),
+      bpm: comfortRange(
+        weighted.map(({ play, weight }) => ({ value: play.bpm * rate(play), weight })),
+      ),
+      length: comfortRange(
+        weighted.map(({ play, weight }) => ({ value: play.length / rate(play), weight })),
+      ),
+    },
+    aimShare:
+      aimWeight > 0 ? aimShares.reduce((sum, s) => sum + s.value * s.weight, 0) / aimWeight : null,
+    ceiling: {
+      bestPp: Math.max(0, ...plays.map((play) => play.pp ?? 0)),
+      top10Stars: top10.length > 0 ? top10.reduce((a, b) => a + b, 0) / top10.length : null,
+    },
+  };
+}

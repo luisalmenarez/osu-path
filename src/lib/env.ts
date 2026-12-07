@@ -74,6 +74,8 @@ const schema = z
     // in src/features/osu-api.
     OSU_CLIENT_ID: z.string().regex(/^\d+$/, 'must be the numeric client ID of the osu! OAuth app'),
     OSU_CLIENT_SECRET: z.string().min(1, 'is required: the client secret of the osu! OAuth app'),
+    // "true" answers the osu! API from fixtures, without the network: E2E and CI.
+    OSU_API_MOCK: z.stringbool().default(false),
     // Sentry stays off until this is set (src/instrumentation.ts).
     SENTRY_DSN: optional(z.url()),
     SENTRY_ENVIRONMENT: optional(z.string().min(1)),

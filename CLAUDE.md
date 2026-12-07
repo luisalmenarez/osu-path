@@ -11,7 +11,7 @@ lo demás.
 Web de código abierto que lee el perfil público de un jugador de osu! y le recomienda mapas "Para
 tu estilo" (DT o nomod), "Para pulir" y "Robar pp" (de jugadores cercanos en su país). Alcance y
 flujos críticos de la Fase 0: `docs/decisions.md` (osu!path 001); estado: `docs/ESTADO.md`. La API
-de osu! se usa solo por `src/features/osu-api` (sin React); sus credenciales nunca se imprimen. En la
+de osu! se usa solo por `src/lib/osu-api` (sin React); sus credenciales nunca se imprimen. En la
 Fase 0 no hay tablas nuevas ni login para ver perfiles.
 
 ## Comandos

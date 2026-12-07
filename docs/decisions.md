@@ -10,6 +10,47 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 002 · Perfil del jugador desde su top 100; el cliente de osu! pasa a `src/lib` (dic 2026)
+
+**Contexto.** El PR 2 calcula el perfil de juego de un jugador (estilo, rangos donde rinde, relación
+aim/speed y techo) para mostrarlo en `/u/[usuario]` y, después, para elegir mapas. El loader del
+perfil vive en `src/features/profile`, y la regla 11 no deja que un feature importe de otro
+(`src/features/osu-api`, osu!path 001). La API pide no pasar de 60 peticiones por minuto.
+
+**Decisión.**
+
+- **El cliente de osu! se mueve a `src/lib/osu-api`**, sin cambios de comportamiento: es
+  infraestructura que usan el perfil, las listas del PR 3 y los scripts. Reemplaza la ubicación que
+  daba 001; el resto de 001 sigue.
+- **Cada play pesa como en el pp: 0,95^posición** en el top (la primera pesa 1). Las reglas son
+  funciones puras en `src/features/profile/rules.ts`:
+  - **Estilo:** proporción ponderada de plays con DT o NC, con HR, con HD y sin mods de velocidad
+    (ni DT, NC, HT ni DC). Etiqueta: "Jugador de DT" si DT/NC llega al 60 %, "Jugador nomod" si las
+    plays sin mods de velocidad llegan al 60 %, y "Mixto" si no.
+  - **Rango cómodo:** del percentil 25 al 75 ponderado de las estrellas con mods, el BPM efectivo
+    (×1,5 con DT/NC) y la duración efectiva (`total_length` ÷1,5 con DT/NC). HT no se ajusta todavía,
+    y un DT con velocidad personalizada de lazer cuenta como ×1,5.
+  - **Aim/speed:** promedio ponderado de `aim / (aim + speed)`.
+  - **Techo:** la play de más pp y el promedio de estrellas con mods del top 10.
+  - Con menos de 10 scores no hay perfil.
+- **Atributos solo para las 50 mejores plays**, de a 5 en paralelo: son el ~93 % del peso total y
+  50 llamadas por perfil caben en el límite de uso. Las estrellas, el aim/speed y el techo usan solo
+  las plays con atributos. Un mapa sin atributos (404) se omite sin tumbar el perfil.
+- **Caché:** las peticiones de atributos van con `cache: 'force-cache'` y `revalidate` de un día
+  (el fetch cache de Next); el token y los datos del jugador nunca se cachean. Toda petición tiene 10
+  s de timeout. Si la API responde con error, se agota el reintento del 429, no responde a tiempo o
+  la red falla, el loader devuelve "osu! no responde" y lo registra en el log, sin el error crudo.
+- **`OSU_API_MOCK=true`** responde la API desde un snapshot real de AlmeisZ
+  (`src/lib/osu-api/fixtures/almeisz.json`: perfil, top 100 y atributos de las 50 mejores), sin red.
+  Lo usan las pruebas, el E2E y el CI; ahí cualquier otro jugador "no existe".
+
+**Consecuencia.** El caché de Next usa como clave la URL, el método, los headers y el cuerpo, y el
+`Authorization` cambia con cada token (uno por instancia del servidor, renovado cada día): cada
+token nuevo vuelve a llenar el caché. Medido en local: 8–10 s la primera vez que se ve un perfil y
+menos de 1 s después. Si en producción pesa, el siguiente paso es cachear por mapa y mods con
+`'use cache'` o `unstable_cache`, en un ADR nuevo. Los umbrales (60 %, percentiles, 50 llamadas) se
+ajustan con jugadores reales.
+
 ## osu!path 001 · Qué es osu!path, alcance de la Fase 0 y sus flujos críticos (dic 2026)
 
 **Contexto.** Los jugadores de osu! de nivel medio (1.000 a 6.000 pp) se estancan porque no saben

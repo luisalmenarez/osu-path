@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createOsuClient, OSU_API_VERSION } from './client';
 
 const STATS = { pp: 3132.5, global_rank: 150_000, country_rank: 970 };
-const USER = { id: 2, username: 'player', country_code: 'CO', statistics: STATS };
-const MAP = { id: 10, version: 'Insane', difficulty_rating: 5.1 };
+const USER = { id: 2, username: 'player', country_code: 'CO', avatar_url: 'a', statistics: STATS };
+const MAP = { id: 10, version: 'Insane', difficulty_rating: 5.1, bpm: 180, total_length: 90 };
 const SET = { id: 20, artist: 'Artist', title: 'Title' };
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers });

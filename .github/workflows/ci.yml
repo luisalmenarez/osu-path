@@ -51,6 +51,7 @@ jobs:
       # Placeholders: no CI step calls the osu! API.
       OSU_CLIENT_ID: '1'
       OSU_CLIENT_SECRET: ci-only-not-a-secret
+      OSU_API_MOCK: 'true'
 
     steps:
       # Actions pinned by commit; the comment says the version. Full history so

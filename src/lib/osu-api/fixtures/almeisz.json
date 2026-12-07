@@ -1,0 +1,1880 @@
+{
+  "capturedAt": "2026-12-07T02:13:54.450Z",
+  "user": {
+    "id": 33426458,
+    "username": "AlmeisZ",
+    "country_code": "CO",
+    "avatar_url": "https://a.ppy.sh/33426458?1759984192.jpeg",
+    "statistics": { "pp": 3136.96, "global_rank": 290872, "country_rank": 971 }
+  },
+  "scores": [
+    {
+      "id": 5648297405,
+      "pp": 184.688,
+      "accuracy": 0.984277,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-25T00:09:02Z",
+      "beatmap": {
+        "id": 1063623,
+        "version": "Insane",
+        "difficulty_rating": 3.63756,
+        "bpm": 127.15,
+        "total_length": 65
+      },
+      "beatmapset": {
+        "id": 499809,
+        "artist": "Masafumi Ogata",
+        "title": "Collision Chaos \"P\" mix"
+      }
+    },
+    {
+      "id": 5524782904,
+      "pp": 184.319,
+      "accuracy": 0.988148,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-29T01:31:12Z",
+      "beatmap": {
+        "id": 449484,
+        "version": "Insane",
+        "difficulty_rating": 3.70977,
+        "bpm": 135,
+        "total_length": 84
+      },
+      "beatmapset": { "id": 175968, "artist": "Trident", "title": "Blue Field" }
+    },
+    {
+      "id": 5648242704,
+      "pp": 152.89,
+      "accuracy": 0.982906,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-24T23:50:58Z",
+      "beatmap": {
+        "id": 578505,
+        "version": "W h i t e's Insane",
+        "difficulty_rating": 3.45329,
+        "bpm": 126,
+        "total_length": 56
+      },
+      "beatmapset": { "id": 249819, "artist": "10cm", "title": "From Me to You" }
+    },
+    {
+      "id": 5562883618,
+      "pp": 151.995,
+      "accuracy": 0.99701,
+      "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-07T03:20:29Z",
+      "beatmap": {
+        "id": 1006382,
+        "version": "Hard",
+        "difficulty_rating": 3.30981,
+        "bpm": 132,
+        "total_length": 79
+      },
+      "beatmapset": { "id": 470741, "artist": "Mariya Nishiuchi", "title": "Don't let me down" }
+    },
+    {
+      "id": 5581428994,
+      "pp": 151.035,
+      "accuracy": 0.983165,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-11T02:18:56Z",
+      "beatmap": {
+        "id": 1492011,
+        "version": "Chromstrata's Hitoyasumi",
+        "difficulty_rating": 3.71379,
+        "bpm": 125,
+        "total_length": 33
+      },
+      "beatmapset": {
+        "id": 705423,
+        "artist": "Unknown Artist",
+        "title": "Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta"
+      }
+    },
+    {
+      "id": 5572111749,
+      "pp": 149.532,
+      "accuracy": 0.99495,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T04:12:07Z",
+      "beatmap": {
+        "id": 1236756,
+        "version": "Hard",
+        "difficulty_rating": 3.3263,
+        "bpm": 128,
+        "total_length": 45
+      },
+      "beatmapset": { "id": 584575, "artist": "toby fox", "title": "sans." }
+    },
+    {
+      "id": 5629821846,
+      "pp": 148.394,
+      "accuracy": 0.968137,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-21T00:22:14Z",
+      "beatmap": {
+        "id": 500753,
+        "version": "Desperate's Insane",
+        "difficulty_rating": 3.70287,
+        "bpm": 125,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 184079, "artist": "sphere", "title": "Hazy" }
+    },
+    {
+      "id": 5648979327,
+      "pp": 148.272,
+      "accuracy": 0.970588,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-25T04:09:38Z",
+      "beatmap": {
+        "id": 1935636,
+        "version": "Lami's Insane",
+        "difficulty_rating": 3.7765,
+        "bpm": 126,
+        "total_length": 85
+      },
+      "beatmapset": {
+        "id": 925436,
+        "artist": "Kirisaki Chitoge (CV: Touyama Nao), Onodera Kosaki (CV: Hanazawa Kana)",
+        "title": "Taisetsu no Tsukurikata (TV Size)"
+      }
+    },
+    {
+      "id": 5629831207,
+      "pp": 144.769,
+      "accuracy": 0.961925,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-21T00:25:59Z",
+      "beatmap": {
+        "id": 112218,
+        "version": "Ami-Insane",
+        "difficulty_rating": 3.58963,
+        "bpm": 140,
+        "total_length": 100
+      },
+      "beatmapset": { "id": 33984, "artist": "Yui Horie", "title": "Vanilla Salt (TV Size)" }
+    },
+    {
+      "id": 5562962638,
+      "pp": 142.567,
+      "accuracy": 0.98935,
+      "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-07T03:54:36Z",
+      "beatmap": {
+        "id": 761802,
+        "version": "Dark",
+        "difficulty_rating": 3.12921,
+        "bpm": 130,
+        "total_length": 146
+      },
+      "beatmapset": { "id": 330731, "artist": "Mr.Kitty", "title": "Scars" }
+    },
+    {
+      "id": 5491118195,
+      "pp": 141.148,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-22T03:47:42Z",
+      "beatmap": {
+        "id": 2145933,
+        "version": "Collab Hyper",
+        "difficulty_rating": 3.11771,
+        "bpm": 115,
+        "total_length": 52
+      },
+      "beatmapset": { "id": 439731, "artist": "Roses Epicurean", "title": "Yoru no Kodomo-tachi" }
+    },
+    {
+      "id": 5572045000,
+      "pp": 137.35,
+      "accuracy": 0.970501,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T03:41:53Z",
+      "beatmap": {
+        "id": 710169,
+        "version": "Light Insane Collab",
+        "difficulty_rating": 3.51292,
+        "bpm": 130,
+        "total_length": 37
+      },
+      "beatmapset": { "id": 318842, "artist": "yes we cant", "title": "wh" }
+    },
+    {
+      "id": 5445471465,
+      "pp": 136.606,
+      "accuracy": 0.991453,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-09-12T20:43:00Z",
+      "beatmap": {
+        "id": 1269592,
+        "version": "Noz's Insane",
+        "difficulty_rating": 4.83188,
+        "bpm": 175,
+        "total_length": 48
+      },
+      "beatmapset": { "id": 573894, "artist": "3R2", "title": "Bunny Panic!!!" }
+    },
+    {
+      "id": 5567034271,
+      "pp": 134.999,
+      "accuracy": 0.95817,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-08T00:38:02Z",
+      "beatmap": {
+        "id": 351796,
+        "version": "Selisi's Insane",
+        "difficulty_rating": 3.54753,
+        "bpm": 130,
+        "total_length": 102
+      },
+      "beatmapset": { "id": 126752, "artist": "Yun*chi", "title": "Your song*" }
+    },
+    {
+      "id": 5533947341,
+      "pp": 133.62,
+      "accuracy": 0.982609,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-01T03:21:48Z",
+      "beatmap": {
+        "id": 3393469,
+        "version": "Hard",
+        "difficulty_rating": 3.43891,
+        "bpm": 139.5,
+        "total_length": 32
+      },
+      "beatmapset": {
+        "id": 1662256,
+        "artist": "KOCHO",
+        "title": "Hanyamaru Manten, Zenitendou. (TV Size)"
+      }
+    },
+    {
+      "id": 5572019677,
+      "pp": 132.796,
+      "accuracy": 0.99362,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T03:30:27Z",
+      "beatmap": {
+        "id": 423986,
+        "version": "Hard",
+        "difficulty_rating": 3.18692,
+        "bpm": 135,
+        "total_length": 84
+      },
+      "beatmapset": { "id": 175968, "artist": "Trident", "title": "Blue Field" }
+    },
+    {
+      "id": 5571888989,
+      "pp": 132.595,
+      "accuracy": 0.968254,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T02:34:38Z",
+      "beatmap": {
+        "id": 297345,
+        "version": "Hard",
+        "difficulty_rating": 3.49565,
+        "bpm": 135.8,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 114961, "artist": "miwa", "title": "kiss you (TV Size)" }
+    },
+    {
+      "id": 5524832454,
+      "pp": 131.436,
+      "accuracy": 0.960373,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-29T01:51:51Z",
+      "beatmap": {
+        "id": 203993,
+        "version": "Insane",
+        "difficulty_rating": 3.70168,
+        "bpm": 133,
+        "total_length": 37
+      },
+      "beatmapset": { "id": 71061, "artist": "Masato Nakamura", "title": "Eggman's Theme" }
+    },
+    {
+      "id": 5605453904,
+      "pp": 130.172,
+      "accuracy": 0.967245,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-16T02:07:08Z",
+      "beatmap": {
+        "id": 748977,
+        "version": "Insane",
+        "difficulty_rating": 3.66781,
+        "bpm": 130.37,
+        "total_length": 125
+      },
+      "beatmapset": { "id": 336686, "artist": "Li Meng Di", "title": "Kuai Dian Gao Su Ni" }
+    },
+    {
+      "id": 5649005083,
+      "pp": 129.747,
+      "accuracy": 0.97398,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-25T04:19:06Z",
+      "beatmap": {
+        "id": 1933871,
+        "version": "Light Insane",
+        "difficulty_rating": 3.31854,
+        "bpm": 126,
+        "total_length": 85
+      },
+      "beatmapset": {
+        "id": 925436,
+        "artist": "Kirisaki Chitoge (CV: Touyama Nao), Onodera Kosaki (CV: Hanazawa Kana)",
+        "title": "Taisetsu no Tsukurikata (TV Size)"
+      }
+    },
+    {
+      "id": 5529300068,
+      "pp": 128.437,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-30T02:10:53Z",
+      "beatmap": {
+        "id": 1402715,
+        "version": "Dax's Cha Cha Cha",
+        "difficulty_rating": 2.86276,
+        "bpm": 126.91,
+        "total_length": 27
+      },
+      "beatmapset": { "id": 662679, "artist": "Koji Kondo", "title": "MAP4(Native Star)" }
+    },
+    {
+      "id": 5469904564,
+      "pp": 126.714,
+      "accuracy": 0.989442,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-17T21:57:11Z",
+      "beatmap": {
+        "id": 1007353,
+        "version": "Hard",
+        "difficulty_rating": 3.34362,
+        "bpm": 129,
+        "total_length": 86
+      },
+      "beatmapset": {
+        "id": 471261,
+        "artist": "ELISA",
+        "title": "Dear My Friend -Mada Minu Mirai e- (TV size)"
+      }
+    },
+    {
+      "id": 5445552599,
+      "pp": 123.674,
+      "accuracy": 0.973466,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-12T21:02:30Z",
+      "beatmap": {
+        "id": 378131,
+        "version": "Hard",
+        "difficulty_rating": 3.35244,
+        "bpm": 124,
+        "total_length": 111
+      },
+      "beatmapset": { "id": 153891, "artist": "Daniel Ingram", "title": "Pinkie the Party Planner" }
+    },
+    {
+      "id": 5620552867,
+      "pp": 123.184,
+      "accuracy": 0.970195,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-19T02:12:31Z",
+      "beatmap": {
+        "id": 447506,
+        "version": "Insane",
+        "difficulty_rating": 3.56334,
+        "bpm": 125,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 187595, "artist": "Petit Rabbit's", "title": "Nichijou Decoration" }
+    },
+    {
+      "id": 5563045690,
+      "pp": 122.884,
+      "accuracy": 0.988662,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-07T04:32:41Z",
+      "beatmap": {
+        "id": 2913380,
+        "version": "Hytex's Hard",
+        "difficulty_rating": 3.0192,
+        "bpm": 121,
+        "total_length": 198
+      },
+      "beatmapset": { "id": 1413047, "artist": "IU", "title": "Ah puh" }
+    },
+    {
+      "id": 5562917359,
+      "pp": 118.306,
+      "accuracy": 0.970332,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-07T03:34:47Z",
+      "beatmap": {
+        "id": 148316,
+        "version": "Insane",
+        "difficulty_rating": 3.57772,
+        "bpm": 128,
+        "total_length": 137
+      },
+      "beatmapset": { "id": 44591, "artist": "Hatsune Miku", "title": "Electric Love (Short Ver.)" }
+    },
+    {
+      "id": 5639296851,
+      "pp": 117.633,
+      "accuracy": 0.943723,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-23T03:44:16Z",
+      "beatmap": {
+        "id": 722238,
+        "version": "Shiro's Hollow",
+        "difficulty_rating": 3.79768,
+        "bpm": 115,
+        "total_length": 52
+      },
+      "beatmapset": { "id": 325112, "artist": "Roses Epicurean", "title": "Yoru no Kodomo tachi" }
+    },
+    {
+      "id": 5299619335,
+      "pp": 117.214,
+      "accuracy": 0.994832,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-08-14T00:33:41Z",
+      "beatmap": {
+        "id": 1036133,
+        "version": "Hard",
+        "difficulty_rating": 3.05771,
+        "bpm": 128,
+        "total_length": 57
+      },
+      "beatmapset": { "id": 485903, "artist": "DZIDZIO", "title": "Yalta" }
+    },
+    {
+      "id": 7978180027,
+      "pp": 116.945,
+      "accuracy": 0.984357,
+      "mods": [],
+      "ended_at": "2026-11-28T15:35:57Z",
+      "beatmap": {
+        "id": 616929,
+        "version": "Insane",
+        "difficulty_rating": 4.4525,
+        "bpm": 181,
+        "total_length": 88
+      },
+      "beatmapset": {
+        "id": 271339,
+        "artist": "amazarashi",
+        "title": "Kisetsu wa Tsugitsugi Shindeiku -Tokyo Ghoul Root A Edit-"
+      }
+    },
+    {
+      "id": 8018715541,
+      "pp": 114.908,
+      "accuracy": 0.969033,
+      "mods": [],
+      "ended_at": "2026-12-05T03:21:39Z",
+      "beatmap": {
+        "id": 983102,
+        "version": "frey's lunatic?",
+        "difficulty_rating": 5.11703,
+        "bpm": 185,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 455482, "artist": "Komiya Mao", "title": "(can you) understand me?" }
+    },
+    {
+      "id": 5774264896,
+      "pp": 114.725,
+      "accuracy": 0.987469,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-11-20T00:59:31Z",
+      "beatmap": {
+        "id": 1649990,
+        "version": "NiNo's Insane",
+        "difficulty_rating": 4.84417,
+        "bpm": 186,
+        "total_length": 115
+      },
+      "beatmapset": { "id": 785858, "artist": "THE ORAL CIGARETTES", "title": "ReI" }
+    },
+    {
+      "id": 5629769820,
+      "pp": 113.455,
+      "accuracy": 0.970644,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-21T00:01:49Z",
+      "beatmap": {
+        "id": 938044,
+        "version": "Rolling",
+        "difficulty_rating": 3.46656,
+        "bpm": 122,
+        "total_length": 128
+      },
+      "beatmapset": { "id": 433666, "artist": "THE ROLLING GIRLS", "title": "Yuugure" }
+    },
+    {
+      "id": 5823379102,
+      "pp": 113.275,
+      "accuracy": 0.988506,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-29T17:49:35Z",
+      "beatmap": {
+        "id": 339058,
+        "version": "Insane",
+        "difficulty_rating": 3.39742,
+        "bpm": 120,
+        "total_length": 33
+      },
+      "beatmapset": { "id": 109570, "artist": "Griffin Lewis", "title": "Princess of the Night" }
+    },
+    {
+      "id": 5592352062,
+      "pp": 113.097,
+      "accuracy": 0.987302,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T05:06:24Z",
+      "beatmap": {
+        "id": 1098042,
+        "version": "Graffin's Hyper",
+        "difficulty_rating": 3.12478,
+        "bpm": 136,
+        "total_length": 40
+      },
+      "beatmapset": { "id": 516707, "artist": "PIKOTARO", "title": "Pen-Pineapple-Apple-Pen" }
+    },
+    {
+      "id": 5724412024,
+      "pp": 113.001,
+      "accuracy": 0.966245,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-09T19:15:16Z",
+      "beatmap": {
+        "id": 266685,
+        "version": "Insane",
+        "difficulty_rating": 3.79599,
+        "bpm": 132,
+        "total_length": 86
+      },
+      "beatmapset": {
+        "id": 100517,
+        "artist": "Akasaki Chinatsu, Tamura Mutsumi",
+        "title": "Futari no Kimochi no Honto no Himitsu (TV Size)"
+      }
+    },
+    {
+      "id": 5724429445,
+      "pp": 112.562,
+      "accuracy": 0.927007,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-09T19:18:56Z",
+      "beatmap": {
+        "id": 727998,
+        "version": "wkyik's Memory",
+        "difficulty_rating": 3.86503,
+        "bpm": 130,
+        "total_length": 88
+      },
+      "beatmapset": {
+        "id": 328095,
+        "artist": "Imai Asami",
+        "title": "Asayake no Starmine (Anime Ver.)"
+      }
+    },
+    {
+      "id": 5587111680,
+      "pp": 112.526,
+      "accuracy": 0.968349,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-10-12T03:46:51Z",
+      "beatmap": {
+        "id": 394141,
+        "version": "Akariiin!",
+        "difficulty_rating": 5.24801,
+        "bpm": 185,
+        "total_length": 93
+      },
+      "beatmapset": { "id": 161526, "artist": "Mikami Shiori", "title": "Shiawase Gift" }
+    },
+    {
+      "id": 5643287904,
+      "pp": 111.446,
+      "accuracy": 0.965748,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-10-23T23:57:28Z",
+      "beatmap": {
+        "id": 2461086,
+        "version": "Extra",
+        "difficulty_rating": 5.06084,
+        "bpm": 169,
+        "total_length": 117
+      },
+      "beatmapset": { "id": 1180255, "artist": "Farhan feat. GUMI", "title": "Dandelion" }
+    },
+    {
+      "id": 8000613743,
+      "pp": 110.862,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-12-02T05:18:15Z",
+      "beatmap": {
+        "id": 1182214,
+        "version": "Hard",
+        "difficulty_rating": 2.98319,
+        "bpm": 140,
+        "total_length": 42
+      },
+      "beatmapset": { "id": 558938, "artist": "bradbreeck", "title": "Step Off Playa" }
+    },
+    {
+      "id": 5562996691,
+      "pp": 110.133,
+      "accuracy": 0.986038,
+      "mods": [{ "acronym": "NC" }, { "acronym": "SD" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-07T04:09:49Z",
+      "beatmap": {
+        "id": 705378,
+        "version": "apple's Hard+",
+        "difficulty_rating": 3.12027,
+        "bpm": 128,
+        "total_length": 72
+      },
+      "beatmapset": {
+        "id": 309583,
+        "artist": "DJ Ashworth",
+        "title": "A Meow Mix (Electronic Dance Version)"
+      }
+    },
+    {
+      "id": 7986200051,
+      "pp": 109.426,
+      "accuracy": 0.974624,
+      "mods": [],
+      "ended_at": "2026-11-29T18:58:34Z",
+      "beatmap": {
+        "id": 290581,
+        "version": "Insane",
+        "difficulty_rating": 5.07219,
+        "bpm": 174,
+        "total_length": 179
+      },
+      "beatmapset": { "id": 111760, "artist": "Toyosaki Aki", "title": "Diamond" }
+    },
+    {
+      "id": 5534035436,
+      "pp": 109.143,
+      "accuracy": 0.965162,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-01T04:00:03Z",
+      "beatmap": {
+        "id": 233920,
+        "version": "Hard",
+        "difficulty_rating": 3.46287,
+        "bpm": 130,
+        "total_length": 197
+      },
+      "beatmapset": { "id": 84023, "artist": "Umetora", "title": "Ifuudoudou" }
+    },
+    {
+      "id": 5592284531,
+      "pp": 108.907,
+      "accuracy": 0.996716,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T04:35:34Z",
+      "beatmap": {
+        "id": 697225,
+        "version": "Apple",
+        "difficulty_rating": 3.07031,
+        "bpm": 136,
+        "total_length": 101
+      },
+      "beatmapset": { "id": 312328, "artist": "T-ara", "title": "Apple Is A" }
+    },
+    {
+      "id": 7974903887,
+      "pp": 108.503,
+      "accuracy": 0.976939,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-11-28T03:42:50Z",
+      "beatmap": {
+        "id": 1031937,
+        "version": "Insane",
+        "difficulty_rating": 3.41549,
+        "bpm": 123,
+        "total_length": 55
+      },
+      "beatmapset": { "id": 462231, "artist": "The Bobo's", "title": "Quinoa" }
+    },
+    {
+      "id": 5495107326,
+      "pp": 108.326,
+      "accuracy": 0.942029,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-23T00:12:32Z",
+      "beatmap": {
+        "id": 357602,
+        "version": "Insane",
+        "difficulty_rating": 3.74396,
+        "bpm": 126,
+        "total_length": 163
+      },
+      "beatmapset": { "id": 143823, "artist": "Sim Gretina", "title": "Apples To The Core (Remix)" }
+    },
+    {
+      "id": 5605626372,
+      "pp": 107.817,
+      "accuracy": 0.990821,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-10-16T03:18:17Z",
+      "beatmap": {
+        "id": 407314,
+        "version": "Insane",
+        "difficulty_rating": 4.86123,
+        "bpm": 180,
+        "total_length": 99
+      },
+      "beatmapset": { "id": 167740, "artist": "ensou ft. GUMI", "title": "COMA" }
+    },
+    {
+      "id": 5473953580,
+      "pp": 107.8,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-18T19:30:52Z",
+      "beatmap": {
+        "id": 1070793,
+        "version": "Hard",
+        "difficulty_rating": 2.88042,
+        "bpm": 115,
+        "total_length": 52
+      },
+      "beatmapset": { "id": 503216, "artist": "Roses Epicurean", "title": "Yoru no Kodomo tachi" }
+    },
+    {
+      "id": 5571928078,
+      "pp": 107.279,
+      "accuracy": 0.936404,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T02:50:48Z",
+      "beatmap": {
+        "id": 142622,
+        "version": "Insane",
+        "difficulty_rating": 3.52731,
+        "bpm": 117,
+        "total_length": 88
+      },
+      "beatmapset": { "id": 45720, "artist": "Iguchi Yuka", "title": "Platinum Disco (TV Size)" }
+    },
+    {
+      "id": 5523059409,
+      "pp": 106.386,
+      "accuracy": 0.977671,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-28T17:23:42Z",
+      "beatmap": {
+        "id": 1491266,
+        "version": "DavidEd's Hard",
+        "difficulty_rating": 3.22613,
+        "bpm": 135,
+        "total_length": 204
+      },
+      "beatmapset": { "id": 700726, "artist": "*namirin", "title": "Daidai Genome" }
+    },
+    {
+      "id": 5445316442,
+      "pp": 106.293,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-12T20:07:12Z",
+      "beatmap": {
+        "id": 1149864,
+        "version": "Akitoshi's Hard",
+        "difficulty_rating": 2.88553,
+        "bpm": 136,
+        "total_length": 44
+      },
+      "beatmapset": {
+        "id": 542081,
+        "artist": "Elmo and Cookie Monster",
+        "title": "Cookie-Butter-Choco-Cookie"
+      }
+    },
+    {
+      "id": 5524735561,
+      "pp": 106.192,
+      "accuracy": 0.945799,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-29T01:11:41Z",
+      "beatmap": {
+        "id": 382042,
+        "version": "Insane",
+        "difficulty_rating": 3.3198,
+        "bpm": 115,
+        "total_length": 52
+      },
+      "beatmapset": { "id": 155805, "artist": "Hatsuki Yura", "title": "Nightmare -Overture-" }
+    },
+    {
+      "id": 5529474947,
+      "pp": 106.11,
+      "accuracy": 0.948087,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-30T03:25:32Z",
+      "beatmap": {
+        "id": 246718,
+        "version": "Dekaane's Insane",
+        "difficulty_rating": 3.33973,
+        "bpm": 132,
+        "total_length": 85
+      },
+      "beatmapset": { "id": 83764, "artist": "Galileo Galilei", "title": "Aoi Shiori (TV Size)" }
+    },
+    {
+      "id": 5445389925,
+      "pp": 105.527,
+      "accuracy": 0.969571,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-12T20:23:51Z",
+      "beatmap": {
+        "id": 124028,
+        "version": "Lancer",
+        "difficulty_rating": 3.37135,
+        "bpm": 128,
+        "total_length": 87
+      },
+      "beatmapset": { "id": 37749, "artist": "Aoi Eir", "title": "MEMORIA (TV Size)" }
+    },
+    {
+      "id": 5581587792,
+      "pp": 105.189,
+      "accuracy": 0.890873,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-11T03:15:56Z",
+      "beatmap": {
+        "id": 2507296,
+        "version": "Hey",
+        "difficulty_rating": 4.1668,
+        "bpm": 134,
+        "total_length": 53
+      },
+      "beatmapset": { "id": 1173956, "artist": "Debby Ryan", "title": "Hey Jessie (TV Size)" }
+    },
+    {
+      "id": 5592181575,
+      "pp": 105.111,
+      "accuracy": 0.947183,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T03:48:19Z",
+      "beatmap": {
+        "id": 1010879,
+        "version": "Slayed's Je Dis Ca Je Dis Rien",
+        "difficulty_rating": 3.64435,
+        "bpm": 123,
+        "total_length": 55
+      },
+      "beatmapset": { "id": 462231, "artist": "The Bobo's", "title": "Quinoa" }
+    },
+    {
+      "id": 5493722080,
+      "pp": 105.063,
+      "accuracy": 0.961443,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-22T17:46:30Z",
+      "beatmap": {
+        "id": 757814,
+        "version": "Insane",
+        "difficulty_rating": 3.49144,
+        "bpm": 134,
+        "total_length": 86
+      },
+      "beatmapset": { "id": 342893, "artist": "SisterS", "title": "Hidamari Days" }
+    },
+    {
+      "id": 5512291818,
+      "pp": 104.813,
+      "accuracy": 0.939007,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-26T17:51:30Z",
+      "beatmap": {
+        "id": 943019,
+        "version": "Insane",
+        "difficulty_rating": 3.59249,
+        "bpm": 133.4,
+        "total_length": 88
+      },
+      "beatmapset": { "id": 437998, "artist": "Ray", "title": "a-gain" }
+    },
+    {
+      "id": 5407388333,
+      "pp": 104.103,
+      "accuracy": 0.990092,
+      "mods": [{ "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-04T20:59:59Z",
+      "beatmap": {
+        "id": 1053231,
+        "version": "DavidEd's Insane",
+        "difficulty_rating": 4.7012,
+        "bpm": 200,
+        "total_length": 133
+      },
+      "beatmapset": {
+        "id": 385248,
+        "artist": "otetsu",
+        "title": "Minamo no Sakura, Yume wa Sakayume"
+      }
+    },
+    {
+      "id": 5571979148,
+      "pp": 104.102,
+      "accuracy": 0.99458,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-09T03:12:43Z",
+      "beatmap": {
+        "id": 2346668,
+        "version": "Hazu's Hard",
+        "difficulty_rating": 2.86009,
+        "bpm": 131.8,
+        "total_length": 44
+      },
+      "beatmapset": { "id": 1120643, "artist": "Oka Soyo", "title": "OPENING" }
+    },
+    {
+      "id": 5531994159,
+      "pp": 103.626,
+      "accuracy": 0.858607,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-30T17:18:35Z",
+      "beatmap": {
+        "id": 137111,
+        "version": "Insane",
+        "difficulty_rating": 3.94203,
+        "bpm": 132,
+        "total_length": 86
+      },
+      "beatmapset": {
+        "id": 43698,
+        "artist": "Yasuna to Sonya",
+        "title": "Futari no Kimochi no Honto no Himitsu (TV Size)"
+      }
+    },
+    {
+      "id": 5720929070,
+      "pp": 103.464,
+      "accuracy": 0.99729,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-11-09T04:51:40Z",
+      "beatmap": {
+        "id": 171126,
+        "version": "Insane",
+        "difficulty_rating": 4.43823,
+        "bpm": 170,
+        "total_length": 113
+      },
+      "beatmapset": { "id": 56633, "artist": "Meiko", "title": "Leave The Lights On (KROT Remix)" }
+    },
+    {
+      "id": 5529444169,
+      "pp": 103.167,
+      "accuracy": 0.974555,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-30T03:11:47Z",
+      "beatmap": {
+        "id": 575169,
+        "version": "Insane",
+        "difficulty_rating": 3.27775,
+        "bpm": 126,
+        "total_length": 56
+      },
+      "beatmapset": { "id": 249819, "artist": "10cm", "title": "From Me to You" }
+    },
+    {
+      "id": 5596446822,
+      "pp": 102.995,
+      "accuracy": 0.940669,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-14T02:02:29Z",
+      "beatmap": {
+        "id": 966307,
+        "version": "Insane",
+        "difficulty_rating": 3.93165,
+        "bpm": 132,
+        "total_length": 88
+      },
+      "beatmapset": { "id": 450393, "artist": "ClariS", "title": "Wake Up -TV MIX-" }
+    },
+    {
+      "id": 7978833254,
+      "pp": 102.829,
+      "accuracy": 0.968294,
+      "mods": [],
+      "ended_at": "2026-11-28T17:23:46Z",
+      "beatmap": {
+        "id": 217253,
+        "version": "Insane",
+        "difficulty_rating": 4.79702,
+        "bpm": 170,
+        "total_length": 113
+      },
+      "beatmapset": { "id": 76623, "artist": "Meiko", "title": "Leave The Lights On (KROT Remix)" }
+    },
+    {
+      "id": 5724072286,
+      "pp": 102.442,
+      "accuracy": 0.933806,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-09T18:03:59Z",
+      "beatmap": {
+        "id": 2223259,
+        "version": "ShadowX's Work In Progress",
+        "difficulty_rating": 3.81628,
+        "bpm": 134,
+        "total_length": 45
+      },
+      "beatmapset": {
+        "id": 1061694,
+        "artist": "Paul K. Joyce feat. Neil Morrissey",
+        "title": "Can We Fix It? (TV Size)"
+      }
+    },
+    {
+      "id": 5491173636,
+      "pp": 102.398,
+      "accuracy": 0.928682,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-22T04:13:19Z",
+      "beatmap": {
+        "id": 130754,
+        "version": "cRyo",
+        "difficulty_rating": 3.79919,
+        "bpm": 138,
+        "total_length": 71
+      },
+      "beatmapset": {
+        "id": 41384,
+        "artist": "Hisui Rika & Hotarubi Kakeru",
+        "title": "Natsu no Hi (Short Ver.)"
+      }
+    },
+    {
+      "id": 8018757430,
+      "pp": 102.303,
+      "accuracy": 0.964711,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-12-05T03:32:59Z",
+      "beatmap": {
+        "id": 966136,
+        "version": "Insane",
+        "difficulty_rating": 3.24262,
+        "bpm": 144,
+        "total_length": 84
+      },
+      "beatmapset": {
+        "id": 450315,
+        "artist": "Sayuri",
+        "title": "Sore wa Chiisana Hikari no Youna"
+      }
+    },
+    {
+      "id": 5553570083,
+      "pp": 102.291,
+      "accuracy": 0.972077,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-05T03:46:48Z",
+      "beatmap": {
+        "id": 2191417,
+        "version": "Insane",
+        "difficulty_rating": 3.13774,
+        "bpm": 112,
+        "total_length": 84
+      },
+      "beatmapset": { "id": 1048429, "artist": "ASCA", "title": "Hibari (TV Size)" }
+    },
+    {
+      "id": 8031751827,
+      "pp": 102.175,
+      "accuracy": 0.910525,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-12-07T01:02:06Z",
+      "beatmap": {
+        "id": 155404,
+        "version": "Insane",
+        "difficulty_rating": 3.99359,
+        "bpm": 135,
+        "total_length": 180
+      },
+      "beatmapset": { "id": 50587, "artist": "SMiLE.dk", "title": "Golden Sky" }
+    },
+    {
+      "id": 5639330025,
+      "pp": 102.011,
+      "accuracy": 0.968825,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-23T03:59:44Z",
+      "beatmap": {
+        "id": 722235,
+        "version": "Insane",
+        "difficulty_rating": 3.19586,
+        "bpm": 115,
+        "total_length": 52
+      },
+      "beatmapset": { "id": 325112, "artist": "Roses Epicurean", "title": "Yoru no Kodomo tachi" }
+    },
+    {
+      "id": 5523298066,
+      "pp": 101.976,
+      "accuracy": 0.969834,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-28T18:15:40Z",
+      "beatmap": {
+        "id": 322744,
+        "version": "Insane",
+        "difficulty_rating": 3.42526,
+        "bpm": 130,
+        "total_length": 87
+      },
+      "beatmapset": { "id": 127135, "artist": "Marika", "title": "quantum jump" }
+    },
+    {
+      "id": 5512355135,
+      "pp": 101.954,
+      "accuracy": 0.974499,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-26T18:04:16Z",
+      "beatmap": {
+        "id": 1322507,
+        "version": "HARDKICK",
+        "difficulty_rating": 3.05413,
+        "bpm": 125,
+        "total_length": 94
+      },
+      "beatmapset": {
+        "id": 627629,
+        "artist": "55x55",
+        "title": "MUZYKA NE MUZYKANTA (feat. Snailkick)"
+      }
+    },
+    {
+      "id": 5596476771,
+      "pp": 101.909,
+      "accuracy": 0.947712,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-14T02:15:14Z",
+      "beatmap": {
+        "id": 445437,
+        "version": "Insane",
+        "difficulty_rating": 3.84957,
+        "bpm": 128,
+        "total_length": 141
+      },
+      "beatmapset": { "id": 186458, "artist": "Avicii", "title": "Addicted To You" }
+    },
+    {
+      "id": 8000611731,
+      "pp": 101.763,
+      "accuracy": 0.867535,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-12-02T05:17:33Z",
+      "beatmap": {
+        "id": 1182213,
+        "version": "ezek's Step Off Fool!",
+        "difficulty_rating": 3.81318,
+        "bpm": 140,
+        "total_length": 44
+      },
+      "beatmapset": { "id": 558938, "artist": "bradbreeck", "title": "Step Off Playa" }
+    },
+    {
+      "id": 5500191059,
+      "pp": 101.691,
+      "accuracy": 0.98,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-09-24T03:19:19Z",
+      "beatmap": {
+        "id": 957931,
+        "version": "Sotarks' Insane",
+        "difficulty_rating": 4.68912,
+        "bpm": 181,
+        "total_length": 90
+      },
+      "beatmapset": {
+        "id": 439104,
+        "artist": "amazarashi",
+        "title": "Kisetsu wa Tsugitsugi Shindeiku -Tokyo Ghoul Root A Edit-"
+      }
+    },
+    {
+      "id": 5552949493,
+      "pp": 101.333,
+      "accuracy": 0.986577,
+      "mods": [{ "acronym": "NC" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-05T00:02:06Z",
+      "beatmap": {
+        "id": 687271,
+        "version": "Hard",
+        "difficulty_rating": 2.92565,
+        "bpm": 119.4,
+        "total_length": 65
+      },
+      "beatmapset": { "id": 306818, "artist": "Junichi Masuda", "title": "Masara Town no Thema" }
+    },
+    {
+      "id": 5592244828,
+      "pp": 101.137,
+      "accuracy": 0.928571,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T04:17:31Z",
+      "beatmap": {
+        "id": 1067123,
+        "version": "Insane",
+        "difficulty_rating": 4.03705,
+        "bpm": 129,
+        "total_length": 86
+      },
+      "beatmapset": {
+        "id": 471261,
+        "artist": "ELISA",
+        "title": "Dear My Friend -Mada Minu Mirai e- (TV size)"
+      }
+    },
+    {
+      "id": 5553584372,
+      "pp": 100.937,
+      "accuracy": 0.978044,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-05T03:52:09Z",
+      "beatmap": {
+        "id": 279610,
+        "version": "Hard",
+        "difficulty_rating": 3.28323,
+        "bpm": 128,
+        "total_length": 61
+      },
+      "beatmapset": {
+        "id": 106500,
+        "artist": "Parry Gripp",
+        "title": "Nom Nom Nom Nom Nom Nom Nom"
+      }
+    },
+    {
+      "id": 5723998233,
+      "pp": 100.374,
+      "accuracy": 1,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-09T17:48:16Z",
+      "beatmap": {
+        "id": 1182090,
+        "version": "Heaven",
+        "difficulty_rating": 2.84132,
+        "bpm": 77,
+        "total_length": 32
+      },
+      "beatmapset": {
+        "id": 557532,
+        "artist": "bradbreeck",
+        "title": "Emotional Uplifting Orchestral"
+      }
+    },
+    {
+      "id": 5648291544,
+      "pp": 99.2229,
+      "accuracy": 0.923695,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-25T00:07:04Z",
+      "beatmap": {
+        "id": 4638875,
+        "version": "Insane",
+        "difficulty_rating": 3.69129,
+        "bpm": 126,
+        "total_length": 84
+      },
+      "beatmapset": {
+        "id": 2192860,
+        "artist": "Kirisaki Chitoge (CV: Toyama Nao), Onodera Kosaki (CV: Hanazawa Kana)",
+        "title": "Taisetsu no Tsukurikata (TV Size)"
+      }
+    },
+    {
+      "id": 5474005139,
+      "pp": 99.1883,
+      "accuracy": 0.97416,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-18T19:42:48Z",
+      "beatmap": {
+        "id": 183769,
+        "version": "Insane",
+        "difficulty_rating": 3.34557,
+        "bpm": 135,
+        "total_length": 88
+      },
+      "beatmapset": {
+        "id": 61684,
+        "artist": "Pet na Kanojotachi",
+        "title": "Kimi ga Yume wo Tsuretekita (TV Size)"
+      }
+    },
+    {
+      "id": 5596700274,
+      "pp": 99.09,
+      "accuracy": 0.937895,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-14T03:53:04Z",
+      "beatmap": {
+        "id": 151569,
+        "version": "Insane",
+        "difficulty_rating": 3.72767,
+        "bpm": 123,
+        "total_length": 188
+      },
+      "beatmapset": { "id": 49114, "artist": "Billy Talent", "title": "Fallen Leaves" }
+    },
+    {
+      "id": 5523358179,
+      "pp": 99.0502,
+      "accuracy": 0.97193,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-28T18:28:35Z",
+      "beatmap": {
+        "id": 3370179,
+        "version": "insane",
+        "difficulty_rating": 3.09664,
+        "bpm": 109,
+        "total_length": 40
+      },
+      "beatmapset": { "id": 1650892, "artist": "senzawa", "title": "padowo padowo" }
+    },
+    {
+      "id": 5553604267,
+      "pp": 98.8898,
+      "accuracy": 0.973333,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-05T03:59:35Z",
+      "beatmap": {
+        "id": 807414,
+        "version": "Forbidden Love",
+        "difficulty_rating": 3.23652,
+        "bpm": 72.5,
+        "total_length": 77
+      },
+      "beatmapset": {
+        "id": 368258,
+        "artist": "Emilie Simon",
+        "title": "Les Amants Du Meme Jour (Instrumental Version)"
+      }
+    },
+    {
+      "id": 5304028261,
+      "pp": 98.8825,
+      "accuracy": 0.985816,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-08-14T22:28:40Z",
+      "beatmap": {
+        "id": 4630665,
+        "version": "Hard",
+        "difficulty_rating": 2.9586,
+        "bpm": 144,
+        "total_length": 58
+      },
+      "beatmapset": { "id": 2008974, "artist": "Valeriya", "title": "Chasiki (Sped Up & Cut Ver.)" }
+    },
+    {
+      "id": 5512196489,
+      "pp": 98.8582,
+      "accuracy": 0.977012,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HR" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-26T17:32:23Z",
+      "beatmap": {
+        "id": 1492010,
+        "version": "Chromstrata's Hard",
+        "difficulty_rating": 2.79748,
+        "bpm": 125,
+        "total_length": 33
+      },
+      "beatmapset": {
+        "id": 705423,
+        "artist": "Unknown Artist",
+        "title": "Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta"
+      }
+    },
+    {
+      "id": 5605500360,
+      "pp": 97.9519,
+      "accuracy": 0.969786,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-10-16T02:25:56Z",
+      "beatmap": {
+        "id": 540798,
+        "version": "Sins",
+        "difficulty_rating": 4.81183,
+        "bpm": 160,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 232935, "artist": "Ikimono Gakari", "title": "Netsujou no Spectrum" }
+    },
+    {
+      "id": 5491025251,
+      "pp": 97.7618,
+      "accuracy": 0.965787,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-09-22T03:05:52Z",
+      "beatmap": {
+        "id": 134621,
+        "version": "Insane",
+        "difficulty_rating": 4.94442,
+        "bpm": 180,
+        "total_length": 168
+      },
+      "beatmapset": { "id": 42837, "artist": "Nanahira", "title": "Tobidase! Sweet Sweet Magic*" }
+    },
+    {
+      "id": 5697202466,
+      "pp": 97.3209,
+      "accuracy": 0.980392,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-11-04T01:36:20Z",
+      "beatmap": {
+        "id": 942386,
+        "version": "Dark",
+        "difficulty_rating": 2.91327,
+        "bpm": 120,
+        "total_length": 305
+      },
+      "beatmapset": { "id": 437703, "artist": "Mr.Kitty", "title": "A New Hour" }
+    },
+    {
+      "id": 5303488839,
+      "pp": 96.5343,
+      "accuracy": 0.973974,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-08-14T20:07:20Z",
+      "beatmap": {
+        "id": 1621175,
+        "version": "NiNo's Insane",
+        "difficulty_rating": 4.46037,
+        "bpm": 175,
+        "total_length": 86
+      },
+      "beatmapset": { "id": 770300, "artist": "Aitsuki Nakuru", "title": "Monochrome Butterfly" }
+    },
+    {
+      "id": 7978929784,
+      "pp": 96.4523,
+      "accuracy": 0.930939,
+      "mods": [{ "acronym": "DT" }],
+      "ended_at": "2026-11-28T17:39:39Z",
+      "beatmap": {
+        "id": 1492008,
+        "version": "Chromstrata's Extra",
+        "difficulty_rating": 3.58421,
+        "bpm": 125,
+        "total_length": 33
+      },
+      "beatmapset": {
+        "id": 705423,
+        "artist": "Unknown Artist",
+        "title": "Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta"
+      }
+    },
+    {
+      "id": 5592038445,
+      "pp": 96.3187,
+      "accuracy": 0.954272,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T02:45:09Z",
+      "beatmap": {
+        "id": 1285526,
+        "version": "Twilight",
+        "difficulty_rating": 3.35635,
+        "bpm": 130,
+        "total_length": 157
+      },
+      "beatmapset": { "id": 608723, "artist": "RADWIMPS", "title": "Katawaredoki" }
+    },
+    {
+      "id": 1721412968,
+      "pp": 96.3152,
+      "accuracy": 0.994413,
+      "mods": [{ "acronym": "HR" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2023-05-16T00:52:49Z",
+      "beatmap": {
+        "id": 1053235,
+        "version": "xDarxen's Hard",
+        "difficulty_rating": 3.43058,
+        "bpm": 200,
+        "total_length": 133
+      },
+      "beatmapset": {
+        "id": 385248,
+        "artist": "otetsu",
+        "title": "Minamo no Sakura, Yume wa Sakayume"
+      }
+    },
+    {
+      "id": 5592165817,
+      "pp": 96.3079,
+      "accuracy": 0.909091,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-13T03:41:02Z",
+      "beatmap": {
+        "id": 551348,
+        "version": "Insane",
+        "difficulty_rating": 3.87439,
+        "bpm": 128,
+        "total_length": 109
+      },
+      "beatmapset": { "id": 202661, "artist": "Ayane", "title": "GO Love&Peace" }
+    },
+    {
+      "id": 5596711369,
+      "pp": 96.2405,
+      "accuracy": 0.962517,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-14T03:58:17Z",
+      "beatmap": {
+        "id": 2834014,
+        "version": "vanchanical's hard",
+        "difficulty_rating": 3.21734,
+        "bpm": 140,
+        "total_length": 124
+      },
+      "beatmapset": {
+        "id": 1354939,
+        "artist": "blackbear",
+        "title": "Idfc (tarro Remix) (Cut Ver.)"
+      }
+    },
+    {
+      "id": 5825294004,
+      "pp": 95.6068,
+      "accuracy": 0.977897,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-11-30T01:17:17Z",
+      "beatmap": {
+        "id": 925835,
+        "version": "Noz's Insane",
+        "difficulty_rating": 4.77893,
+        "bpm": 180,
+        "total_length": 54
+      },
+      "beatmapset": { "id": 323751, "artist": "NAMCO", "title": "RUN!RUN!RUN!" }
+    },
+    {
+      "id": 5502802008,
+      "pp": 94.6458,
+      "accuracy": 0.99093,
+      "mods": [{ "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-09-24T17:29:52Z",
+      "beatmap": {
+        "id": 486513,
+        "version": "Tranquility",
+        "difficulty_rating": 4.08256,
+        "bpm": 165,
+        "total_length": 36
+      },
+      "beatmapset": { "id": 206284, "artist": "FELT", "title": "In my room" }
+    },
+    {
+      "id": 5571335322,
+      "pp": 94.5683,
+      "accuracy": 0.924087,
+      "mods": [{ "acronym": "DT" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-08T22:55:24Z",
+      "beatmap": {
+        "id": 450182,
+        "version": "Fycho's Insane",
+        "difficulty_rating": 3.73472,
+        "bpm": 125,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 187595, "artist": "Petit Rabbit's", "title": "Nichijou Decoration" }
+    },
+    {
+      "id": 5591383781,
+      "pp": 93.9725,
+      "accuracy": 0.966667,
+      "mods": [{ "acronym": "DT" }, { "acronym": "HD" }, { "acronym": "CL" }],
+      "ended_at": "2025-10-12T22:27:25Z",
+      "beatmap": {
+        "id": 1065901,
+        "version": "Leaf's Insane",
+        "difficulty_rating": 3.16043,
+        "bpm": 70,
+        "total_length": 89
+      },
+      "beatmapset": { "id": 488396, "artist": "EMILIA (CV: Rie Takahashi)", "title": "Stay Alive" }
+    },
+    {
+      "id": 5592186347,
+      "pp": 93.7745,
+      "accuracy": 0.978239,
+      "mods": [{ "acronym": "CL" }],
+      "ended_at": "2025-10-13T03:50:35Z",
+      "beatmap": {
+        "id": 968739,
+        "version": "Sotarks' Insane",
+        "difficulty_rating": 4.87925,
+        "bpm": 170,
+        "total_length": 89
+      },
+      "beatmapset": {
+        "id": 420458,
+        "artist": "Diana Garnet",
+        "title": "Spinning World (Anime Ver.)"
+      }
+    }
+  ],
+  "attributes": {
+    "1063623:DT,HD,CL": {
+      "star_rating": 5.3244099617004395,
+      "aim_difficulty": 2.7375400066375732,
+      "speed_difficulty": 2.2381598949432373
+    },
+    "449484:DT,HD,CL": {
+      "star_rating": 5.335020065307617,
+      "aim_difficulty": 3.0094399452209473,
+      "speed_difficulty": 1.7016500234603882
+    },
+    "578505:DT,HD,CL": {
+      "star_rating": 4.953619956970215,
+      "aim_difficulty": 2.7484099864959717,
+      "speed_difficulty": 1.7137099504470825
+    },
+    "1006382:NC,SD,HD,CL": {
+      "star_rating": 4.839509963989258,
+      "aim_difficulty": 2.651279926300049,
+      "speed_difficulty": 1.6694799661636353
+    },
+    "1492011:DT,CL": {
+      "star_rating": 5.094029903411865,
+      "aim_difficulty": 3.0035901069641113,
+      "speed_difficulty": 1.3626699447631836
+    },
+    "1236756:DT,HD,CL": {
+      "star_rating": 4.862269878387451,
+      "aim_difficulty": 2.6644699573516846,
+      "speed_difficulty": 1.5203700065612793
+    },
+    "500753:DT,HD,CL": {
+      "star_rating": 5.411719799041748,
+      "aim_difficulty": 2.9032399654388428,
+      "speed_difficulty": 1.9973200559616089
+    },
+    "1935636:DT,HD,CL": {
+      "star_rating": 5.299890041351318,
+      "aim_difficulty": 2.9492599964141846,
+      "speed_difficulty": 1.8055100440979004
+    },
+    "112218:DT,HD,CL": {
+      "star_rating": 5.190390110015869,
+      "aim_difficulty": 2.898900032043457,
+      "speed_difficulty": 1.5810600519180298
+    },
+    "761802:NC,SD,HD,CL": {
+      "star_rating": 4.636499881744385,
+      "aim_difficulty": 2.544110059738159,
+      "speed_difficulty": 1.4647300243377686
+    },
+    "2145933:DT,HD,CL": {
+      "star_rating": 4.5152201652526855,
+      "aim_difficulty": 2.5679900646209717,
+      "speed_difficulty": 1.2625900506973267
+    },
+    "710169:DT,HD,CL": {
+      "star_rating": 5.142119884490967,
+      "aim_difficulty": 2.8438899517059326,
+      "speed_difficulty": 1.763700008392334
+    },
+    "1269592:CL": {
+      "star_rating": 4.83188009262085,
+      "aim_difficulty": 2.465980052947998,
+      "speed_difficulty": 2.2746400833129883
+    },
+    "351796:DT,HD,CL": {
+      "star_rating": 5.160220146179199,
+      "aim_difficulty": 2.749000072479248,
+      "speed_difficulty": 1.967079997062683
+    },
+    "3393469:DT,HD,CL": {
+      "star_rating": 5.01954984664917,
+      "aim_difficulty": 2.5850799083709717,
+      "speed_difficulty": 2.164180040359497
+    },
+    "423986:DT,HD,CL": {
+      "star_rating": 4.724760055541992,
+      "aim_difficulty": 2.560460090637207,
+      "speed_difficulty": 1.6034899950027466
+    },
+    "297345:DT,HD,CL": {
+      "star_rating": 5.025660037994385,
+      "aim_difficulty": 2.7985899448394775,
+      "speed_difficulty": 1.619570016860962
+    },
+    "203993:DT,HD,CL": {
+      "star_rating": 5.29695987701416,
+      "aim_difficulty": 2.82423996925354,
+      "speed_difficulty": 2.0871899127960205
+    },
+    "748977:DT,HD,CL": {
+      "star_rating": 5.3412699699401855,
+      "aim_difficulty": 2.8199400901794434,
+      "speed_difficulty": 2.015700101852417
+    },
+    "1933871:DT,HD,CL": {
+      "star_rating": 4.7510600090026855,
+      "aim_difficulty": 2.54899001121521,
+      "speed_difficulty": 1.7726199626922607
+    },
+    "1402715:DT,HD,CL": {
+      "star_rating": 4.0288801193237305,
+      "aim_difficulty": 2.2895400524139404,
+      "speed_difficulty": 1.182170033454895
+    },
+    "1007353:DT,HD,CL": {
+      "star_rating": 4.765550136566162,
+      "aim_difficulty": 2.4553799629211426,
+      "speed_difficulty": 1.9463399648666382
+    },
+    "378131:DT,HD,CL": {
+      "star_rating": 4.879459857940674,
+      "aim_difficulty": 2.713020086288452,
+      "speed_difficulty": 1.679110050201416
+    },
+    "447506:DT,HD,CL": {
+      "star_rating": 5.157529830932617,
+      "aim_difficulty": 2.7165799140930176,
+      "speed_difficulty": 2.064310073852539
+    },
+    "2913380:DT,HD,CL": {
+      "star_rating": 4.58105993270874,
+      "aim_difficulty": 2.504470109939575,
+      "speed_difficulty": 1.4360899925231934
+    },
+    "148316:DT,HD,CL": {
+      "star_rating": 5.249959945678711,
+      "aim_difficulty": 2.7578699588775635,
+      "speed_difficulty": 2.07027006149292
+    },
+    "722238:DT,CL": {
+      "star_rating": 5.314670085906982,
+      "aim_difficulty": 3.1562299728393555,
+      "speed_difficulty": 1.34784996509552
+    },
+    "1036133:DT,HD,CL": {
+      "star_rating": 4.456160068511963,
+      "aim_difficulty": 2.4039499759674072,
+      "speed_difficulty": 1.6174099445343018
+    },
+    "616929:": {
+      "star_rating": 4.452499866485596,
+      "aim_difficulty": 2.5077500343322754,
+      "speed_difficulty": 1.6753599643707275
+    },
+    "983102:": {
+      "star_rating": 5.117030143737793,
+      "aim_difficulty": 2.9556000232696533,
+      "speed_difficulty": 1.7081700563430786
+    },
+    "1649990:CL": {
+      "star_rating": 4.844170093536377,
+      "aim_difficulty": 2.3763198852539062,
+      "speed_difficulty": 2.3795599937438965
+    },
+    "938044:DT,CL": {
+      "star_rating": 4.871099948883057,
+      "aim_difficulty": 2.8012099266052246,
+      "speed_difficulty": 1.6672899723052979
+    },
+    "339058:DT,CL": {
+      "star_rating": 4.673270225524902,
+      "aim_difficulty": 2.7163400650024414,
+      "speed_difficulty": 1.5173300504684448
+    },
+    "1098042:DT,HD,CL": {
+      "star_rating": 4.488329887390137,
+      "aim_difficulty": 2.541100025177002,
+      "speed_difficulty": 1.3504600524902344
+    },
+    "266685:DT,CL": {
+      "star_rating": 5.211359977722168,
+      "aim_difficulty": 2.9379100799560547,
+      "speed_difficulty": 1.9536000490188599
+    },
+    "727998:DT,CL": {
+      "star_rating": 5.391769886016846,
+      "aim_difficulty": 3.023669958114624,
+      "speed_difficulty": 2.0706799030303955
+    },
+    "394141:CL": {
+      "star_rating": 5.248010158538818,
+      "aim_difficulty": 2.764240026473999,
+      "speed_difficulty": 2.3547399044036865
+    },
+    "2461086:CL": {
+      "star_rating": 5.060840129852295,
+      "aim_difficulty": 2.953900098800659,
+      "speed_difficulty": 1.6009000539779663
+    },
+    "1182214:DT": {
+      "star_rating": 4.17209005355835,
+      "aim_difficulty": 2.4455699920654297,
+      "speed_difficulty": 1.2711199522018433
+    },
+    "705378:NC,SD,HD,CL": {
+      "star_rating": 4.55456018447876,
+      "aim_difficulty": 2.5002200603485107,
+      "speed_difficulty": 1.5770299434661865
+    },
+    "290581:": {
+      "star_rating": 5.072189807891846,
+      "aim_difficulty": 2.8060200214385986,
+      "speed_difficulty": 1.9971200227737427
+    },
+    "233920:DT,HD,CL": {
+      "star_rating": 5.034279823303223,
+      "aim_difficulty": 2.55964994430542,
+      "speed_difficulty": 2.178459882736206
+    },
+    "697225:DT,CL": {
+      "star_rating": 4.235360145568848,
+      "aim_difficulty": 2.2933499813079834,
+      "speed_difficulty": 1.798359990119934
+    },
+    "1031937:DT": {
+      "star_rating": 4.756460189819336,
+      "aim_difficulty": 2.7306199073791504,
+      "speed_difficulty": 1.6052700281143188
+    },
+    "357602:DT,HD,CL": {
+      "star_rating": 5.451869964599609,
+      "aim_difficulty": 2.972990036010742,
+      "speed_difficulty": 1.8797600269317627
+    },
+    "407314:CL": {
+      "star_rating": 4.86122989654541,
+      "aim_difficulty": 2.539400100708008,
+      "speed_difficulty": 2.1954801082611084
+    },
+    "1070793:DT,HD,CL": {
+      "star_rating": 4.1923699378967285,
+      "aim_difficulty": 2.3213400840759277,
+      "speed_difficulty": 1.2383699417114258
+    },
+    "142622:DT,HD,CL": {
+      "star_rating": 5.287330150604248,
+      "aim_difficulty": 2.7167398929595947,
+      "speed_difficulty": 2.2046000957489014
+    },
+    "1491266:DT,HD,CL": {
+      "star_rating": 4.7794599533081055,
+      "aim_difficulty": 2.3684799671173096,
+      "speed_difficulty": 1.9755100011825562
+    },
+    "1149864:DT,CL": {
+      "star_rating": 4.053999900817871,
+      "aim_difficulty": 2.3470499515533447,
+      "speed_difficulty": 1.3586100339889526
+    }
+  }
+}
