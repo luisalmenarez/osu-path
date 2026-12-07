@@ -18,8 +18,8 @@ export async function GET(_request: Request, { params }: RouteContext<'/u/[usern
   }
   const name = cardFileName(result.player.username);
   return renderPlayerCard('card', result, {
-    // pp and ranks change with each play: an hour is fresh enough, and the CDN keeps it.
-    'cache-control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+    // Like the player's data (src/lib/osu-api/server.ts): 15 minutes, here and in the CDN.
+    'cache-control': 'public, max-age=900, s-maxage=900, stale-while-revalidate=900',
     'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(name)}`,
   });
 }

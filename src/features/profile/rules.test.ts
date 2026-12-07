@@ -10,6 +10,7 @@ import {
   radarAxes,
   SCALES,
   spanOnScale,
+  starEstimator,
   toPlay,
   weightedPercentile,
 } from './rules';
@@ -19,6 +20,7 @@ const play = (mods: string[], extra: Partial<Play> = {}): Play => ({
   mods,
   bpm: 200,
   length: 90,
+  baseStars: 3.5,
   attributes: { stars: 5, aim: 3, speed: 1 },
   ...extra,
 });
@@ -43,12 +45,25 @@ describe('buildProfile', () => {
     expect(buildProfile([play(['DT']), play(['HT']), play([])]).style.label).toBe('Mixto');
   });
 
-  it('speeds up BPM and shortens length with DT or NC, and skips plays without attributes', () => {
+  it('speeds up BPM and shortens length with DT or NC, and estimates stars without attributes', () => {
     const profile = buildProfile([play(['DT']), play(['NC'], { attributes: null })]);
     expect(profile.comfort.bpm).toEqual({ low: 300, high: 300 });
     expect(profile.comfort.length).toEqual({ low: 60, high: 60 });
     expect(profile.comfort.stars).toEqual({ low: 5, high: 5 });
     expect(profile.aimShare).toBe(0.75);
+  });
+
+  it("estimates stars from the player's own ratio for those mods, or leaves the play out", () => {
+    const rated = [
+      play(['DT'], { baseStars: 3.5, attributes: { stars: 5, aim: 3, speed: 1 } }),
+      play(['DT', 'HD'], { baseStars: 4, attributes: { stars: 6, aim: 3, speed: 1 } }),
+    ];
+    const starsOf = starEstimator(rated);
+    // DT's ratios are 1.43 and 1.5: their median, 1.46, times the base stars.
+    expect(starsOf(play(['NC'], { baseStars: 4, attributes: null }))).toBeCloseTo(5.857, 3);
+    expect(starsOf(play(['HD'], { baseStars: 4.2, attributes: null }))).toBe(4.2);
+    expect(starsOf(play(['HR'], { baseStars: 4.2, attributes: null }))).toBeNull();
+    expect(starsOf(rated[0]!)).toBe(5);
   });
 
   it('computes the real profile of AlmeisZ', () => {

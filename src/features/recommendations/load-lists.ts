@@ -3,7 +3,7 @@ import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
 import {
   collectCandidates,
   nearbyPlayerIds,
-  nearbyRankingPages,
+  nearbyRankingPage,
   type PlayerContext,
   polishList,
   ppToBeat,
@@ -60,13 +60,11 @@ async function playedSets(api: OsuApi, userId: number): Promise<Set<number>> {
 }
 
 async function nearbyTops(api: OsuApi, countryCode: string, countryRank: number) {
-  const pages = nearbyRankingPages(countryRank);
-  const rankings = await Promise.all(pages.map((page) => api.getCountryRanking(countryCode, page)));
+  const page = nearbyRankingPage(countryRank);
+  const ranking = await api.getCountryRanking(countryCode, page);
   const ids = nearbyPlayerIds(
-    pages.map((page, index) => ({
-      page,
-      userIds: rankings[index]?.players.map((entry) => entry.user.id) ?? [],
-    })),
+    page,
+    ranking.players.map((entry) => entry.user.id),
     countryRank,
   );
   return inBatches(ids, (id) => api.getNearbyBestScores(id));

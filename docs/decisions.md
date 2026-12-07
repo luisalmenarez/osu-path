@@ -10,6 +10,71 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 011 · 60 llamadas a osu! por perfil en frío, a 60 por minuto, y datos del jugador cada 15 minutos; reemplaza en parte a 005, 006 y 007 (dic 2026)
+
+**Contexto.** Un perfil en frío de AlmeisZ, con la API real, hacía 155 llamadas en 19 s (perfil en
+6,8 s):
+
+| Tipo                                         | Llamadas |
+| -------------------------------------------- | -------- |
+| Token                                        | 1        |
+| Usuario                                      | 1        |
+| Tops (el suyo y 40 cercanos)                 | 41       |
+| Ranking del país                             | 2        |
+| Más jugados                                  | 10       |
+| Atributos (50 del perfil y 50 de las listas) | 100      |
+
+osu! pide unas 60 por minuto. Los atributos y los "más jugados" de la API traen como máximo 100
+por página, y ningún campo del score trae las estrellas con mods. Medí con
+`bun run osu:calls <usuario>` contra la API real, y comparé variantes con las respuestas guardadas
+de AlmeisZ, SCT_WyZN y WakaWakaEP.
+
+**Decisión.**
+
+- **Presupuesto de 60 llamadas por perfil en frío** (con el token): usuario 1, top 1, ranking 1,
+  más jugados hasta 10, atributos del perfil 10, tops cercanos 10 y atributos de las listas 26.
+- **Ranking en una llamada:** se lee solo la página del jugador justo encima. Si esa página tiene
+  menos de 10 jugadores por encima, se lee la anterior y se toman sus últimos 10, que quedan unos
+  puestos más arriba.
+- **Perfil:**
+  - Atributos solo para las 10 mejores plays. Dan la proporción de aim y speed, y enseñan a estimar
+    las estrellas de las plays 11 a 50.
+  - La estimación usa, por cada combinación de mods que cambian estrellas (DT/NC, HT, HR, EZ y FL),
+    la mediana de la relación entre estrellas con mods y estrellas base de las plays del jugador.
+    Sin esos mods, las estrellas base son exactas. Sin una play de la cual aprender esa relación,
+    la play queda fuera.
+  - Resultado: el rango de estrellas de AlmeisZ y WakaWakaEP cambia menos de 0,01★; el de SCT_WyZN,
+    unos 0,1★. La proporción de aim se mueve hasta 1,3 puntos.
+- **Listas:**
+  - 10 jugadores cercanos en vez de 40, y 26 candidatos con atributos (9 para tu estilo y 8 para
+    pulir; los demás para robar) en vez de 50.
+  - La preselección estima las estrellas con DT con 1,44, la mediana de 377 candidatos (el 80 %
+    entre 1,39 y 1,48), y con un margen de 0,25★ en vez de 0,5★. Así se gastan menos atributos en
+    mapas que después no entran.
+  - Los "más jugados" siguen en 10 páginas: con 5, "Robar pp" de AlmeisZ recomendaba 10 sets que ya
+    había jugado.
+- **Ritmo:** todo pasa por un limitador del cliente (`src/lib/osu-api/rate-limit.ts`): como máximo
+  60 llamadas en cualquier ventana de 60 s, incluidos el token y los reintentos, por orden de
+  llegada. Hay uno por cliente: en la app, uno por instancia del servidor; los scripts de Bun
+  también lo usan.
+- **Frescura:**
+  - El usuario y su top se guardan 15 minutos (`unstable_cache`). Antes el usuario no se guardaba y
+    el top solo duraba la petición.
+  - Lo caro sigue igual: atributos 7 días; tops cercanos, más jugados y ranking, 1 día.
+  - La carta en PNG baja su caché del CDN a 15 minutos.
+
+**Consecuencia.**
+
+- AlmeisZ en frío: 60 llamadas, el perfil en 2,0 s y con las listas en 7,9 s. Un segundo perfil
+  en frío dentro del mismo minuto espera al limitador.
+- Las listas salen más cortas y con otros mapas, porque hay menos candidatos medidos:
+  - AlmeisZ: estilo 11 → 7, pulir 6 → 5 y robar 20 → 17.
+  - SCT_WyZN: estilo 20 → 12, pulir 4 → 0 y robar 20 → 19.
+  - WakaWakaEP: estilo 16 → 7, pulir 14 → 10 y robar 20 → 10.
+- "Para pulir" gasta la mayoría de sus 8 atributos en mapas que no piden más de la habilidad: no
+  hay un dato del beatmap que prediga la proporción de speed (la correlación con BPM, notas por
+  segundo, sliders o AR es de 0,17 o menos). osu!path 012 cambia esa regla.
+
 ## osu!path 010 · Carta del jugador como imagen con next/og, junto a su página (dic 2026)
 
 **Contexto.** Cada jugador tiene que poder descargar y compartir su carta como imagen

@@ -6,21 +6,24 @@ import { cache } from 'react';
 import { env } from '@/lib/env';
 
 import type { OsuApi } from './api';
-import { createOsuClient } from './client';
+import { createOsuClient, type UserLookup } from './client';
 import { mockFetch } from './mock-fetch';
 
 /*
  * The osu! API for the app's loaders, with Next's data cache keyed by the arguments, never by the
- * token (docs/decisions.md, osu!path 005). The client is one per server instance, so its token
+ * token (docs/decisions.md, osu!path 005 and 011). The client is one per server instance, so its token
  * serves every request until it expires.
  */
 
 const DAY_SECONDS = 86_400;
+const MINUTE_SECONDS = 60;
 const TIMEOUT_MS = 10_000;
 
 const client = createOsuClient({
   clientId: env.OSU_CLIENT_ID,
   clientSecret: env.OSU_CLIENT_SECRET,
+  // The snapshot never reaches osu!: no pace to keep.
+  rateLimit: env.OSU_API_MOCK ? null : undefined,
   fetch: env.OSU_API_MOCK
     ? mockFetch
     : (input, init) =>
@@ -29,12 +32,16 @@ const client = createOsuClient({
 
 // The snapshot and the real API never share an entry.
 const source = env.OSU_API_MOCK ? 'mock' : 'live';
-const forDays = (name: string, days: number) => ({
+const forSeconds = (name: string, seconds: number) => ({
   keyParts: [`osu:${name}`, source],
-  options: { revalidate: days * DAY_SECONDS },
+  options: { revalidate: seconds },
 });
+const forDays = (name: string, days: number) => forSeconds(name, days * DAY_SECONDS);
 
 const cached = {
+  // The player's own data: fresh enough after a play, without asking osu! on every visit.
+  user: forSeconds('user', 15 * MINUTE_SECONDS),
+  ownBest: forSeconds('own-best', 15 * MINUTE_SECONDS),
   best: forDays('best', 1),
   mostPlayed: forDays('most-played', 1),
   ranking: forDays('ranking', 1),
@@ -42,10 +49,20 @@ const cached = {
 };
 
 export const osu: OsuApi = {
-  /** Never cached: pp and ranks change with every play. */
-  getUser: client.getUser,
-  /** The player's own top, fresh, and fetched once per request for the profile and the lists. */
-  getBestScores: cache((userId: number) => client.getBestScores(userId)),
+  /** pp and ranks change with every play: kept 15 minutes. */
+  getUser: unstable_cache(
+    (lookup: UserLookup) => client.getUser(lookup),
+    cached.user.keyParts,
+    cached.user.options,
+  ),
+  /** The player's own top: kept 15 minutes, and asked once per request (profile and lists). */
+  getBestScores: cache(
+    unstable_cache(
+      (userId: number) => client.getBestScores(userId),
+      cached.ownBest.keyParts,
+      cached.ownBest.options,
+    ),
+  ),
   /** Another player's top, kept a day. */
   getNearbyBestScores: unstable_cache(
     (userId: number) => client.getBestScores(userId),
