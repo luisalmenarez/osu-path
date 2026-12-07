@@ -15,7 +15,7 @@ export type Side = 'first' | 'second';
 
 const eyebrow = 'text-xs font-extrabold tracking-[.08em] text-muted-foreground uppercase';
 const rise = (delay: number): CSSProperties => ({ animationDelay: `${delay}s` });
-/** Pink for the first player ("you"), cyan for the second, everywhere on the page. */
+/** Pink for the first player, cyan for the second, everywhere on the page. */
 export const TONE = {
   first: {
     text: 'text-primary',
@@ -84,7 +84,7 @@ function SideCard({ side, result, messages }: { side: Side; result: Ok; messages
         />
         <div className={cn('flex min-w-0 flex-col gap-1.5', mirrored && 'md:items-end')}>
           <span className={cn(eyebrow, tone.text)}>
-            {mirrored ? t.compare.rival : t.compare.you}
+            {`${t.player.globalRank} ${f.rank(player.global_rank)}`}
           </span>
           <h2 className='m-0 text-[30px] leading-none font-bold break-words'>
             <Link

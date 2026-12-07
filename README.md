@@ -33,8 +33,8 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   - **Robar pp:** dan más que tu play #50, y salen del top de los jugadores justo encima de ti en
     el ranking de tu país.
 - **Tu carta de jugador**, para descargar o compartir.
-- **Compararte con otro jugador** (`/comparar/tú/otro`): las dos cartas enfrentadas, el radar de
-  los dos, en qué eje le ganas o le pierdes y los mapas de su top que tú no has jugado.
+- **Comparar a dos jugadores** (`/comparar/a/b`): las dos cartas enfrentadas, el radar de los
+  dos, en qué eje gana cada uno y los mapas del top del segundo que el primero no ha jugado.
 
 | Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
 | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
@@ -50,7 +50,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    descarta los sets que ya jugaste y mide la dificultad con mods de los candidatos.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-018). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+019). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
 ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local

@@ -174,7 +174,7 @@ export function CompareView({
                       </span>
                     </div>
                     <p className='m-0 text-[17px] leading-snug font-bold'>
-                      {t.compare.gap(gap, f)}
+                      {t.compare.gap(gap, f, a, b)}
                     </p>
                   </div>
                 </li>

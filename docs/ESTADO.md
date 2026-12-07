@@ -143,6 +143,9 @@
   - Imagen Open Graph con las dos cartas y "vs".
   - Una comparación en frío: 35 llamadas y unos 7,7 s (`bun run osu:calls <a> --vs <b>`).
   - SCT_WyZN entra al snapshot del modo mock (`bun run osu:snapshot --rival SCT_WyZN`).
+- **Comparación con frases neutras** (ADR osu!path 019): las diferencias, la lista de mapas y la
+  imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
+  BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
 
 ## Sigue
 
