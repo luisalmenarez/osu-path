@@ -12,3 +12,12 @@
 # Remove an entry as soon as `bun run audit` stops reporting it (Dependabot
 # bumps the parent package). A new high or critical advisory fails CI until it
 # is fixed or justified here.
+
+# eslint / shadcn / prisma CLI -> cross-spawn@7.0.6 (dev and CI only): not in any
+# .next/**/*.nft.json after `next build`, checked 2026-12-06
+GHSA-ghv9-86vm-4v8m
+GHSA-m6qr-m48x-3xhh
+GHSA-w3gc-668g-rf8f
+# prisma -> @prisma/config -> effect@3.20.0 (CLI and migrations only): not in any
+# .next/**/*.nft.json after `next build`, checked 2026-12-06
+GHSA-7589-6fvf-x4pw
