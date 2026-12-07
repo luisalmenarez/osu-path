@@ -1,6 +1,5 @@
 import { CloudOff, Users } from 'lucide-react';
 
-import type { MapCardData } from '@/components/shared/MapCard';
 import { StateTile } from '@/components/shared/StateTile';
 import { mapPath } from '@/config/routes';
 import type { ListsInput } from '@/features/recommendations/load-lists';
@@ -15,6 +14,7 @@ import {
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { localePath } from '@/lib/i18n/locales';
 
+import type { MapCardData } from './MapCard';
 import { MapListsTabs, type TabList } from './MapListsTabs';
 
 /** A map as its card shows it, written in the page's language. */
@@ -75,6 +75,12 @@ export async function MapLists({
         tablist: t.lists.tablist,
         empty: t.lists.empty,
         copy: { copy: t.lists.copy, copied: t.lists.copied, failed: t.lists.copyFailed },
+        download: {
+          source: t.download.source,
+          phone: t.download.phone,
+          terminal: t.download.terminal,
+          terminalText: t.download.terminalText,
+        },
       }}
       lists={[
         tab('estilo', lists.style, () => undefined),
@@ -85,13 +91,21 @@ export async function MapLists({
   );
 }
 
-/** While the lists are computed: the profile is already on screen. */
-export function MapListsSkeleton({ messages: { t } }: { messages: Messages }) {
+/** While the lists are computed: the profile is already on screen. The comparison's maps too. */
+export function MapListsSkeleton({
+  messages: { t },
+  title = t.lists.title,
+  text = t.lists.loading,
+}: {
+  messages: Messages;
+  title?: string;
+  text?: string;
+}) {
   return (
-    <section aria-busy aria-label={t.lists.title} className='flex flex-col gap-5'>
-      <h2 className='m-0 text-[30px] font-semibold'>{t.lists.title}</h2>
+    <section aria-busy aria-label={title} className='flex flex-col gap-5'>
+      <h2 className='m-0 text-[30px] font-semibold'>{title}</h2>
       <p role='status' className='m-0 text-muted-foreground'>
-        {t.lists.loading}
+        {text}
       </p>
       <div className='grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5'>
         {['first', 'second', 'third'].map((slot) => (

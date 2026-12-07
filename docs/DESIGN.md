@@ -50,6 +50,7 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 | `grade-gold`          | `#8A5A00`                                    | `#FFCF5C`                               | Rango SS y S                           |
 | `grade-silver`        | `#5A6272`                                    | `#D9DEE8`                               | Rango SS y S con HD (plateado)         |
 | `grade-a` … `grade-d` | `#0F7440` `#1D5CA3` `#6B3CC0` `#B3202B`      | `#5FE3A1` `#7CC2FF` `#C9A8FF` `#FF8F8F` | Rangos A, B, C y D                     |
+| `grade-ink`           | `#FFFFFF`                                    | `#140F1F`                               | Letras de la insignia de rango rellena |
 | `glow-primary`        | `rgba(214,36,111,.28)`                       | `rgba(255,94,168,.5)`                   | Glow rosado                            |
 | `glow-highlight`      | `rgba(14,124,153,.22)`                       | `rgba(61,214,245,.35)`                  | Glow cian                              |
 | `ambient-primary`     | `rgba(255,94,168,.18)`                       | `rgba(255,94,168,.2)`                   | Luz de ambiente rosada                 |
@@ -61,6 +62,13 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
 **Reglas:** el rosado es la acción y el pp; el cian, el segundo acento. El arte de las portadas es
 oscuro en los dos temas, como las portadas que reemplaza. Ningún color va suelto en un componente:
 ESLint lo rechaza.
+
+## Comparación
+
+En `/comparar/[a]/[b]` el primer jugador ("tú") es rosado y el segundo cian en todo: borde y glow
+de su carta, polígono del radar, barras de los rangos y valores. Las cartas se enfrentan (la del
+segundo en espejo desde `md`) con un medallón "vs" en `bg-brand` y el anillo de aproximación del
+logo. La diferencia de cada eje lleva una flecha en el color de quien tiene más. Sin tokens nuevos.
 
 ## Catálogo de mapas (`/mapas`)
 

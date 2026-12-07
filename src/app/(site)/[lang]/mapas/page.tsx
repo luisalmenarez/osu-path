@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
-import { MapCard } from '@/components/shared/MapCard';
 import { StateTile } from '@/components/shared/StateTile';
 import { mapPath, PLAYER_COOKIE, ROUTES } from '@/config/routes';
 import { MapFilters } from '@/features/maps/components/MapFilters';
@@ -26,6 +25,7 @@ import {
 } from '@/features/maps/schema';
 import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerQuerySchema } from '@/features/profile/schema';
+import { MapCard } from '@/features/recommendations/components/MapCard';
 import { duration } from '@/lib/format';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
 import { DEFAULT_LOCALE, isLocale, type Locale, localePath, LOCALES } from '@/lib/i18n/locales';
@@ -211,7 +211,7 @@ export default async function MapsPage({ params, searchParams }: PageProps<'/[la
                 {found?.maps.map((m, index) => (
                   <li
                     key={`${m.beatmapId}:${m.mods}`}
-                    className='flex animate-rise flex-col [&>a]:flex-1'
+                    className='flex animate-rise flex-col [&>div]:flex-1'
                     style={{ animationDelay: `${Math.min(index % 48, 8) * 0.04}s` }}
                   >
                     <MapCard map={card(m)} index={index} />

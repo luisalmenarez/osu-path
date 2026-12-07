@@ -1,13 +1,15 @@
 'use client';
 
+import { ChevronDown, SquareTerminal } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import type { KeyboardEvent } from 'react';
 
-import { MapCard, type MapCardData } from '@/components/shared/MapCard';
 import type { ListName } from '@/features/recommendations/rules';
 import { cn } from '@/lib/utils';
 
 import { CopyCommand } from './CopyCommand';
+import { DownloadAll } from './DownloadAll';
+import { MapCard, type MapCardData } from './MapCard';
 
 export type TabList = {
   name: ListName;
@@ -35,6 +37,7 @@ export function MapListsTabs({
     tablist: string;
     empty: string;
     copy: { copy: string; copied: string; failed: string };
+    download: { source: string; phone: string; terminal: string; terminalText: string };
   };
 }) {
   const params = useSearchParams();
@@ -106,12 +109,19 @@ export function MapListsTabs({
         tabIndex={0}
         className='flex flex-col gap-5 rounded-tile focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
       >
-        <div className='flex flex-wrap items-center justify-between gap-4'>
-          <p className='m-0 max-w-[640px] text-base leading-[1.45] text-muted-foreground'>
-            {current.sentence}
-          </p>
-          <CopyCommand command={current.command} labels={labels.copy} />
-        </div>
+        <p className='m-0 max-w-[640px] text-base leading-[1.45] text-muted-foreground'>
+          {current.sentence}
+        </p>
+        {current.maps.length > 0 ? (
+          <div className='flex flex-col gap-2'>
+            {/* A new queue per list: leaving the tab cancels the one running. */}
+            <DownloadAll key={current.name} maps={current.maps} />
+            <p className='m-0 max-w-[720px] text-sm leading-[1.45] text-muted-foreground'>
+              {labels.download.source}
+              <span className='sm:hidden'> {labels.download.phone}</span>
+            </p>
+          </div>
+        ) : null}
         {current.maps.length === 0 ? (
           <p className='tile m-0 px-6 py-10 text-center text-muted-foreground'>{labels.empty}</p>
         ) : (
@@ -122,7 +132,7 @@ export function MapListsTabs({
             {current.maps.map((map, index) => (
               <li
                 key={map.key}
-                className='flex animate-rise flex-col [&>a]:flex-1'
+                className='flex animate-rise flex-col [&>div]:flex-1'
                 style={{ animationDelay: `${Math.min(index, 8) * 0.04}s` }}
               >
                 <MapCard map={map} index={index} />
@@ -130,6 +140,22 @@ export function MapListsTabs({
             ))}
           </ul>
         )}
+        <details className='group'>
+          <summary className='inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full text-[15px] font-bold text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden'>
+            <SquareTerminal aria-hidden className='size-4' />
+            {labels.download.terminal}
+            <ChevronDown
+              aria-hidden
+              className='size-4 group-open:rotate-180 motion-safe:transition-transform'
+            />
+          </summary>
+          <div className='flex flex-col gap-2.5 pt-2'>
+            <p className='m-0 max-w-[640px] text-sm text-muted-foreground'>
+              {labels.download.terminalText}
+            </p>
+            <CopyCommand command={current.command} labels={labels.copy} />
+          </div>
+        </details>
       </div>
     </section>
   );

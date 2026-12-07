@@ -7,6 +7,7 @@ import { radarAxes, type Range, spanOnScale } from '@/features/profile/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { SCALES } from '@/lib/skill-scales';
 
+import { CompareSearch } from './CompareSearch';
 import { NextStepLink } from './NextStepLink';
 import { PlayerCard } from './PlayerCard';
 import { SkillsRadar } from './SkillsRadar';
@@ -187,6 +188,7 @@ export function PlayerProfileView({
           </div>
         </div>
       </section>
+      <CompareSearch first={player.username} messages={messages} />
       <TopPlays plays={result.topPlays} now={result.readAt} messages={messages} />
     </>
   );

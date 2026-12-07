@@ -6,10 +6,6 @@ import type { ListSentence, PolishChip } from '@/lib/i18n/messages';
 import type { OsuScore } from '@/lib/osu-api/client';
 import { canonicalMods, speedRate } from '@/lib/osu-api/mods';
 
-/** Players right above the player in their country ranking whose tops are read, one call each. */
-export const NEARBY_PLAYERS = 15;
-/** Players per page of the API's country ranking. */
-export const RANKING_PAGE_SIZE = 50;
 /** Candidates that get attributes with their mods (one API call each), and how they're shared. */
 export const ATTRIBUTE_CANDIDATES = 41;
 const SLOTS = { style: 14, polish: 12 }; // "Robar pp" gets the rest
@@ -74,31 +70,6 @@ export type PlayerContext = {
 export type Candidate = ReturnType<typeof collectCandidates>[number];
 export type RatedCandidate = Candidate & { stars: number; aim: number; speed: number };
 export type Recommendation = ReturnType<typeof styleList>[number];
-
-/**
- * The one ranking page to read: the one holding the player right above, if it holds `count`
- * players above `countryRank`; otherwise the page before, whose last `count` are a few ranks
- * further up (fewer than `count`). One call instead of two.
- */
-export function nearbyRankingPage(countryRank: number, count = NEARBY_PLAYERS): number {
-  const page = Math.max(1, Math.ceil((countryRank - 1) / RANKING_PAGE_SIZE));
-  const above = countryRank - 1 - (page - 1) * RANKING_PAGE_SIZE;
-  return above >= count || page === 1 ? page : page - 1;
-}
-
-/** From that page (its user IDs in ranking order), the `count` closest above `countryRank`. */
-export function nearbyPlayerIds(
-  page: number,
-  userIds: number[],
-  countryRank: number,
-  count = NEARBY_PLAYERS,
-): number[] {
-  return userIds
-    .map((id, index) => ({ id, rank: (page - 1) * RANKING_PAGE_SIZE + index + 1 }))
-    .filter(({ rank }) => rank < countryRank)
-    .slice(-count)
-    .map(({ id }) => id);
-}
 
 /** The pp a new play has to beat to enter the top: the #50 play, or the last one in a short top. */
 export function ppToBeat(scores: OsuScore[]): number {
@@ -262,15 +233,19 @@ const offCenter = (value: number, range: Range | null) =>
     ? Math.abs(value - (range.low + range.high) / 2) / Math.max((range.high - range.low) / 2, 1e-9)
     : 0;
 
+/** How far a map is from the middle of the comfort ranges, stars counting double: 0 is dead center. */
+const fitOf =
+  ({ stars, bpm, length }: PlayerContext['comfort']) =>
+  (m: { stars: number; bpm: number; length: number }) =>
+    2 * offCenter(m.stars, stars) + offCenter(m.bpm, bpm) + offCenter(m.length, length);
+
 /**
  * "Para tu estilo": of the player's style and, with its mods, inside the three comfort ranges (with
  * their tolerance); the closest to the middle of the ranges first, stars counting double.
  */
 export function styleList(rated: RatedCandidate[], player: PlayerContext) {
-  const { stars, bpm, length } = player.comfort;
   const zone = zoneOf(player.comfort);
-  const fit = (m: RatedCandidate) =>
-    2 * offCenter(m.stars, stars) + offCenter(m.bpm, bpm) + offCenter(m.length, length);
+  const fit = fitOf(player.comfort);
   const maps = rated
     .filter((m) => fitsStyle(m.mods, player.style))
     .filter((m) => within(m.stars, zone.stars) && within(m.bpm, zone.bpm))
@@ -388,3 +363,48 @@ export function listSentence(
     values: { nearby: player.nearby, ppToBeat: player.ppToBeat, reach: STEAL_REACH },
   };
 }
+
+/** A play of the chosen player's top, as their profile lists it: stars with mods, BPM and length without. */
+export type RivalPlay = {
+  id: number;
+  beatmapId: number;
+  setId: number;
+  title: string;
+  version: string;
+  mods: string[];
+  stars: number;
+  pp: number | null;
+  bpm: number;
+  length: number;
+};
+
+/**
+ * "Mapas de [b] que tú no has jugado", like "Robar pp" from a player of one's choosing: the plays of
+ * their top whose set the player hasn't played, the closest to the middle of the player's comfort
+ * ranges first (the fit of "Para tu estilo"), one per set. Nothing is left out for being far: the
+ * order says how well it fits. `position` is its place in their top.
+ */
+export function rivalList(
+  plays: RivalPlay[],
+  playedSets: Set<number>,
+  comfort: PlayerContext['comfort'],
+) {
+  const fit = fitOf(comfort);
+  const maps = plays
+    .map((play, index) => {
+      const mods = canonicalMods(play.mods);
+      return {
+        ...play,
+        mods,
+        key: `${play.beatmapId}:${mods.join('')}`,
+        position: index + 1,
+        bpm: play.bpm * speedRate(mods),
+        length: play.length / speedRate(mods),
+      };
+    })
+    .filter((map) => !playedSets.has(map.setId) && map.pp !== null)
+    .sort((a, b) => fit(a) - fit(b));
+  return onePerSet(maps).slice(0, LIST_SIZE);
+}
+
+export type RivalMap = ReturnType<typeof rivalList>[number];

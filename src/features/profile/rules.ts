@@ -2,7 +2,7 @@
  * The player's profile from their top 100, each play weighted like pp: 0.95^position
  * (docs/decisions.md, osu!path 002).
  */
-import type { NextStep } from '@/lib/i18n/messages';
+import type { AxisGap, NextStep } from '@/lib/i18n/messages';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import { onScale, type Scale, SCALES } from '@/lib/skill-scales';
 
@@ -275,4 +275,54 @@ export function radarAxes(
     bpmValue: bpm,
     lengthValue: length,
   };
+}
+
+/**
+ * Another player's top read without attributes (from the cache "Robar pp" fills, no new calls):
+ * their style and the radar axes that don't need aim and speed. The accuracy is the top's,
+ * weighted like pp, so the player and the others compare on the same footing. Null without plays.
+ */
+export function topSummary(scores: OsuScore[]) {
+  if (scores.length === 0) return null;
+  const { style, comfort } = buildProfile(scores.map((score) => toPlay(score, null)));
+  const weights = scores.map((_, position) => weightOf(position));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const accuracy = (100 * scores.reduce((sum, s, i) => sum + s.accuracy * weights[i]!, 0)) / total;
+  const axes = radarAxes({ aimShare: null, comfort }, accuracy);
+  return {
+    style: style.kind,
+    accuracy,
+    bpm: axes.bpmValue,
+    length: axes.lengthValue,
+    axes: { accuracy: axes.accuracy, bpm: axes.bpm, stamina: axes.stamina },
+  };
+}
+
+/** How each axis's gap is rounded, as the sentence writes it: 0 after rounding is "the same". */
+const GAP_DIGITS = { aim: 0, speed: 0, accuracy: 1, bpm: 0, stamina: 0 } as const;
+
+/**
+ * The comparison's five gaps, the first player minus the second, in the radar's order: aim and
+ * speed in points of share, accuracy in points, BPM and stamina (the middle of the comfort range,
+ * in seconds) as they are. Rounded like the text, so a gap that reads 0 is 0.
+ */
+export function axisGaps(
+  first: { axes: ReturnType<typeof radarAxes>; accuracy: number },
+  second: { axes: ReturnType<typeof radarAxes>; accuracy: number },
+): AxisGap[] {
+  const raw = (side: typeof first) => ({
+    aim: side.axes.aim * 100,
+    speed: side.axes.speed * 100,
+    accuracy: side.accuracy,
+    bpm: side.axes.bpmValue,
+    stamina: side.axes.lengthValue,
+  });
+  const [a, b] = [raw(first), raw(second)];
+  return (Object.keys(GAP_DIGITS) as AxisGap['axis'][]).map((axis) => {
+    const [x, y] = [a[axis], b[axis]];
+    if (x === null || y === null) return { axis, diff: null };
+    const unit = 10 ** GAP_DIGITS[axis];
+    // + 0 turns a rounded -0 into 0.
+    return { axis, diff: Math.round((x - y) * unit) / unit + 0 };
+  });
 }

@@ -2,14 +2,16 @@
 export const ROUTES = {
   search: '/',
   player: '/u',
+  compare: '/comparar',
   maps: '/mapas',
 } as const;
 
-const under = (path: string, route: string) => path === route || path.startsWith(`${route}/`);
-
-/** The site's own pages, in every language: the search, the players and the maps. */
+/** The site's own pages, in every language: the search, the players, the comparisons and the maps. */
 export const isSitePath = (path: string) =>
-  path === ROUTES.search || under(path, ROUTES.player) || under(path, ROUTES.maps);
+  path === ROUTES.search ||
+  [ROUTES.player, ROUTES.compare, ROUTES.maps].some(
+    (route) => path === route || path.startsWith(`${route}/`),
+  );
 
 /** A player's profile page. */
 export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;
@@ -17,6 +19,13 @@ export const playerPath = (query: string) => `${ROUTES.player}/${encodeURICompon
 /** A player's card as a PNG, next to their page, in a language (?lang=en; Spanish by default). */
 export const playerCardPath = (query: string, lang = 'es') =>
   `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;
+
+/** Two players side by side: the first is "you". */
+export const comparePath = (first: string, second: string) =>
+  `${ROUTES.compare}/${encodeURIComponent(first)}/${encodeURIComponent(second)}`;
+
+/** A player's nearby players and goal, next to their page (the segment is the same in every language). */
+export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercanos`;
 
 /** A beatmap set's page in the catalog, opened on one difficulty and its mods ("" without). */
 export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>

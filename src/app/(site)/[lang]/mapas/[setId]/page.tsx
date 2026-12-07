@@ -11,6 +11,7 @@ import { MapRadar } from '@/features/maps/components/MapRadar';
 import { getMapSet } from '@/features/maps/maps-data';
 import { mapAxes, modList, setDifficulties } from '@/features/maps/rules';
 import { selectionSchema, setParamSchema } from '@/features/maps/schema';
+import { DownloadButton } from '@/features/recommendations/components/DownloadButton';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 import { cn } from '@/lib/utils';
@@ -127,16 +128,19 @@ export default async function MapPage({
               </p>
             ) : null}
           </div>
-          <a
-            href={osuLink(m.setId, m.beatmapId)}
-            className={cn(
-              'inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-[16px] font-extrabold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--glow-primary)]',
-              focus,
-            )}
-          >
-            {t.map.openInOsu}
-            <ExternalLink aria-hidden className='size-4' />
-          </a>
+          <div className='flex flex-wrap items-center gap-3'>
+            <DownloadButton setId={m.setId} title={m.title} className='min-h-12 px-5 text-[15px]' />
+            <a
+              href={osuLink(m.setId, m.beatmapId)}
+              className={cn(
+                'inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-[16px] font-extrabold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--glow-primary)]',
+                focus,
+              )}
+            >
+              {t.map.openInOsu}
+              <ExternalLink aria-hidden className='size-4' />
+            </a>
+          </div>
         </div>
       </section>
 

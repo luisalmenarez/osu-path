@@ -1,5 +1,5 @@
 import type { Format } from '@/lib/format';
-import type { ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
 
 /*
  * Every text of the site in Spanish (es-CO), the default language. en.ts has the same keys
@@ -242,6 +242,170 @@ export const es = {
       title: 'Aún no tenemos este mapa',
       text: 'osu!path guarda los mapas que mide al leer perfiles. Este todavía no ha salido en ninguno.',
     },
+  },
+  download: {
+    one: 'Descargar',
+    busy: 'Descargando…',
+    done: 'Descargado',
+    direct: 'Enlace directo',
+    all: (n: number) => `Descargar todos (${n})`,
+    allDone: 'Todos descargados',
+    warning:
+      'Tu navegador puede pedir permiso para descargar varios archivos: acéptalo para que sigan bajando.',
+    start: 'Empezar',
+    notNow: 'Ahora no',
+    cancel: 'Cancelar',
+    progress: (current: number, total: number) => `Descargando ${current} de ${total}`,
+    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
+      const done = `${canceled ? 'Cancelado' : 'Listo'}: ${saved} ${saved === 1 ? 'descargado' : 'descargados'}.`;
+      return failed > 0
+        ? `${done} ${failed} no ${failed === 1 ? 'se pudo' : 'se pudieron'}: prueba con el botón de su tarjeta.`
+        : done;
+    },
+    source:
+      'Los mapas vienen de mirrors de la comunidad. Con doble clic al .osz se abre en osu!. ¿Prefieres la fuente oficial? La tarjeta abre la página del mapa en osu!, donde lo descargas con tu sesión iniciada.',
+    phone: 'En el celular se descargan, pero los .osz se importan en osu! de computador.',
+    terminal: '¿Usas la terminal?',
+    terminalText:
+      'El script del repo baja la lista completa y lleva su propio registro en .descargados.txt.',
+  },
+  ladder: {
+    link: 'Jugadores cercanos y meta',
+    title: (name: string) => `${name} · Cercanos y meta`,
+    description: (name: string, country: string) =>
+      `Dónde está ${name} frente a los jugadores de ${country} y cuánto pp le falta para su próxima meta.`,
+    back: 'Volver al perfil',
+    place: (country: string) => `Tu lugar en ${country}`,
+    loading: 'Leyendo el ranking de tu país…',
+    goal: 'Tu meta',
+    goalName: (rank: number, f: Format) =>
+      rank === 1 ? 'El #1 del país' : `Top ${f.integer(rank)}`,
+    missing: 'Te faltan',
+    goalAt: (rank: string, pp: string) => `El puesto ${rank} tiene ${pp} hoy.`,
+    progress: (share: string) => `Llevas el ${share} del pp de la meta`,
+    reached: (rank: string) =>
+      `Ya tienes más pp que el puesto ${rank}: el ranking del país se actualiza una vez al día. Prueba una meta más alta.`,
+    goalUnavailable: 'osu! no tiene ese puesto en el ranking ahora mismo. Prueba otra meta.',
+    toReach: 'Para llegar',
+    onePlay: 'Con una play',
+    threePlays: 'Con tres plays',
+    each: 'cada una',
+    pickGoal: 'Cambiar la meta',
+    customGoal: 'Otro puesto del país',
+    apply: 'Ver',
+    simulator: {
+      title: 'Simulador',
+      label: 'Si haces una play de',
+      slider: 'pp de la play',
+      presets: 'Probar con',
+      best: 'Tu mejor play',
+      forGoal: 'La de la meta',
+      gain: 'Tu pp total sube',
+      total: (pp: string) => `y llegas a ${pp}`,
+      near: 'Quedarías cerca del puesto',
+      above: 'Quedarías en el puesto',
+      orBetter: 'o más arriba',
+      climb: (n: string) => `Subes ${n} ${n === '1' ? 'puesto' : 'puestos'}`,
+      stay: 'Sin cambio de puesto',
+      noGain: 'Esa play no entra en tu top 100: tu pp total no cambia.',
+      note: 'Con la ponderación de osu!: cada play de tu top pesa 0,95 elevado a su posición, y solo cuentan las 100 mejores. El pp de bonus no cambia.',
+    },
+    nearby: 'Jugadores cerca de ti',
+    nearbyNote: (n: number, country: string) =>
+      `Los ${n} jugadores justo encima de ti en ${country}: su estilo, su radar y cuánto pp te llevan.`,
+    legend:
+      'Radar: precisión arriba, BPM a la derecha y stamina a la izquierda. El relleno es el jugador; la línea, tú.',
+    styleShort: { dt: 'DT', nomod: 'Nomod', mixed: 'Mixto' },
+    you: 'Tú',
+    ahead: (pp: string) => `${pp} más que tú`,
+    behind: (pp: string) => `${pp} menos que tú`,
+    radar: (name: string, accuracy: string, bpm: string, length: string) =>
+      `Radar de ${name}: precisión ${accuracy}, BPM ${bpm}, stamina con mapas de ${length}`,
+    first: {
+      title: 'Eres el #1 de tu país',
+      text: 'No hay nadie por encima de ti: tu siguiente meta está en el ranking global.',
+    },
+    noRank: {
+      title: 'Aún no tienes puesto en tu país',
+      text: 'osu! le da puesto a quien jugó en los últimos meses. Juega unas partidas y vuelve.',
+    },
+    unavailable: {
+      title: 'No pudimos leer el ranking',
+      text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+    },
+  },
+  compare: {
+    headerLink: 'Comparar',
+    title: (first: string, second: string) => `${first} vs ${second}`,
+    metaDescription: (first: string, second: string) =>
+      `${first} frente a ${second}: pp, habilidades, rangos y los mapas de ${second} que ${first} no ha jugado, en osu!path.`,
+    fallbackTitle: 'Comparar jugadores',
+    alt: 'Dos cartas de jugador de osu!path, una frente a la otra',
+    loading: 'Cargando a los dos jugadores…',
+    form: {
+      title: 'Compara a dos jugadores',
+      intro:
+        'Pon tu usuario y el de otro jugador: verás sus habilidades lado a lado y los mapas de su top que tú no has jugado.',
+      first: 'Tu usuario de osu!',
+      second: 'El otro jugador',
+      submit: 'Comparar',
+    },
+    self: {
+      title: 'Compararme con…',
+      label: 'Usuario o link de otro jugador',
+      placeholder: 'Otro jugador',
+      submit: 'Comparar',
+    },
+    vs: 'vs',
+    swap: (first: string, second: string) => `Ver a ${second} frente a ${first}`,
+    you: 'Tú',
+    rival: 'Rival',
+    skills: 'Habilidades',
+    gaps: 'Diferencia por eje',
+    radar: (first: string, second: string, a: string, b: string) =>
+      `${first}: ${a}. ${second}: ${b}.`,
+    gap({ axis, diff }: AxisGap, f: Format): string {
+      if (diff === null) return 'Sin datos para comparar';
+      const n = Math.abs(diff);
+      const more = diff > 0;
+      switch (axis) {
+        case 'aim':
+        case 'speed':
+          return diff === 0
+            ? `Tu ${axis} pesa lo mismo`
+            : `Tu ${axis} pesa ${f.integer(n)} ${n === 1 ? 'punto' : 'puntos'} ${more ? 'más' : 'menos'}`;
+        case 'accuracy':
+          return diff === 0
+            ? 'Tienen la misma precisión'
+            : `Tu precisión es ${f.decimal(n, 1)} puntos más ${more ? 'alta' : 'baja'}`;
+        case 'bpm':
+          return diff === 0
+            ? 'Juegan al mismo BPM'
+            : `Juegas ${f.bpm(n)} más ${more ? 'rápido' : 'lento'}`;
+        case 'stamina':
+          return diff === 0
+            ? 'Sus mapas duran lo mismo'
+            : `Tus mapas duran ${f.duration(n)} ${more ? 'más' : 'menos'}`;
+      }
+    },
+    ranges: 'Rangos comparados',
+    maps: {
+      title: (name: string) => `Mapas de ${name} que tú no has jugado`,
+      sentence: (name: string) =>
+        `Del top de ${name}, los sets que no están entre tus más jugados; primero los que mejor encajan en tu rango de estrellas, BPM y duración. El pp es el de su play.`,
+      position: (n: number) => `#${n} en su top`,
+      empty: 'Ya jugaste todos los mapas de su top. Prueba con otro jugador.',
+      loading: 'Revisando tus mapas más jugados. La primera vez tarda unos segundos.',
+      unavailable: {
+        title: 'No pudimos armar la lista',
+        text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+      },
+    },
+    same: {
+      title: 'Es el mismo jugador',
+      text: 'Para comparar, elige a otro jugador.',
+    },
+    notFound: (name: string) => `No encontramos a ${name}`,
   },
   card: {
     playerCard: 'Carta de jugador',

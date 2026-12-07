@@ -1,5 +1,5 @@
 import type { Format } from '@/lib/format';
-import type { ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
 
 import type { Dictionary } from './es';
 
@@ -245,6 +245,167 @@ export const en: Dictionary = {
       title: "We don't have this map yet",
       text: "osu!path keeps the maps it measures while reading profiles. This one hasn't come up in any yet.",
     },
+  },
+  download: {
+    one: 'Download',
+    busy: 'Downloading…',
+    done: 'Downloaded',
+    direct: 'Direct link',
+    all: (n: number) => `Download all (${n})`,
+    allDone: 'All downloaded',
+    warning:
+      'Your browser may ask to allow downloading several files: allow it so they keep coming.',
+    start: 'Start',
+    notNow: 'Not now',
+    cancel: 'Cancel',
+    progress: (current: number, total: number) => `Downloading ${current} of ${total}`,
+    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
+      const done = `${canceled ? 'Canceled' : 'Done'}: ${saved} downloaded.`;
+      return failed > 0
+        ? `${done} ${failed} couldn't be downloaded: try the button on its card.`
+        : done;
+    },
+    source:
+      "The maps come from community mirrors. Double-click the .osz and it opens in osu!. Rather use the official source? The card opens the map's page on osu!, where you download it signed in.",
+    phone: 'On a phone they download, but .osz files are imported in osu! on a computer.',
+    terminal: 'Using the terminal?',
+    terminalText:
+      "The repo's script downloads the whole list and keeps its own log in .descargados.txt.",
+  },
+  ladder: {
+    link: 'Nearby players and goal',
+    title: (name: string) => `${name} · Nearby and goal`,
+    description: (name: string, country: string) =>
+      `Where ${name} stands against the players of ${country} and how much pp their next goal takes.`,
+    back: 'Back to the profile',
+    place: (country: string) => `Your place in ${country}`,
+    loading: "Reading your country's ranking…",
+    goal: 'Your goal',
+    goalName: (rank: number, f: Format) => (rank === 1 ? 'Country #1' : `Top ${f.integer(rank)}`),
+    missing: 'You need',
+    goalAt: (rank: string, pp: string) => `Rank ${rank} has ${pp} today.`,
+    progress: (share: string) => `You're at ${share} of the goal's pp`,
+    reached: (rank: string) =>
+      `You already have more pp than rank ${rank}: the country ranking updates once a day. Try a higher goal.`,
+    goalUnavailable: "osu! doesn't have that rank in the ranking right now. Try another goal.",
+    toReach: 'To get there',
+    onePlay: 'With one play',
+    threePlays: 'With three plays',
+    each: 'each',
+    pickGoal: 'Change the goal',
+    customGoal: 'Another country rank',
+    apply: 'Go',
+    simulator: {
+      title: 'Simulator',
+      label: 'If you set a play worth',
+      slider: "The play's pp",
+      presets: 'Try',
+      best: 'Your best play',
+      forGoal: 'The one for the goal',
+      gain: 'Your total pp goes up',
+      total: (pp: string) => `to ${pp}`,
+      near: "You'd land around rank",
+      above: "You'd land at rank",
+      orBetter: 'or higher',
+      climb: (n: string) => `Up ${n} ${n === '1' ? 'rank' : 'ranks'}`,
+      stay: 'Same rank',
+      noGain: "That play doesn't make your top 100: your total pp stays the same.",
+      note: "Weighted the osu! way: each play in your top counts 0.95 to the power of its position, and only the best 100 count. Bonus pp doesn't change.",
+    },
+    nearby: 'Players near you',
+    nearbyNote: (n: number, country: string) =>
+      `The ${n} players right above you in ${country}: their style, their radar and how much pp they're ahead.`,
+    legend:
+      'Radar: accuracy on top, BPM on the right and stamina on the left. The fill is the player; the line is you.',
+    styleShort: { dt: 'DT', nomod: 'Nomod', mixed: 'Mixed' },
+    you: 'You',
+    ahead: (pp: string) => `${pp} ahead of you`,
+    behind: (pp: string) => `${pp} behind you`,
+    radar: (name: string, accuracy: string, bpm: string, length: string) =>
+      `${name}'s radar: accuracy ${accuracy}, BPM ${bpm}, stamina on ${length} maps`,
+    first: {
+      title: "You're your country's #1",
+      text: "There's no one above you: your next goal is in the global ranking.",
+    },
+    noRank: {
+      title: 'No country rank yet',
+      text: 'osu! ranks players who played in the last few months. Play a few rounds and come back.',
+    },
+    unavailable: {
+      title: "We couldn't read the ranking",
+      text: "osu! didn't answer in time. Try again in a few minutes.",
+    },
+  },
+  compare: {
+    headerLink: 'Compare',
+    title: (first: string, second: string) => `${first} vs ${second}`,
+    metaDescription: (first: string, second: string) =>
+      `${first} vs ${second}: pp, skills, ranges and the maps of ${second} that ${first} hasn't played, on osu!path.`,
+    fallbackTitle: 'Compare players',
+    alt: 'Two osu!path player cards, facing each other',
+    loading: 'Loading both players…',
+    form: {
+      title: 'Compare two players',
+      intro:
+        "Enter your username and another player's: you'll see your skills side by side and the maps from their top you haven't played.",
+      first: 'Your osu! username',
+      second: 'The other player',
+      submit: 'Compare',
+    },
+    self: {
+      title: 'Compare me with…',
+      label: "Another player's username or link",
+      placeholder: 'Another player',
+      submit: 'Compare',
+    },
+    vs: 'vs',
+    swap: (first: string, second: string) => `See ${second} vs ${first}`,
+    you: 'You',
+    rival: 'Rival',
+    skills: 'Skills',
+    gaps: 'Gap by axis',
+    radar: (first: string, second: string, a: string, b: string) =>
+      `${first}: ${a}. ${second}: ${b}.`,
+    gap({ axis, diff }: AxisGap, f: Format): string {
+      if (diff === null) return 'No data to compare';
+      const n = Math.abs(diff);
+      const more = diff > 0;
+      switch (axis) {
+        case 'aim':
+        case 'speed':
+          return diff === 0
+            ? `Your ${axis} weighs the same`
+            : `Your ${axis} weighs ${f.integer(n)} ${n === 1 ? 'point' : 'points'} ${more ? 'more' : 'less'}`;
+        case 'accuracy':
+          return diff === 0
+            ? 'Same accuracy'
+            : `Your accuracy is ${f.decimal(n, 1)} points ${more ? 'higher' : 'lower'}`;
+        case 'bpm':
+          return diff === 0 ? 'Same BPM' : `You play ${f.bpm(n)} ${more ? 'faster' : 'slower'}`;
+        case 'stamina':
+          return diff === 0
+            ? 'Your maps last the same'
+            : `Your maps last ${f.duration(n)} ${more ? 'longer' : 'shorter'}`;
+      }
+    },
+    ranges: 'Ranges side by side',
+    maps: {
+      title: (name: string) => `Maps from ${name} you haven't played`,
+      sentence: (name: string) =>
+        `From ${name}'s top, the sets that aren't among your most played; the ones that best fit your stars, BPM and length first. The pp is from their play.`,
+      position: (n: number) => `#${n} in their top`,
+      empty: "You've played every map in their top. Try another player.",
+      loading: 'Checking your most played maps. The first time takes a few seconds.',
+      unavailable: {
+        title: "We couldn't build the list",
+        text: "osu! didn't answer in time. Try again in a few minutes.",
+      },
+    },
+    same: {
+      title: "That's the same player",
+      text: 'Pick another player to compare with.',
+    },
+    notFound: (name: string) => `We couldn't find ${name}`,
   },
   card: {
     playerCard: 'Player card',

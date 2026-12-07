@@ -1,10 +1,10 @@
 import Link from 'next/link';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
-import { MapCard } from '@/components/shared/MapCard';
 import { playerPath, ROUTES } from '@/config/routes';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
+import { MapCard } from '@/features/recommendations/components/MapCard';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
 import { isLocale, localePath } from '@/lib/i18n/locales';
 
@@ -81,6 +81,7 @@ function Preview({ t, f, locale }: Messages) {
               pp: f.pp(map.refPp),
             }}
             index={1}
+            downloadable={false}
           />
         </div>
       </div>

@@ -2,7 +2,7 @@ import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import { canonicalMods, speedRate } from '@/lib/osu-api/mods';
 
 /*
- * What the map catalog keeps of the maps the site measured (docs/decisions.md, osu!path 018).
+ * What the map catalog keeps of the maps the site measured (docs/decisions.md, osu!path 021).
  * Pure: the profile and the lists build the entries from what they already read, and
  * src/lib/map-catalog.ts writes them.
  */

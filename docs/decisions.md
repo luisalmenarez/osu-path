@@ -48,11 +48,11 @@ idiomas.
   `src/lib/skill-scales.ts`. También lista los 30 mejores tops con su pp (cada jugador enlaza a
   su perfil en osu!path), y lleva el link a osu!. Un set que no está en el catálogo dice que aún
   no lo tenemos y enlaza a osu!.
-- **Las tarjetas de mapa llevan a esta página:** `MapCard` pasa a `components/shared`, y las
-  listas del jugador y el catálogo la usan. Las filas de "Tus mejores plays" siguen yendo a osu!,
+- **Las tarjetas de mapa llevan a esta página:** la `MapCard` de las listas (con su botón de
+  descarga) enlaza aquí, y el catálogo, la comparación y el inicio la usan desde `app/`. Las filas de "Tus mejores plays" siguen yendo a osu!,
   porque las plays 11 a 50 no se miden y no están en el catálogo.
-- **Descarga:** la descarga desde el navegador (PR #31) aún no está en `main`, así que la página
-  solo enlaza a osu!.
+- **Descarga:** la página del mapa reutiliza el botón de la descarga desde el navegador
+  (osu!path 020) junto al link a osu!.
 
 **Consecuencia.**
 
@@ -62,7 +62,7 @@ idiomas.
   disponible; el resto del sitio sigue igual.
 - Las pruebas E2E dependen de la semilla del catálogo, que el CI aplica con `db:deploy`.
 
-## osu!path 018 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
+## osu!path 021 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
 
 **Contexto.** Para recorrer mapas sin buscar a un jugador hace falta un catálogo que se pueda
 filtrar (estrellas con mods, BPM, duración, mods, aim y speed) y ordenar (por tops, estrellas o
@@ -113,6 +113,170 @@ solo se lee por argumentos y no se puede consultar por filtros.
 - Un mapa que sale del top de un jugador sigue contando en `catalog_tops` hasta que se limpie.
   Si llega a pesar, se borran los tops viejos por `updated_at`.
 - Si la base no responde, el catálogo deja de crecer y el sitio sigue.
+
+## osu!path 020 · Descarga de mapas desde el navegador, directo de los mirrors; el comando pasa a segundo plano (dic 2026)
+
+**Contexto.** Bajar los mapas recomendados pedía la terminal (`bun run maps:download`, osu!path
+007), y la mayoría de los jugadores no la usa. La descarga no puede pasar por nuestro servidor: por
+el ancho de banda, porque los mirrors bloquean por IP (una función de Vercel comparte IP con
+muchas) y para no redistribuir mapas.
+
+**Decisión.**
+
+- **El navegador del jugador baja los `.osz` directo de los mirrors.** Botón **Descargar** en
+  cada tarjeta (sobre la portada, al lado del link, no adentro: un botón no puede vivir en un
+  link) y **Descargar todos (N)** arriba de cada lista.
+- **Qué mirrors permiten leer la descarga desde el navegador (CORS),** probado el 7 de diciembre
+  de 2026 con `Origin: https://osu-path.vercel.app` y con `http://localhost:3000`:
+
+  | Mirror                                | CORS                                                        | Resultado                                                                                                                             |
+  | ------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+  | osu.direct (`/api/d/<set>`)           | Refleja el origen, también en el 302 a `storage.osu.direct` | El zip llega y empieza por "PK". **Principal.**                                                                                       |
+  | nerinyan (`api.nerinyan.moe/d/<set>`) | `*`, también en el 302 a `dl.nerinyan.moe`                  | Respondía 404 a todos los sets probados. Queda de respaldo.                                                                           |
+  | beatconnect (`/b/<set>`)              | Fijo en otro origen (`collections.osustuff.ri.mk`)          | El navegador lo bloquea. Fuera.                                                                                                       |
+  | catboy.best (`/d/<set>`)              | No se pudo medir                                            | Claro Colombia lo bloquea: su DNS devuelve un certificado de `escudo-claro.claro.com.co`. Fuera de la web; el script lo sigue usando. |
+
+- **Cómo se baja:** `fetch` a osu.direct y, si falla, a nerinyan, cada uno con un tope de 2
+  minutos. El archivo solo vale si empieza por "PK"; se guarda desde memoria con un link `blob:`
+  y el nombre `<set> <título>.osz`. Si ningún mirror da un zip, el botón pasa a **Enlace directo**
+  a osu.direct, que el jugador abre con su clic.
+- **CSP:** `connect-src` suma solo `https://osu.direct`, `https://storage.osu.direct`,
+  `https://api.nerinyan.moe` y `https://dl.nerinyan.moe`. Una prueba unitaria revisa que todo
+  mirror de `download.ts` esté en la política.
+- **"Descargar todos":**
+  - Baja los mapas de la pestaña activa que faltan, uno tras otro, con 1 s entre cada uno, y
+    muestra "Descargando 3 de 12".
+  - Antes de empezar avisa que el navegador puede pedir permiso para descargar varios archivos.
+  - Se puede cancelar; cambiar de pestaña o de página también la cancela.
+  - Un mapa que falla no la detiene: al final dice cuántos no se pudieron y se reintentan con el
+    botón de su tarjeta.
+  - N cuenta solo los que faltan; con todos bajados el botón dice "Todos descargados".
+- **Lo descargado se recuerda en el navegador:** `localStorage` (`osu-path:downloaded`, con
+  try/catch; sin almacenamiento, dura la visita), con un check en la tarjeta y sincronizado entre
+  pestañas. No reemplaza el registro `.descargados.txt` del script: cada uno conoce solo sus
+  descargas.
+- **El comando pasa a un desplegable** debajo de la lista: "¿Usas la terminal?" / "Using the
+  terminal?", con "Copiar comando". El flujo crítico (c) de osu!path 001 lo abre primero.
+- **Texto junto a los botones:** los mapas vienen de mirrors de la comunidad, el `.osz` se abre en
+  osu! con doble clic, y la tarjeta abre la página oficial del mapa para bajarlo con sesión. Por
+  debajo de `sm` suma que los `.osz` se importan en osu! de computador.
+- **Insignias de rango rellenas** (de paso): fondo del color del rango y letras en el token nuevo
+  `grade-ink` (blanco en claro, `#140F1F` en oscuro); todos los pares dan 5,8:1 o más.
+
+**Consecuencia.** Bajar un mapa no necesita la terminal ni pasa por nuestro servidor. Medido con
+la API real: un set de 13 MB llegó en 3,7 s; un primer intento a un set en frío tardó más de 2
+minutos, de ahí el tope por mirror. Cada `.osz` se arma en memoria antes de guardarse (decenas de
+MB por set). Si osu.direct cambia su CORS o cierra, la web cae al respaldo y al enlace directo; la
+lista se cambia en `download.ts` y en el CSP. El aviso del celular depende del ancho, no del
+dispositivo.
+
+## osu!path 019 · Jugadores cercanos y meta en `/u/[usuario]/cercanos`, con la caché de "Robar pp" y una página más del ranking (dic 2026)
+
+**Contexto.** El jugador quiere ver dónde está frente a los de su país y cuánto le falta para su
+próxima meta. "Robar pp" ya lee la página del ranking del país alrededor de su puesto y el top de
+los 15 jugadores justo encima (osu!path 006, 011 y 013), con caché de un día.
+
+**Decisión.**
+
+- **Página propia** en `/u/[usuario]/cercanos` (y `/en/…`; el segmento no cambia con el idioma,
+  como `carta.png`), con un link "Jugadores cercanos y meta" en la carta del jugador. Feature nuevo
+  `src/features/ladder/`; la página en `app/` lo compone con el perfil, porque un feature no
+  importa de otro.
+- **Cercanos sin llamadas nuevas:** la página del ranking y los tops se leen con
+  `loadNearby` (`src/lib/osu-api/nearby.ts`), que ahora comparten "Robar pp" y esta página con
+  los mismos argumentos, así que es la misma entrada de la caché. Se muestran los 15 de encima, no
+  los de abajo: solo los de encima tienen el top en caché, y son a quienes hay que pasar. Si el
+  ranking de hace un día todavía pone al jugador entre ellos, se salta (pueden quedar 14).
+- **Estilo y mini radar de cada uno** desde su top, con las reglas del perfil (`topSummary`):
+  estilo como el del jugador, y un radar de tres ejes, precisión (la del top, ponderada como el
+  pp), BPM y stamina, con el del jugador encima como línea. Aim y speed se quedan fuera: piden los
+  atributos de cada mapa, de 10 a 15 llamadas por jugador. El avatar sale de `a.ppy.sh/<id>`, sin
+  pedir el usuario.
+- **Meta:** por defecto, la siguiente cifra redonda por encima (1, 10, 25, 50, 100, 250, 500,
+  1.000, 2.500, 5.000, 10.000); se elige con chips o un número (`?meta=250`, validado con Zod y
+  entre 1 y el puesto del jugador − 1, hasta 10.000, donde termina el ranking de la API). Su pp
+  sale de su página del ranking: una llamada con caché de un día, o ninguna si cae en la página de
+  los cercanos.
+- **Simulador** (`rules.ts`, lógica pura): el pp total es la suma del top con peso 0,95 elevado a
+  la posición, solo las 100 mejores (lo que da la API). Una play nueva entra en su lugar y empuja
+  la última; el pp de bonus no cambia y la play se cuenta como un mapa nuevo. El pp que tendría
+  que valer una play (o tres iguales) para la meta sale de una búsqueda binaria, redondeado hacia
+  arriba. El puesto se estima con los puestos conocidos (las dos páginas leídas y el del
+  jugador): justo debajo del último que supera, interpolando entre páginas; por encima de lo
+  conocido dice "o más arriba". Corre en el navegador, sin pedir nada al servidor.
+- **Diseño:** bento como el perfil. Tarjeta del lugar con borde degradado y círculos de
+  aproximación, meta con la cifra en rosado con glow y barra de avance, simulador de vidrio
+  (fijo al hacer scroll en escritorio) y la lista con una barra de cuánto pp les lleva cada uno.
+  Sin tokens nuevos.
+- `bun run osu:snapshot` graba también la página de la meta por defecto (la 10 para AlmeisZ).
+
+**Consecuencia.**
+
+- Desde un perfil ya visitado, la página cuesta como mucho una llamada (la meta). En frío cuesta
+  lo mismo que "Robar pp" más esa: unas 17, más las del perfil si tampoco estaba.
+- El puesto estimado es aproximado lejos de las páginas leídas, y el pp de la meta puede tener un
+  día; si el jugador ya pasó la meta, la página lo dice y sugiere una más alta.
+- El radar de los cercanos no es el del perfil (tres ejes, no cinco). Si un día se guardan los
+  atributos de sus tops, se puede completar.
+
+## osu!path 018 · Comparar dos jugadores: con los dos perfiles y los más jugados del primero (dic 2026)
+
+**Contexto.** Un jugador quiere ponerse al lado de otro que elige (un amigo, el que está arriba en
+su país) y ver en qué se diferencian y qué mapas de ese otro le faltan. "Robar pp" ya hace algo
+parecido, pero con los 15 jugadores de arriba del ranking y con unas 80 llamadas en frío.
+
+**Decisión.**
+
+- **Rutas:** `/comparar/[a]/[b]` y `/en/comparar/[a]/[b]`, con el mismo segmento en los dos idiomas
+  (el proxy la trata como página del sitio). `a` es "tú". `/comparar` es el formulario de los dos
+  jugadores (link "Comparar" del encabezado; en el celular, solo el icono) y el destino de todos
+  los formularios: con `?a=…&b=…` válidos redirige a `/comparar/a/b`. En el perfil, "Compararme
+  con…" manda al jugador como `a` en un campo oculto. Funciona sin JavaScript, como el buscador.
+- **Qué se muestra:**
+  - Las dos cartas enfrentadas (pp, puesto en su país, precisión y estilo), con "vs" en el medio y
+    un botón para ver la comparación al revés. Rosado para `a` y cian para `b` en toda la página.
+  - Un radar con los dos polígonos, con los mismos anillos y escalas del radar del perfil
+    (`radar.ts`). Las etiquetas solo nombran el eje; los valores van en la lista de al lado.
+  - La diferencia por eje en lenguaje simple (`axisGaps` en `profile/rules.ts`): aim y speed en
+    puntos de proporción, precisión en puntos con un decimal, BPM y stamina con el medio de cada
+    rango cómodo. La regla redondea igual que el texto, así que una diferencia que se lee 0 dice
+    "lo mismo". Devuelve claves y valores (`AxisGap` en `messages.ts`); el texto sale del
+    diccionario.
+  - Estrellas con mods, BPM efectivo y duración como dos barras sobre la escala de las tarjetas del
+    perfil (`SCALES`).
+  - "Mapas de [b] que tú no has jugado" (`rivalList` en `recommendations/rules.ts`): las plays del
+    top de `b` que lista su perfil (las 50 primeras, con estrellas con mods medidas o estimadas)
+    cuyo set no está entre los más jugados de `a` ni en su top. Se ordenan por el mismo ajuste de
+    "Para tu estilo" (distancia al medio de los tres rangos de `a`, las estrellas cuentan doble),
+    una por set, hasta 20. No se descarta ninguna por estar lejos: el orden ya lo dice. Usa la
+    misma tarjeta de mapa, con "#n en su top" y el pp de la play de `b`.
+- **Costo:** solo los dos perfiles (usuario, top y 10 atributos cada uno) y los más jugados de
+  `a`, con la caché y el limitador de siempre. Las plays de `b` sin atributos medidos usan la
+  estimación del perfil (osu!path 011) en vez de pedir atributos nuevos. Medido con
+  `bun run osu:calls AlmeisZ --vs SCT_WyZN`: **35 llamadas en frío** (1 token, 2 usuarios, 2
+  tops, 20 atributos y 10 páginas de más jugados), los perfiles en 5,5 s y todo en 7,7 s. Si
+  alguno de los dos ya tiene su perfil en caché, sus 12 llamadas no se repiten.
+- **Carga:** los dos perfiles van en paralelo y la página los muestra primero; la lista de mapas
+  llega después, dentro de Suspense, porque leer los más jugados es lo más lento.
+- **Estados:** si un jugador no existe, tiene menos de 10 scores u osu! no responde, se dice de
+  cuál y se muestra el formulario de nuevo. El mismo jugador dos veces (por nombre o por ID) dice
+  "Es el mismo jugador".
+- **Imagen Open Graph** (`opengraph-image.tsx` de la página, 1200 × 630): las dos cartas
+  enfrentadas con "vs", en el idioma de la página, con las piezas de la carta (`CardParts`). Si
+  falta un jugador, el banner del sitio. El `Pill` relleno acepta el tono cian.
+- **Modo mock:** SCT_WyZN entra al snapshot (`fixtures/rival.json`, con
+  `bun run osu:snapshot --rival SCT_WyZN`), sin más jugados. Así corren las E2E y las capturas.
+- **Dónde vive:** las partes de perfil contra perfil en `features/profile` y la lista de mapas en
+  `features/recommendations`; la página las compone en `app/`, sin que un feature importe al otro.
+
+**Consecuencia.**
+
+- Comparar cuesta menos de la mitad que un perfil nuevo con sus listas, y con un perfil ya visto
+  baja a unas 23 llamadas.
+- La lista de mapas solo mira las 50 primeras plays de `b`: más allá no hay estrellas sin pedir
+  atributos. Si se quiere el top 100, hay que estimar más plays en el perfil, no pedir más.
+- Los más jugados se leen hasta 10 páginas (1.000 mapas): un set jugado antes de eso puede salir
+  como "no jugado", igual que en las listas.
 
 ## osu!path 017 · Mantenimiento de producción: cron diario para Supabase y la dirección propia de cada vista previa (dic 2026)
 
