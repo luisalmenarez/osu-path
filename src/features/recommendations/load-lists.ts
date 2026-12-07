@@ -1,3 +1,4 @@
+import { catalogEntries, catalogKey } from '@/lib/map-catalog-entries';
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
 
 import {
@@ -61,15 +62,20 @@ async function playedSets(api: OsuApi, userId: number): Promise<Set<number>> {
   return sets;
 }
 
+/** The tops of the players right above, each with who they are (the catalog names them). */
 async function nearbyTops(api: OsuApi, countryCode: string, countryRank: number) {
   const page = nearbyRankingPage(countryRank);
   const ranking = await api.getCountryRanking(countryCode, page);
+  const users = ranking.players.map((entry) => entry.user);
   const ids = nearbyPlayerIds(
     page,
-    ranking.players.map((entry) => entry.user.id),
+    users.map((user) => user.id),
     countryRank,
   );
-  return inBatches(ids, (id) => api.getNearbyBestScores(id));
+  return inBatches(ids, async (id) => ({
+    player: users.find((user) => user.id === id)!,
+    scores: await api.getNearbyBestScores(id),
+  }));
 }
 
 /**
@@ -89,7 +95,13 @@ export async function loadMapLists(
   for (const score of ownTop) played.add(score.beatmapset.id);
   const player = { ...profile, ppToBeat: ppToBeat(ownTop) };
 
-  const shortlisted = shortlist(collectCandidates(tops, played), player);
+  const shortlisted = shortlist(
+    collectCandidates(
+      tops.map((top) => top.scores),
+      played,
+    ),
+    player,
+  );
   const attributes = await inBatches(shortlisted, (c) =>
     attributesOrNull(api, c.beatmapId, c.mods),
   );
@@ -99,8 +111,29 @@ export async function loadMapLists(
     const { star_rating: stars, aim_difficulty: aim, speed_difficulty: speed } = found;
     return [{ ...candidate, stars, aim, speed }];
   });
+  // Every nearby top that has a measured map, for the map catalog (osu!path 017).
+  const measuredBy = new Map(
+    shortlisted.flatMap((c, index) => {
+      const found = attributes[index];
+      return found ? [[c.key, found] as const] : [];
+    }),
+  );
+  const measured = catalogEntries(
+    tops.flatMap(({ player, scores }) =>
+      scores.flatMap((score) => {
+        const found = measuredBy.get(
+          catalogKey(
+            score.beatmap.id,
+            score.mods.map((mod) => mod.acronym),
+          ),
+        );
+        return found ? [{ score, player, attributes: found }] : [];
+      }),
+    ),
+  );
   return {
     status: 'ok' as const,
+    measured,
     nearby: tops.length,
     ppToBeat: player.ppToBeat,
     style: styleList(rated, player),

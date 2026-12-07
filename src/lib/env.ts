@@ -21,8 +21,8 @@ function optional<T extends z.ZodType>(schema: T) {
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  // Postgres, for what the instances share (docs/decisions.md, osu!path 015). Unset: nothing
-  // reads it yet.
+  // Postgres, for what the instances share: the pace of the calls to osu! and the map catalog
+  // (docs/decisions.md, osu!path 016 and 017). Unset: the site works the same, without a catalog.
   DATABASE_URL: optional(postgresUrl),
   // The site's public URL: the base of the link previews and the address the card prints.
   SITE_URL: z.url({ protocol: /^https?$/ }),

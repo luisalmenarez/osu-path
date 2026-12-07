@@ -1,3 +1,4 @@
+import { catalogEntries } from '@/lib/map-catalog-entries';
 import { attributesOrNull, inBatches, type OsuApi } from '@/lib/osu-api/api';
 
 import {
@@ -60,6 +61,13 @@ export async function loadProfile(api: OsuApi, query: string) {
     },
   }));
   const profile = buildProfile(ranked.map(({ play }) => play));
+  // The plays with attributes, for the map catalog (osu!path 017).
+  const measured = catalogEntries(
+    scores.flatMap((score, index) => {
+      const found = attributes[index];
+      return found ? [{ score, player: user, attributes: found }] : [];
+    }),
+  );
   // When it was read: the rows say how long ago each play was from here.
-  return { status: 'ok' as const, player, profile, topPlays, readAt: Date.now() };
+  return { status: 'ok' as const, player, profile, topPlays, measured, readAt: Date.now() };
 }

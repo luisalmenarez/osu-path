@@ -128,6 +128,14 @@
     estimadas y se marcan con "~".
   - En celular, cada fila ocupa dos líneas.
 
+- **Catálogo de mapas** (ADR osu!path 017):
+  - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
+    set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
+    los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
+    osu!; sin base, el sitio sigue igual.
+  - Semilla de 566 mapas (532 sets) y 267 tops como migración, generada con
+    `bun run catalog:seed`.
+
 ## Después de abrir el repo
 
 - **Hacerlo público:**

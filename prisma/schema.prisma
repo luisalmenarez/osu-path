@@ -12,7 +12,7 @@ datasource db {
 }
 
 // osu!path has no users (docs/decisions.md, osu!path 015). Postgres holds what the server
-// instances share: the pace of the calls to osu! (osu!path 016).
+// instances share: the pace of the calls to osu! (osu!path 016) and the map catalog (017).
 
 // ─── OSU! API PACE ──────────────────────────────────────────────────────────
 // One row per bucket ("osu-api"): the tokens left (negative while calls wait in line for their
@@ -24,4 +24,46 @@ model OsuRateBucket {
   updatedMs BigInt @map("updated_ms")
 
   @@map("osu_rate_buckets")
+}
+
+// ─── MAP CATALOG ────────────────────────────────────────────────────────────
+// Every beatmap the site measured, by mods (docs/decisions.md, osu!path 017): written by
+// src/lib/map-catalog.ts after a profile or its lists are read, read by /mapas. `mods` is the
+// canonical combination ("" without mods, "DTHD"); BPM and length are effective (DT × 1.5).
+// `tops` and `pp` sum up catalog_tops: in how many players' tops it is, and their median pp.
+model CatalogMap {
+  beatmapId Int      @map("beatmap_id")
+  mods      String
+  setId     Int      @map("set_id")
+  version   String
+  title     String
+  artist    String
+  creator   String?
+  stars     Float
+  aim       Float
+  speed     Float
+  bpm       Float
+  length    Float
+  tops      Int      @default(0)
+  pp        Float?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([beatmapId, mods])
+  @@index([setId])
+  @@map("catalog_maps")
+}
+
+// One player's play of a catalog map with those mods: their public osu! name and its pp.
+model CatalogTop {
+  beatmapId Int      @map("beatmap_id")
+  mods      String
+  userId    Int      @map("user_id")
+  username  String
+  pp        Float
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([beatmapId, mods, userId])
+  @@map("catalog_tops")
 }

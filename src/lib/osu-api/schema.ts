@@ -9,7 +9,13 @@ const beatmap = z.object({
   bpm: z.number(),
   total_length: int,
 });
-const beatmapset = z.object({ id: int, artist: z.string(), title: z.string() });
+// The mapper: optional, the snapshots of the mock mode were recorded without it.
+const beatmapset = z.object({
+  id: int,
+  artist: z.string(),
+  title: z.string(),
+  creator: z.string().optional(),
+});
 const player = z.object({ id: int, username: z.string(), country_code: z.string() });
 
 export const tokenSchema = z.object({
@@ -63,3 +69,6 @@ export const attributesSchema = z.object({
     speed_difficulty: z.number(),
   }),
 });
+
+/** Beatmaps by ID (GET /beatmaps, up to 50), with their set: the catalog's seed reads them. */
+export const beatmapsSchema = z.object({ beatmaps: z.array(beatmap.extend({ beatmapset })) });
