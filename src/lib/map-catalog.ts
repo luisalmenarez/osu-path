@@ -8,7 +8,7 @@ import type { CatalogEntry } from '@/lib/map-catalog-entries';
 import { getPrisma } from '@/lib/prisma';
 
 /*
- * The map catalog grows with use (docs/decisions.md, osu!path 019): every map a profile or its
+ * The map catalog grows with use (docs/decisions.md, osu!path 020): every map a profile or its
  * lists measured goes to Postgres after the response, with no extra call to osu!. Without a
  * database, or if it fails, the page is the same: nothing is kept and a warning is logged.
  */

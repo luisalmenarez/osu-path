@@ -12,7 +12,7 @@ datasource db {
 }
 
 // osu!path has no users (docs/decisions.md, osu!path 015). Postgres holds what the server
-// instances share: the pace of the calls to osu! (osu!path 016) and the map catalog (019).
+// instances share: the pace of the calls to osu! (osu!path 016) and the map catalog (020).
 
 // ─── OSU! API PACE ──────────────────────────────────────────────────────────
 // One row per bucket ("osu-api"): the tokens left (negative while calls wait in line for their
@@ -27,7 +27,7 @@ model OsuRateBucket {
 }
 
 // ─── MAP CATALOG ────────────────────────────────────────────────────────────
-// Every beatmap the site measured, by mods (docs/decisions.md, osu!path 019): written by
+// Every beatmap the site measured, by mods (docs/decisions.md, osu!path 020): written by
 // src/lib/map-catalog.ts after a profile or its lists are read, read by /mapas. `mods` is the
 // canonical combination ("" without mods, "DTHD"); BPM and length are effective (DT × 1.5).
 // `tops` and `pp` sum up catalog_tops: in how many players' tops it is, and their median pp.

@@ -143,7 +143,7 @@
   - Imagen Open Graph con las dos cartas y "vs".
   - Una comparación en frío: 35 llamadas y unos 7,7 s (`bun run osu:calls <a> --vs <b>`).
   - SCT_WyZN entra al snapshot del modo mock (`bun run osu:snapshot --rival SCT_WyZN`).
-- **Catálogo de mapas** (ADR osu!path 019):
+- **Catálogo de mapas** (ADR osu!path 020):
   - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
     set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
     los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
