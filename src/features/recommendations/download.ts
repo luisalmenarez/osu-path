@@ -1,6 +1,6 @@
 /*
  * Downloading maps from the player's own browser, straight from community mirrors: nothing goes
- * through our server (docs/decisions.md, osu!path 017). Only the mirrors that answer with CORS
+ * through our server (docs/decisions.md, osu!path 018). Only the mirrors that answer with CORS
  * can be read by fetch; their origins, redirects included, are in the CSP's connect-src
  * (src/lib/content-security-policy.ts).
  */

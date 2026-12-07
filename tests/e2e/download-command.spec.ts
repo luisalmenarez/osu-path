@@ -13,7 +13,7 @@ test('sees the download command of a list and copies it', async ({ page }) => {
   await expect(page).toHaveURL(/\?lista=pulir/);
 
   const panel = page.getByRole('tabpanel', { name: /^Para pulir/ });
-  // The command is the second way now, folded under the list (osu!path 017).
+  // The command is the second way now, folded under the list (osu!path 018).
   await panel.getByText('¿Usas la terminal?').click();
   const terminal = panel.getByRole('group');
   const command = 'bun run maps:download --user AlmeisZ --list pulir';
