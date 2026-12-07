@@ -1,8 +1,8 @@
-import { Target } from 'lucide-react';
+import { Sparkles, Target } from 'lucide-react';
 import Form from 'next/form';
 import Link from 'next/link';
 
-import { MAX_GOAL_RANK } from '@/features/ladder/rules';
+import { isMilestone, MAX_GOAL_RANK } from '@/features/ladder/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { cn } from '@/lib/utils';
 
@@ -26,19 +26,20 @@ export function GoalPanel({
   goal,
   missing,
   share,
-  onePlay,
-  threePlays,
+  ways,
+  best,
   choices,
   countryRank,
   path,
   messages: { t, f },
 }: {
-  goal: { rank: number; pp: number | null };
+  goal: { rank: number; pp: number | null; kind: 'chosen' | 'realistic' | 'fallback' };
   missing: number;
   /** The player's pp over the goal's, 0 to 1. */
   share: number;
-  onePlay: number;
-  threePlays: number;
+  /** The ways to get there that are within reach, as the cards show them. */
+  ways: { label: string; value: string; note?: string }[];
+  best: number;
   choices: number[];
   countryRank: number;
   /** This page's path, in its language, without the query. */
@@ -46,6 +47,14 @@ export function GoalPanel({
   messages: Messages;
 }) {
   const rank = f.rank(goal.rank);
+  const realistic = goal.kind !== 'chosen';
+  const chip = (selected: boolean) =>
+    cn(
+      'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-extrabold no-underline focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
+      selected
+        ? 'border-transparent bg-primary text-primary-foreground shadow-[0_10px_30px_-10px_var(--glow-primary)]'
+        : 'glass border-border text-foreground hover:border-primary',
+    );
   return (
     <section
       aria-labelledby='meta'
@@ -59,8 +68,15 @@ export function GoalPanel({
       <div className='flex flex-col gap-1'>
         <div className={`${eyebrow} text-highlight`}>{t.ladder.goal}</div>
         <h2 id='meta' className='m-0 text-[34px] leading-tight font-semibold'>
-          {t.ladder.goalName(goal.rank, f)}
+          {t.ladder.goalName(goal.rank, isMilestone(goal.rank), f)}
         </h2>
+        {realistic ? (
+          <p className='m-0 text-sm font-bold text-muted-foreground'>
+            {goal.kind === 'realistic'
+              ? t.ladder.realisticNote(f.pp(best))
+              : t.ladder.realisticFallback}
+          </p>
+        ) : null}
       </div>
 
       {goal.pp === null ? (
@@ -94,12 +110,9 @@ export function GoalPanel({
           <div className='flex flex-col gap-2.5'>
             <h3 className={`m-0 font-sans ${eyebrow} text-muted-foreground`}>{t.ladder.toReach}</h3>
             <div className='grid grid-cols-1 gap-3 min-[420px]:grid-cols-2'>
-              <Suggestion label={t.ladder.onePlay} value={f.pp(onePlay)} />
-              <Suggestion
-                label={t.ladder.threePlays}
-                value={`3 × ${f.pp(threePlays)}`}
-                note={t.ladder.each}
-              />
+              {ways.map((way) => (
+                <Suggestion key={way.label} {...way} />
+              ))}
             </div>
           </div>
         </>
@@ -108,22 +121,29 @@ export function GoalPanel({
       <div className='mt-auto flex flex-col gap-2.5 border-t border-border pt-5'>
         <h3 className={`m-0 font-sans ${eyebrow} text-muted-foreground`}>{t.ladder.pickGoal}</h3>
         <div className='flex flex-wrap items-center gap-2'>
-          {choices.map((choice) => (
-            <Link
-              key={choice}
-              href={`${path}?meta=${choice}`}
-              scroll={false}
-              aria-current={choice === goal.rank ? 'true' : undefined}
-              className={cn(
-                'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-extrabold no-underline focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
-                choice === goal.rank
-                  ? 'border-transparent bg-primary text-primary-foreground shadow-[0_10px_30px_-10px_var(--glow-primary)]'
-                  : 'glass border-border text-foreground hover:border-primary',
-              )}
-            >
-              {t.ladder.goalName(choice, f)}
-            </Link>
-          ))}
+          <Link
+            href={path}
+            scroll={false}
+            aria-current={realistic ? 'true' : undefined}
+            className={chip(realistic)}
+          >
+            <Sparkles aria-hidden className='size-4' />
+            {t.ladder.realistic}
+          </Link>
+          {choices.map((choice) => {
+            const selected = !realistic && choice === goal.rank;
+            return (
+              <Link
+                key={choice}
+                href={`${path}?meta=${choice}`}
+                scroll={false}
+                aria-current={selected ? 'true' : undefined}
+                className={chip(selected)}
+              >
+                {t.ladder.goalName(choice, true, f)}
+              </Link>
+            );
+          })}
           <Form action={path} scroll={false} className='flex items-center gap-2'>
             <label htmlFor='otra-meta' className='sr-only'>
               {t.ladder.customGoal}

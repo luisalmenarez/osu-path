@@ -3,7 +3,8 @@
  * (src/lib/osu-api/fixtures/almeisz-nearby.json), with the current rules. The profile stays the
  * one in almeisz.json; the ranking, the nearby tops, the most played maps and the attributes the
  * lists ask for come from the real osu! API, recorded as the lists read them, plus the ranking
- * page of the nearby page's default goal (osu!path 019). Needs
+ * pages of the nearby page's goals: the realistic one and the next round rank (osu!path 019 and
+ * 021). Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  * `--rival SCT_WyZN` records only the comparisons' second player (fixtures/rival.json).
  */
@@ -106,15 +107,19 @@ if (profile.status !== 'ok') throw new Error(`The snapshot's profile is ${profil
 const lists = await loadMapLists(api, listsInput(profile.player, profile.profile));
 if (lists.status !== 'ok') throw new Error(`No lists: ${lists.status}`);
 const { player } = profile;
-const goal = defaultGoal(player.country_rank);
-if (goal && player.country_rank) {
-  await loadLadder(api, {
-    userId: player.id,
-    countryCode: player.countryCode,
-    countryRank: player.country_rank,
-    pp: player.pp,
-    goal,
-  });
+// The nearby page's goals: the realistic one (the pages its search reads) and the next round rank.
+const countryRank = player.country_rank;
+const round = defaultGoal(countryRank);
+if (round && countryRank) {
+  for (const goal of ['realistic', round] as const) {
+    await loadLadder(api, {
+      userId: player.id,
+      countryCode: player.countryCode,
+      countryRank,
+      pp: player.pp,
+      goal,
+    });
+  }
 }
 
 await writeFile(
