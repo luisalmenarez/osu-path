@@ -1,57 +1,120 @@
 # osu!path
 
-Una web de código abierto que lee el perfil público de un jugador de osu! (standard) y le recomienda
-mapas: para su estilo (por ejemplo, DT o nomod), para pulir la habilidad que le falta y para "robar
-pp" del top de jugadores cercanos en su país.
+**[osu-path.vercel.app](https://osu-path.vercel.app)** · [English](#in-english) · [Español](#en-español)
 
-Está en la Fase 0: en `/u/<usuario>` muestra el perfil del jugador, su siguiente paso y tres listas
-de mapas ("Para tu estilo", "Para pulir" y "Robar pp"), y cada lista se descarga con un comando. La
-visión y el alcance están en el [PDD](docs/PDD.md), el estado en
-[`docs/ESTADO.md`](docs/ESTADO.md) y las decisiones en [`docs/decisions.md`](docs/decisions.md).
-El proyecto nace de una plantilla personal de Next.js 16 (Bun, Prisma, Tailwind, Vitest y
-Playwright).
+![El perfil de un jugador en osu!path](docs/images/jugador.jpg)
 
-## Correrlo en local
+## In English
+
+osu!path reads the public profile of an osu! (standard) player and tells them what to play next:
+
+- **For your style:** new maps in their comfort range of stars with mods, BPM and length.
+- **To polish:** maps a bit below their zone that ask for more of the skill they lack.
+- **Steal pp:** maps worth more than their #50 play, from the tops of the players right above them
+  in their country ranking.
+
+It also shows their profile, the next skill to work on and a shareable player card. The site
+speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
+To run it locally you only need osu! OAuth credentials: see
+[Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
+
+## En español
+
+osu!path es una web de código abierto que lee el perfil público de un jugador de osu! (standard) y
+le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y recibes:
+
+- **Tu perfil:** estilo (DT o nomod), rangos cómodos de estrellas con mods, BPM y duración, radar
+  de habilidades y tu techo.
+- **Tu siguiente paso:** si te toca subir el aim, el speed o aguantar mapas más largos.
+- **Tres listas de mapas que no has jugado**, con la dificultad y los mods exactos:
+  - **Para tu estilo:** dentro de tu zona cómoda.
+  - **Para pulir:** un poco por debajo de tu zona, pero con más de la habilidad que te falta.
+  - **Robar pp:** dan más que tu play #50, y salen del top de los jugadores justo encima de ti en
+    el ranking de tu país.
+- **Tu carta de jugador**, para descargar o compartir.
+
+| Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
+| ![Inicio](docs/images/inicio.jpg) | ![Listas de mapas](docs/images/listas.jpg) | ![Perfil en el celular, en inglés](docs/images/jugador-celular.jpg) | ![Carta de jugador](docs/images/carta.jpg) |
+
+### Cómo funciona
+
+1. **Lee tu top 100.** Cada play pesa como en el pp (0,95 por puesto). De ahí salen tu estilo, tus
+   rangos cómodos y cuánto de la dificultad de tus mapas es aim y cuánto speed.
+2. **Compara con los mapas de tu rango.** En casi todos los mapas el aim pesa más (~62 %), así que
+   tu siguiente paso sale de comparar tu proporción con esa referencia, no con 50/50.
+3. **Mira a quienes están cerca.** Lee el top de los 15 jugadores justo encima de ti en tu país,
+   descarta los sets que ya jugaste y mide la dificultad con mods de los candidatos.
+
+Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
+016). Un perfil nuevo pide unas 80 llamadas a la API de osu!, al ritmo de 60 por minuto que pide
+osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
+
+### Correrlo en local
 
 Requisitos: [Bun](https://bun.sh) 1.4.4 y Node 24. No hace falta base de datos.
 
 ```sh
 bun install
-cp .env.example .env     # completa OSU_CLIENT_ID y OSU_CLIENT_SECRET
+cp .env.example .env          # completa OSU_CLIENT_ID y OSU_CLIENT_SECRET
 bun run osu:check <usuario>   # comprueba las credenciales de osu!
-bun run dev              # http://localhost:3000
+bun run dev                   # http://localhost:3000
 ```
 
-`bun run lint`, `typecheck`, `format:check`, `test` y `test:e2e` son lo mismo que corre el CI.
+Con `OSU_API_MOCK=true`, la app responde desde un snapshot de AlmeisZ, sin red ni credenciales
+reales. Así corren las pruebas de punta a punta. `bun run lint`, `typecheck`, `format:check`,
+`test` y `test:e2e` son lo mismo que corre el CI.
 
-## Registrar una aplicación OAuth en osu!
+#### Registrar una aplicación OAuth en osu!
 
 1. Entra a <https://osu.ppy.sh> con tu cuenta y abre **Settings → OAuth → New OAuth Application**.
 2. Ponle un nombre (por ejemplo, `osu!path local`). La _Application Callback URL_ no se usa, porque
    osu!path solo lee datos públicos con _client credentials_: sirve `http://localhost:3000`.
 3. Copia el **Client ID** en `OSU_CLIENT_ID` y el **Client Secret** en `OSU_CLIENT_SECRET`, en tu
    `.env`. El secreto nunca va al repositorio.
-4. Prueba con `bun run osu:check <tu usuario>`. La API pide no pasar de 60 peticiones por minuto.
 
-## Descargar los mapas de una lista
+### Descargar los mapas de una lista
 
 Cada lista de la web tiene un botón **Copiar comando**. Ese comando, o una lista de sets a mano,
 baja los mapas como `.osz` para arrastrarlos a la ventana de osu!lazer:
 
 ```sh
-bun run maps:download --user <usuario> --list estilo   # o pulir, o robar
+bun run maps:download --user <usuario> --list estilo   # o pulir, o robar (style, polish, steal)
 bun run maps:download 1234567 2345678                  # sets sueltos, por su ID
 bun run maps:download --user <usuario> --list pulir --out ~/osu   # otra carpeta
 ```
 
-- La lista se calcula con las mismas reglas de la web, así que pide `OSU_CLIENT_ID` y
-  `OSU_CLIENT_SECRET` en `.env`. Antes de bajar, imprime la dificultad y los mods de cada mapa,
-  porque un `.osz` trae todas las dificultades del set.
+> **Aviso:** los `.osz` vienen de **mirrors de terceros** (catboy.best, nerinyan, osu.direct y
+> beatconnect), no de osu!. La descarga oficial pide iniciar sesión en osu!, y osu!path no maneja
+> la sesión de nadie. Los mirrors no tienen relación con osu!path ni con osu!, y pueden limitar o
+> cortar las descargas. Lo que no se pudo bajar queda listado con su link a osu.ppy.sh, para
+> bajarlo a mano con tu sesión.
+
+- La lista se calcula con las mismas reglas de la web, así que pide las credenciales de osu! en
+  `.env`. Antes de bajar, imprime la dificultad y los mods de cada mapa, porque un `.osz` trae todas
+  las dificultades del set.
 - La carpeta por defecto es `~/Downloads/osu-mapas`. El registro `.descargados.txt` de esa carpeta
-  guarda lo que ya bajó, porque osu!lazer borra los `.osz` al importarlos; correr el mismo comando
-  otra vez sigue desde donde quedó.
-- **Los `.osz` vienen de mirrors de terceros** (catboy.best, nerinyan, osu.direct y beatconnect),
-  no de osu!: la descarga oficial pide iniciar sesión en osu!, y osu!path no maneja la sesión de
-  nadie. Los mirrors limitan las descargas por IP; el comando espera 1,5 s entre descargas, reintenta
-  una vez tras 60 s si lo frenan y, si siguen bloqueando, se detiene y pide volver en unas horas. Lo
-  que no se pudo bajar queda listado con su link a osu.ppy.sh, para bajarlo a mano con tu sesión.
+  guarda lo que ya bajó: osu!lazer borra los `.osz` al importarlos, y el mismo comando sigue donde
+  quedó.
+
+### Cómo está hecho
+
+Next.js 16 (App Router) con React 19, TypeScript, Tailwind 4 y Bun. Publicado en Vercel, con
+Supabase (Postgres) para el ritmo de llamadas que comparten las instancias. Vitest y Playwright
+(con axe) en el CI. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
+[`docs/DESIGN.md`](docs/DESIGN.md).
+
+### Contribuir
+
+Lee [`CONTRIBUTING.md`](CONTRIBUTING.md): ramas, Conventional Commits, un PR por funcionalidad y
+merge commit.
+
+### Aviso legal
+
+osu!path usa la [API pública de osu!](https://osu.ppy.sh/docs/) y **no está afiliado a osu! ni a
+ppy**. osu! es una marca de ppy Pty Ltd. Las portadas de los mapas son de sus autores y se cargan
+directamente desde osu!.
+
+### Licencia
+
+[MIT](LICENSE) © 2026 Luis Carlos Almenarez.
