@@ -1,17 +1,56 @@
 'use client';
 
 import { Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-/** On a phone, the system's share sheet; on a computer, the link to the clipboard. */
-export function ShareButton({ title }: { title: string }) {
+/**
+ * On a phone, the system's share sheet with the card's image when the browser can share files,
+ * or with the link when it can't; on a computer, the link to the clipboard.
+ */
+export function ShareButton({
+  title,
+  cardUrl,
+  fileName,
+}: {
+  title: string;
+  cardUrl: string;
+  fileName: string;
+}) {
   const [message, setMessage] = useState('');
+  // The image, once fetched: a second tap shares it without waiting.
+  const card = useRef<File | null>(null);
+
+  async function cardFile(): Promise<File | null> {
+    if (card.current) return card.current;
+    try {
+      const response = await fetch(cardUrl);
+      if (!response.ok) return null;
+      card.current = new File([await response.blob()], fileName, { type: 'image/png' });
+      return card.current;
+    } catch {
+      return null;
+    }
+  }
+
+  async function shareOnPhone(url: string) {
+    const file = await cardFile();
+    const withFile = file !== null && navigator.canShare?.({ files: [file] }) === true;
+    try {
+      await navigator.share(withFile ? { title, url, files: [file] } : { title, url });
+      setMessage('');
+    } catch (error) {
+      // Closing the sheet is a choice, not an error. Some browsers only share right after the
+      // tap, and the image took longer: it is ready now, for the next tap.
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        setMessage('Toca otra vez para compartir');
+      }
+    }
+  }
 
   async function share() {
     const url = `${window.location.origin}${window.location.pathname}`;
     if (window.matchMedia('(pointer: coarse)').matches && 'share' in navigator) {
-      // Closing the sheet rejects the promise: that is a choice, not an error.
-      await navigator.share({ title, url }).catch(() => undefined);
+      await shareOnPhone(url);
       return;
     }
     try {

@@ -1,15 +1,15 @@
+import { Download } from 'lucide-react';
+
+import { playerCardPath } from '@/config/routes';
+import { cardFileName } from '@/features/profile/card-content';
 import type { PlayerProfile } from '@/features/profile/profile-data';
-import { decimal, formatPercent, formatPp, integer } from '@/lib/format';
+import { countryName, decimal, formatPercent, formatPp, formatRank } from '@/lib/format';
 
 import { PlayerAvatar } from './PlayerAvatar';
 import { ShareButton } from './ShareButton';
 import { TiltCard } from './TiltCard';
 
 type Ok = Extract<PlayerProfile, { status: 'ok' }>;
-
-const countries = new Intl.DisplayNames(['es-CO'], { type: 'region' });
-const rank = (value: number | null | undefined) =>
-  value == null ? '—' : `#${integer.format(value)}`;
 
 function Stat({
   label,
@@ -56,8 +56,10 @@ function StyleBar({ label, share, fill }: { label: string; share: number; fill: 
 
 /** The player's card (docs/design/mockups/jugador.html): who they are, their numbers and style. */
 export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) {
-  const country = countries.of(player.countryCode) ?? player.countryCode;
+  const country = countryName(player.countryCode);
   const { style } = profile;
+  const cardPath = playerCardPath(player.username);
+  const fileName = cardFileName(player.username);
   return (
     <TiltCard className='gradient-border flex h-full flex-col gap-[22px] rounded-[28px] p-7 shadow-[var(--tile-shadow),0_40px_100px_-40px_var(--glow-primary)]'>
       <svg
@@ -87,8 +89,8 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
       </div>
       <div className='grid grid-cols-2 gap-3 [transform:translateZ(20px)]'>
         <Stat label='Performance' value={formatPp(player.pp)} tone='primary' />
-        <Stat label={`Puesto en ${country}`} value={rank(player.country_rank)} />
-        <Stat label='Puesto global' value={rank(player.global_rank)} />
+        <Stat label={`Puesto en ${country}`} value={formatRank(player.country_rank)} />
+        <Stat label='Puesto global' value={formatRank(player.global_rank)} />
         <Stat
           label='Precisión'
           value={formatPercent(player.hit_accuracy, decimal)}
@@ -105,7 +107,19 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
         <StyleBar label='HR' share={style.hr} fill='bg-muted-foreground' />
       </div>
       <div className='mt-auto flex flex-wrap gap-2.5 [transform:translateZ(24px)]'>
-        <ShareButton title={`${player.username} en osu!path`} />
+        <a
+          href={cardPath}
+          download={fileName}
+          className='inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-extrabold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--glow-primary)] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
+        >
+          <Download aria-hidden className='size-[18px]' />
+          Descargar mi carta
+        </a>
+        <ShareButton
+          title={`${player.username} en osu!path`}
+          cardUrl={cardPath}
+          fileName={fileName}
+        />
       </div>
     </TiltCard>
   );

@@ -10,6 +10,66 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 010 · Carta del jugador como imagen con next/og, junto a su página (dic 2026)
+
+**Contexto.** Cada jugador tiene que poder descargar y compartir su carta como imagen
+(`docs/design/mockups/carta.html`, 1080 × 1350), y el link de su página tiene que mostrar una
+vista previa en WhatsApp y Discord. next/og (Satori y Resvg) dibuja JSX en PNG, pero sin CSS: solo
+flexbox, sin variables, sin grid ni filtros de CSS, y con fuentes TTF, OTF o WOFF estáticas.
+
+**Decisión.**
+
+- **Rutas:**
+  - `/u/[usuario]/carta.png` es un Route Handler
+    (`src/app/(site)/u/[username]/carta.png/route.ts`), al lado de la página.
+  - Es una excepción a 030 ("ningún Route Handler vive fuera del catch-all"): la carta es un
+    archivo de la página, igual que su `opengraph-image.tsx`, que Next también sirve como Route
+    Handler. No es una API para sistemas de afuera.
+  - Responde texto plano con 404 (sin jugador o sin perfil) o 503 (osu! no responde), no Problem
+    Details. Las rutas `.png` no pasan por el proxy, y la página ya es pública.
+- **Imagen Open Graph:** `opengraph-image.tsx` (1200 × 630) dibuja la misma carta a lo ancho, o un
+  banner del sitio si no hay perfil. `generateMetadata` pone el título y la descripción con el
+  nombre y el estilo.
+  - `metadataBase` y la dirección que imprime la carta salen de `BETTER_AUTH_URL`, la URL pública
+    de la app.
+- **Fuentes:**
+  - Fredoka 600 y 700 y Nunito 700 y 800, estáticas, en `src/features/profile/card/fonts/`, con su
+    licencia OFL. Se descargaron de Google Fonts.
+  - Se leen una vez, al cargar el módulo (`card-image.tsx`), con `process.cwd()`. Next las incluye
+    en el trazado del deploy.
+- **Caché:**
+  - El perfil sale del loader con la caché de la API de siempre (osu!path 005). `getPlayerProfile`
+    pasa a `cache()` de React, para que la página y sus metadatos lo pidan una vez por petición.
+  - El PNG no se guarda en el servidor: sale con `Cache-Control: public, max-age=3600,
+s-maxage=3600, stale-while-revalidate=86400`, porque pp y puestos cambian con cada play.
+  - El avatar se descarga en el servidor (caché de un día) y entra como data URL.
+- **Avatar:** solo se acepta de `https://a.ppy.sh`, si carga en 3 s, pesa hasta 2 MB y es PNG o
+  JPEG (por sus primeros bytes). Si no, va la inicial. Un avatar GIF muestra la inicial.
+- **Colores:** `src/features/profile/card/palette.ts` copia los tokens del tema oscuro: la carta
+  siempre es oscura y next/og no lee variables CSS. `palette.test.ts` falla si se separan de
+  `.dark` en `globals.css`. El lint de colores se apaga en ese archivo, con la razón.
+- **Lógica compartida:**
+  - La geometría y las etiquetas del radar pasan a `src/features/profile/radar.ts`; las usan
+    `SkillsRadar` y la carta.
+  - Los textos de la carta salen de `card-content.ts`, con los formateadores de
+    `src/lib/format.ts`. Se suman `formatRank` y `countryName`.
+- **Lo que next/og no dibuja, y su reemplazo:**
+  - **Grano:** una textura PNG de 128 px en mosaico (`card/grain.png`, ruido fijo) en vez del
+    `feTurbulence`.
+  - **Luces de ambiente:** degradados radiales sobre toda la imagen, calculados para cada tamaño;
+    las cajas de 1100 px del mockup se veían recortadas.
+  - **Etiquetas del radar:** texto encima del SVG, porque next/og dibuja el SVG sin las fuentes.
+  - **★:** un SVG, porque Fredoka y Nunito no tienen ese glifo.
+  - **Grid:** pasa a flex.
+
+**Consecuencia.**
+
+- "Descargar mi carta" es un `<a download>` a la ruta, sin JavaScript.
+- "Compartir" en el celular manda la imagen con el menú del sistema si el navegador puede
+  compartir archivos (`navigator.canShare`); si no, manda el link. Si el navegador exige compartir
+  justo después del toque y la imagen tardó, pide tocar otra vez y la segunda vez sale sin esperar.
+- Generar una carta cuesta lo mismo que abrir el perfil, más ~0,3–0,9 s de dibujo.
+
 ## osu!path 009 · CI más rápido: saltar los cambios solo de docs, cachés de Bun y de Next (dic 2026)
 
 **Contexto.** El CI tarda entre 2 y 3 minutos por PR y corre completo aunque el PR solo cambie
