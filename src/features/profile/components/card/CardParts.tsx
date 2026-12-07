@@ -190,11 +190,12 @@ export function Pill({
         fontSize,
         padding: `${fontSize * 0.36}px ${fontSize * 0.85}px`,
         borderRadius: 999,
+        // Filled: pink, or cyan with the highlight tone (the comparison's second player).
         ...(filled
           ? {
-              backgroundColor: PALETTE.primary,
+              backgroundColor: tone === 'highlight' ? PALETTE.highlight : PALETTE.primary,
               color: PALETTE.primaryForeground,
-              boxShadow: `0 10px 30px -10px ${PALETTE.glowPrimary}`,
+              boxShadow: `0 10px 30px -10px ${tone === 'highlight' ? PALETTE.glowHighlight : PALETTE.glowPrimary}`,
             }
           : {
               backgroundColor: PALETTE.muted,

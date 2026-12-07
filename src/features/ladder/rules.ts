@@ -1,6 +1,6 @@
 /*
  * Where a player stands in their country and what their next goal takes (docs/decisions.md,
- * osu!path 018). Pure functions: the loader reads osu!, these decide.
+ * osu!path 019). Pure functions: the loader reads osu!, these decide.
  */
 
 /** The round ranks a goal defaults to: the next one above the player. */

@@ -1,5 +1,5 @@
 import type { Format } from '@/lib/format';
-import type { ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
 
 import type { Dictionary } from './es';
 
@@ -248,6 +248,77 @@ export const en: Dictionary = {
       title: "We couldn't read the ranking",
       text: "osu! didn't answer in time. Try again in a few minutes.",
     },
+  },
+  compare: {
+    headerLink: 'Compare',
+    title: (first: string, second: string) => `${first} vs ${second}`,
+    metaDescription: (first: string, second: string) =>
+      `${first} vs ${second}: pp, skills, ranges and the maps of ${second} that ${first} hasn't played, on osu!path.`,
+    fallbackTitle: 'Compare players',
+    alt: 'Two osu!path player cards, facing each other',
+    loading: 'Loading both players…',
+    form: {
+      title: 'Compare two players',
+      intro:
+        "Enter your username and another player's: you'll see your skills side by side and the maps from their top you haven't played.",
+      first: 'Your osu! username',
+      second: 'The other player',
+      submit: 'Compare',
+    },
+    self: {
+      title: 'Compare me with…',
+      label: "Another player's username or link",
+      placeholder: 'Another player',
+      submit: 'Compare',
+    },
+    vs: 'vs',
+    swap: (first: string, second: string) => `See ${second} vs ${first}`,
+    you: 'You',
+    rival: 'Rival',
+    skills: 'Skills',
+    gaps: 'Gap by axis',
+    radar: (first: string, second: string, a: string, b: string) =>
+      `${first}: ${a}. ${second}: ${b}.`,
+    gap({ axis, diff }: AxisGap, f: Format): string {
+      if (diff === null) return 'No data to compare';
+      const n = Math.abs(diff);
+      const more = diff > 0;
+      switch (axis) {
+        case 'aim':
+        case 'speed':
+          return diff === 0
+            ? `Your ${axis} weighs the same`
+            : `Your ${axis} weighs ${f.integer(n)} ${n === 1 ? 'point' : 'points'} ${more ? 'more' : 'less'}`;
+        case 'accuracy':
+          return diff === 0
+            ? 'Same accuracy'
+            : `Your accuracy is ${f.decimal(n, 1)} points ${more ? 'higher' : 'lower'}`;
+        case 'bpm':
+          return diff === 0 ? 'Same BPM' : `You play ${f.bpm(n)} ${more ? 'faster' : 'slower'}`;
+        case 'stamina':
+          return diff === 0
+            ? 'Your maps last the same'
+            : `Your maps last ${f.duration(n)} ${more ? 'longer' : 'shorter'}`;
+      }
+    },
+    ranges: 'Ranges side by side',
+    maps: {
+      title: (name: string) => `Maps from ${name} you haven't played`,
+      sentence: (name: string) =>
+        `From ${name}'s top, the sets that aren't among your most played; the ones that best fit your stars, BPM and length first. The pp is from their play.`,
+      position: (n: number) => `#${n} in their top`,
+      empty: "You've played every map in their top. Try another player.",
+      loading: 'Checking your most played maps. The first time takes a few seconds.',
+      unavailable: {
+        title: "We couldn't build the list",
+        text: "osu! didn't answer in time. Try again in a few minutes.",
+      },
+    },
+    same: {
+      title: "That's the same player",
+      text: 'Pick another player to compare with.',
+    },
+    notFound: (name: string) => `We couldn't find ${name}`,
   },
   card: {
     playerCard: 'Player card',

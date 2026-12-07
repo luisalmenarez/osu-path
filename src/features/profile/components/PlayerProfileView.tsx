@@ -6,6 +6,7 @@ import type { PlayerProfile } from '@/features/profile/profile-data';
 import { radarAxes, type Range, SCALES, spanOnScale } from '@/features/profile/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
 
+import { CompareSearch } from './CompareSearch';
 import { NextStepLink } from './NextStepLink';
 import { PlayerCard } from './PlayerCard';
 import { SkillsRadar } from './SkillsRadar';
@@ -186,6 +187,7 @@ export function PlayerProfileView({
           </div>
         </div>
       </section>
+      <CompareSearch first={player.username} messages={messages} />
       <TopPlays plays={result.topPlays} now={result.readAt} messages={messages} />
     </>
   );
