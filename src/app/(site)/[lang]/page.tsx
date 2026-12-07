@@ -159,6 +159,9 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                   <li key={name}>
                     <Link
                       href={localePath(lang, playerPath(name))}
+                      // No prefetch: each example is a cold profile of ~80 calls to osu!, which the
+                      // home page would spend on every visit (docs/decisions.md, osu!path 016).
+                      prefetch={false}
                       className='glass flex min-h-11 items-center gap-2.5 rounded-full border border-border py-1.5 pr-4 pl-1.5 font-extrabold text-foreground no-underline transition-[transform,border-color] duration-200 hover:-translate-y-[3px] hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
                     >
                       <span
