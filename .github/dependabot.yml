@@ -30,6 +30,10 @@ updates:
       development-minor-patch:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
+      # Security fixes too come in one PR instead of one per package.
+      security:
+        applies-to: security-updates
+        patterns: ['*']
     ignore:
       # Majors the decisions hold back on purpose (docs/decisions.md): each
       # one comes in with its own ADR, not with a weekly update.

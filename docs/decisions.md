@@ -10,6 +10,33 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 009 · CI más rápido: saltar los cambios solo de docs, cachés de Bun y de Next (dic 2026)
+
+**Contexto.** El CI tarda entre 2 y 3 minutos por PR y corre completo aunque el PR solo cambie
+documentación. Ya tenía `concurrency` con `cancel-in-progress`, la caché del navegador de Playwright
+y Dependabot agrupado (better-auth, menores y parches de producción y de desarrollo, y actions).
+
+**Decisión.**
+
+- **Tres jobs:**
+  - `changes` mira qué toca el PR (`git diff` contra la rama base).
+  - `secrets` corre gitleaks en todos los PRs, porque un secreto también puede quedar en un
+    Markdown.
+  - `checks` corre todo lo demás, solo si el PR toca algo fuera de `docs/` y de los archivos `.md`.
+    Un job saltado reporta éxito, así que, si `checks` es obligatorio, un PR de docs no queda
+    bloqueado. Una ejecución manual (`workflow_dispatch`) corre todo.
+- **Cachés:** la de paquetes de Bun (`~/.bun/install/cache`, por `bun.lock`) y la del build de Next
+  (`.next/cache`, por lockfile y código, con restauración parcial por lockfile). La de Playwright
+  sigue como estaba.
+- **Dependabot:** las actualizaciones de seguridad también llegan agrupadas en un PR (grupo
+  `security`, `applies-to: security-updates`); antes llegaba una por paquete.
+
+**Consecuencia.** Un PR de docs pasa en segundos (changes y secrets). El resto aprovecha las cachés
+desde la segunda ejecución con el mismo lockfile. La ruleset de `main`
+(`.github/rulesets/main.json`), que exige `checks`, merge commit y prohíbe el force-push, **no está
+aplicada en GitHub**: el repo todavía permite squash y rebase. Aplicarla es el paso 2 del README de
+la plantilla.
+
 ## osu!path 008 · Diseño aprobado: tokens, tema, fuentes, portadas reales y estrellas con mods (dic 2026)
 
 **Contexto.** El PR 5 lleva la web a los mockups aprobados (`docs/design/`, subidos tal cual
