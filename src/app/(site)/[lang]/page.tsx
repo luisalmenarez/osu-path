@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
+import { PauseOffscreen } from '@/components/shared/PauseOffscreen';
 import { playerPath, ROUTES } from '@/config/routes';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
@@ -38,84 +39,96 @@ function Preview({ t, f, locale }: Messages) {
   const { map, player } = PREVIEW;
   return (
     // Decoration: hidden from assistive tech and inert, so its card link is never focused.
-    <div aria-hidden inert className='relative hidden h-[560px] min-[1080px]:block'>
-      <svg
-        width='520'
-        height='520'
-        viewBox='0 0 520 520'
-        className='absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] opacity-50'
-      >
-        <circle
-          cx='260'
-          cy='260'
-          r='250'
-          fill='none'
-          stroke='var(--glow-primary)'
-          strokeWidth='2'
-        />
-        <circle
-          cx='260'
-          cy='260'
-          r='180'
-          fill='none'
-          stroke='var(--glow-highlight)'
-          strokeWidth='2'
-        />
-        <circle
-          className='origin-center animate-approach [transform-box:fill-box]'
-          cx='260'
-          cy='260'
-          r='110'
-          fill='none'
-          stroke='var(--primary)'
-          strokeWidth='3'
-        />
-      </svg>
-      <div className='absolute right-0 bottom-0 w-[290px] animate-float [animation-delay:-2s]'>
-        <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
-          <MapCard
-            map={{
-              ...map,
-              href: localePath(locale, ROUTES.maps),
-              stars: t.lists.withMods(f.stars(map.stars)),
-              pp: f.pp(map.refPp),
-            }}
-            index={1}
-            downloadable={false}
-          />
+    <PauseOffscreen className='hidden min-[1080px]:block'>
+      <div aria-hidden inert className='relative h-[560px]'>
+        <div className='absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] size-[520px] opacity-50'>
+          <svg width='520' height='520' viewBox='0 0 520 520' className='absolute inset-0'>
+            <circle
+              cx='260'
+              cy='260'
+              r='250'
+              fill='none'
+              stroke='var(--glow-primary)'
+              strokeWidth='2'
+            />
+            <circle
+              cx='260'
+              cy='260'
+              r='180'
+              fill='none'
+              stroke='var(--glow-highlight)'
+              strokeWidth='2'
+            />
+          </svg>
+          {/* On an HTML box of its own, so the GPU runs the ring (osu!path 027). */}
+          <span className='absolute inset-0 animate-approach'>
+            <svg width='520' height='520' viewBox='0 0 520 520' className='absolute inset-0'>
+              <circle
+                cx='260'
+                cy='260'
+                r='110'
+                fill='none'
+                stroke='var(--primary)'
+                strokeWidth='3'
+              />
+            </svg>
+          </span>
         </div>
-      </div>
-      <div className='absolute top-2.5 left-2.5 w-[360px] animate-float'>
-        <div className='gradient-border flex flex-col gap-[18px] rounded-[28px] p-6 shadow-[var(--tile-shadow),0_40px_100px_-36px_var(--glow-primary)] [transform:perspective(1200px)_rotateY(14deg)_rotateX(6deg)_rotateZ(-3deg)]'>
-          <div className='flex items-center gap-3.5'>
-            <div className='size-16 rounded-full bg-brand p-[3px]'>
-              <div className='grid size-full place-items-center rounded-full bg-muted'>
-                <span className='text-gradient font-heading text-[28px] font-bold'>A</span>
+        <div className='absolute right-0 bottom-0 w-[290px] animate-float [animation-delay:-2s]'>
+          <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
+            <MapCard
+              map={{
+                ...map,
+                href: localePath(locale, ROUTES.maps),
+                stars: t.lists.withMods(f.stars(map.stars)),
+                pp: f.pp(map.refPp),
+              }}
+              index={1}
+              downloadable={false}
+            />
+          </div>
+        </div>
+        <div className='absolute top-2.5 left-2.5 w-[360px] animate-float'>
+          <div className='gradient-border flex flex-col gap-[18px] rounded-[28px] p-6 shadow-[var(--tile-shadow),0_40px_100px_-36px_var(--glow-primary)] [transform:perspective(1200px)_rotateY(14deg)_rotateX(6deg)_rotateZ(-3deg)]'>
+            <div className='flex items-center gap-3.5'>
+              <div className='size-16 rounded-full bg-brand p-[3px]'>
+                <div className='grid size-full place-items-center rounded-full bg-muted'>
+                  <span className='text-gradient font-heading text-[28px] font-bold'>A</span>
+                </div>
+              </div>
+              <div>
+                <div className='font-heading text-[28px] leading-none font-bold'>AlmeisZ</div>
+                <span className='mt-1.5 inline-block rounded-full bg-primary px-2.5 py-1 text-xs font-extrabold text-primary-foreground'>
+                  {t.style.dt}
+                </span>
               </div>
             </div>
-            <div>
-              <div className='font-heading text-[28px] leading-none font-bold'>AlmeisZ</div>
-              <span className='mt-1.5 inline-block rounded-full bg-primary px-2.5 py-1 text-xs font-extrabold text-primary-foreground'>
-                {t.style.dt}
-              </span>
-            </div>
-          </div>
-          <div className='grid grid-cols-2 gap-2.5'>
-            <div className='rounded-2xl bg-muted px-3.5 py-3'>
-              <div className='text-xs font-bold text-muted-foreground'>{t.player.performance}</div>
-              <div className='font-heading text-2xl font-bold text-primary'>{f.pp(player.pp)}</div>
-            </div>
-            <div className='rounded-2xl bg-muted px-3.5 py-3'>
-              <div className='text-xs font-bold text-muted-foreground'>
-                {f.country(player.country)}
+            <div className='grid grid-cols-2 gap-2.5'>
+              <div className='rounded-2xl bg-muted px-3.5 py-3'>
+                <div className='text-xs font-bold text-muted-foreground'>
+                  {t.player.performance}
+                </div>
+                <div className='font-heading text-2xl font-bold text-primary'>
+                  {f.pp(player.pp)}
+                </div>
               </div>
-              <div className='font-heading text-2xl font-bold'>{f.rank(player.rank)}</div>
+              <div className='rounded-2xl bg-muted px-3.5 py-3'>
+                <div className='text-xs font-bold text-muted-foreground'>
+                  {f.country(player.country)}
+                </div>
+                <div className='font-heading text-2xl font-bold'>{f.rank(player.rank)}</div>
+              </div>
             </div>
+            <SkillsRadar
+              axes={PREVIEW.axes}
+              accuracy={player.accuracy}
+              messages={{ t, f }}
+              compact
+            />
           </div>
-          <SkillsRadar axes={PREVIEW.axes} accuracy={player.accuracy} messages={{ t, f }} compact />
         </div>
       </div>
-    </div>
+    </PauseOffscreen>
   );
 }
 

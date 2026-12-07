@@ -177,7 +177,7 @@
   --glow-highlight: rgba(14, 124, 153, 0.22);
   --ambient-primary: rgba(255, 94, 168, 0.18);
   --ambient-highlight: rgba(61, 214, 245, 0.16);
-  --grain: 0.035;
+  --grain: 0.011;
   /* The beatmap art is dark in both themes, like the covers it stands in for. */
   --art: #120f1c;
   --art-ink: #ffffff;
@@ -240,7 +240,7 @@
   --glow-highlight: rgba(61, 214, 245, 0.35);
   --ambient-primary: rgba(255, 94, 168, 0.2);
   --ambient-highlight: rgba(61, 214, 245, 0.13);
-  --grain: 0.07;
+  --grain: 0.022;
 }
 
 /* Surfaces of the mockups: a tile, the gradient border of the player's card, glass and gradient text. */
@@ -259,6 +259,10 @@
 @utility glass {
   background: var(--glass);
   backdrop-filter: blur(18px) saturate(150%);
+}
+/* The card's noise tile (card/grain.png): an SVG feTurbulence over the page repainted on scroll. */
+@utility grain {
+  background: url('../features/profile/card/grain.png') 0 0 / 128px 128px repeat;
 }
 @utility text-gradient {
   /* Through violet: pink straight to cyan goes gray in the middle. */
@@ -294,9 +298,20 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      /* Once: an endless ring at 0.01ms would blink a random frame on every repaint. */
+      animation-iteration-count: 1 !important;
       /* An inline stagger would keep an element at its first frame (opacity 0) until it ends. */
       animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/*
+ * An endless animation out of the viewport (PauseOffscreen) waits until it is back. Outside the
+ * layers: the utilities' animation shorthand would set it back to running.
+ */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused;
 }

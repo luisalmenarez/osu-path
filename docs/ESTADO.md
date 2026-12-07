@@ -190,6 +190,10 @@
     el celular quedan como "‹ nivel anterior".
   - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador. Salen los botones
     "Jugadores cercanos y meta", "Volver al perfil" y "Todos los mapas".
+- **Sin parpadeo** (ADR osu!path 027): el grano pasa a la textura PNG de la carta en una capa fija,
+  y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
+  fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
+  en reposo.
 
 ## Sigue
 
