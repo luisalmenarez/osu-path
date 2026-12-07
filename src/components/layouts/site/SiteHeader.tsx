@@ -1,3 +1,4 @@
+import { Compass } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -12,7 +13,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 /**
  * The glass header, fixed on top: the logo, what the page adds next to it (a search), what it adds
- * on the right (a link), the language and the theme.
+ * on the right (a link), the map catalog, the language and the theme.
  */
 export function SiteHeader({
   locale,
@@ -40,6 +41,15 @@ export function SiteHeader({
         {children}
         <div className='ml-auto flex items-center gap-2.5'>
           {actions}
+          <Link
+            href={localePath(locale, ROUTES.maps)}
+            aria-current={path.startsWith(ROUTES.maps) ? 'page' : undefined}
+            className='inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 font-extrabold sm:px-3 text-muted-foreground no-underline hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none aria-[current=page]:text-primary'
+          >
+            <Compass aria-hidden className='size-5' />
+            {/* Only the icon on a phone, so the header keeps to one row. */}
+            <span className='sr-only sm:not-sr-only'>{t.maps.nav}</span>
+          </Link>
           <LocaleSwitch current={locale} path={path} label={t.site.language} />
           <ThemeToggle labels={{ toLight: t.site.themeToLight, toDark: t.site.themeToDark }} />
         </div>

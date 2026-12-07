@@ -2,11 +2,14 @@
 export const ROUTES = {
   search: '/',
   player: '/u',
+  maps: '/mapas',
 } as const;
 
-/** The site's own pages, in every language: the search and the players. */
+const under = (path: string, route: string) => path === route || path.startsWith(`${route}/`);
+
+/** The site's own pages, in every language: the search, the players and the maps. */
 export const isSitePath = (path: string) =>
-  path === ROUTES.search || path === ROUTES.player || path.startsWith(`${ROUTES.player}/`);
+  path === ROUTES.search || under(path, ROUTES.player) || under(path, ROUTES.maps);
 
 /** A player's profile page. */
 export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;
@@ -14,3 +17,10 @@ export const playerPath = (query: string) => `${ROUTES.player}/${encodeURICompon
 /** A player's card as a PNG, next to their page, in a language (?lang=en; Spanish by default). */
 export const playerCardPath = (query: string, lang = 'es') =>
   `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;
+
+/** A beatmap set's page in the catalog, opened on one difficulty and its mods ("" without). */
+export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>
+  `${ROUTES.maps}/${setId}${beatmap ? `?b=${beatmap.id}&m=${beatmap.mods || 'NM'}` : ''}`;
+
+/** The player last searched for, so /mapas can offer their level (src/proxy.ts sets it). */
+export const PLAYER_COOKIE = 'osu-path-player';

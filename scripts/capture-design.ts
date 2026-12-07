@@ -1,6 +1,7 @@
 /*
- * The design's screenshots (docs/design/capturas/, out of git): home and AlmeisZ's page at 1440
- * and 390 px, dark and light, and in English (dark). Run against the app with the osu! snapshot:
+ * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page, the map
+ * catalog and a map's page at 1440 and 390 px, dark and light, and in English (dark). The catalog
+ * pages need the database with its seed (bun run db:deploy). Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000]
  * It fails on console errors and on a page wider than the viewport.
@@ -55,6 +56,8 @@ for (const width of [1440, 390]) {
     const suffix = `${theme === 'dark' ? 'oscuro' : 'claro'}-${width}`;
     await shot(`inicio-${suffix}`, '/', width, theme);
     await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
+    await shot(`mapas-${suffix}`, '/mapas', width, theme);
+    await shot(`mapa-${suffix}`, '/mapas/770300', width, theme);
   }
   await shot(`inicio-en-oscuro-${width}`, '/en', width, 'dark', 'en-US');
   await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');
@@ -64,4 +67,4 @@ if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`12 captures in ${out}`);
+console.log(`20 captures in ${out}`);

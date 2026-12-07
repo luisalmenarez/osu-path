@@ -19,7 +19,8 @@ test('sees "Para tu estilo" and "Robar pp" with difficulty, mods and reference p
     await expect(first.getByText(/^(NM|[A-Z]{2}( [A-Z]{2})*)$/)).toBeVisible();
     await expect(first).toContainText(/\d+,\d{2}★ con mods/);
     await expect(first).toContainText(/\d+\spp$/);
-    await expect(first.getByRole('link')).toHaveAttribute('href', /osu\.ppy\.sh\/beatmapsets\/\d+/);
+    // The card opens the map's page on osu!path (osu!path 019).
+    await expect(first.getByRole('link')).toHaveAttribute('href', /^\/mapas\/\d+\?b=\d+&m=\w+$/);
   }
   // Up to 20, as many as the measured candidates allow (docs/decisions.md, osu!path 011).
   const steal = await page.getByRole('list', { name: 'Robar pp' }).getByRole('listitem').count();

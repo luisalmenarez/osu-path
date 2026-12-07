@@ -142,6 +142,14 @@
     osu!; sin base, el sitio sigue igual.
   - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
     `bun run catalog:seed`.
+- **Explorar mapas** (ADR osu!path 019):
+  - `/mapas` (y `/en/mapas`), con un link en el encabezado: cuadrícula de mapas con filtros de
+    estrellas con mods, BPM, duración, mods y habilidad, y orden por popularidad, estrellas o pp.
+    Los filtros van en la URL.
+  - "Para mi nivel" aplica el rango cómodo del último jugador buscado.
+  - `/mapas/[set]`: portada, dificultades con estrellas por mods, radar del mapa con las escalas
+    del jugador, en qué tops aparece y con cuánto pp, y el link a osu!.
+  - Las tarjetas de mapa de las listas llevan a esa página.
 
 ## Sigue
 

@@ -2,13 +2,17 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// The home and a player's page in both themes, checked with axe against WCAG 2.2 A and AA. The
+// The home, a player's page, the map catalog and a map's page in both themes, checked with axe against WCAG 2.2 A and AA. The
 // osu! API answers from the AlmeisZ snapshot (OSU_API_MOCK in playwright.config.ts).
 const PAGES = [
   ['inicio', '/'],
   ['jugador', '/u/AlmeisZ'],
   ['home', '/en'],
   ['player', '/en/u/AlmeisZ'],
+  ['mapas', '/mapas'],
+  ['mapa', '/mapas/770300'],
+  ['maps', '/en/mapas'],
+  ['map', '/en/mapas/770300'],
 ] as const;
 const THEMES = ['dark', 'light'] as const;
 

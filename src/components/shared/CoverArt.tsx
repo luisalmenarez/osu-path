@@ -79,17 +79,27 @@ function GeneratedArt({ index }: { index: number }) {
 /**
  * A beatmap set's cover straight from assets.ppy.sh (no image optimizer: the CSP allows it),
  * filling its box; the generated art if it doesn't load, or for example data without a set (0).
- * Shared by the map cards and the rows of the top plays.
+ * Shared by the map cards, the rows of the top plays and a map's page.
  */
-export function CoverArt({ setId, index }: { setId: number; index: number }) {
+export function CoverArt({
+  setId,
+  index,
+  wide = false,
+}: {
+  setId: number;
+  index: number;
+  /** The set's wide cover (1800 × 500), for a map's page, instead of the card's. */
+  wide?: boolean;
+}) {
   const [failed, setFailed] = useState(setId === 0);
   if (failed) return <GeneratedArt index={index} />;
   return (
     <Image
-      src={`https://assets.ppy.sh/beatmaps/${setId}/covers/card@2x.jpg`}
+      src={`https://assets.ppy.sh/beatmaps/${setId}/covers/${wide ? 'cover' : 'card'}@2x.jpg`}
       alt=''
-      width={800}
-      height={280}
+      width={wide ? 1800 : 800}
+      height={wide ? 500 : 280}
+      loading={wide ? 'eager' : undefined}
       unoptimized
       onError={() => setFailed(true)}
       className='block size-full object-cover'

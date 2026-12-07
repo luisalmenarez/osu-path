@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 
 import { StateTile } from '@/components/shared/StateTile';
 import type { PlayerProfile } from '@/features/profile/profile-data';
-import { radarAxes, type Range, SCALES, spanOnScale } from '@/features/profile/rules';
+import { radarAxes, type Range, spanOnScale } from '@/features/profile/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
+import { SCALES } from '@/lib/skill-scales';
 
 import { NextStepLink } from './NextStepLink';
 import { PlayerCard } from './PlayerCard';

@@ -1,6 +1,8 @@
 import { CloudOff, Users } from 'lucide-react';
 
+import type { MapCardData } from '@/components/shared/MapCard';
 import { StateTile } from '@/components/shared/StateTile';
+import { mapPath } from '@/config/routes';
 import type { ListsInput } from '@/features/recommendations/load-lists';
 import { getMapLists } from '@/features/recommendations/recommendations-data';
 import {
@@ -11,15 +13,15 @@ import {
   type Recommendation,
 } from '@/features/recommendations/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
+import { localePath } from '@/lib/i18n/locales';
 
-import type { MapCardData } from './MapCard';
 import { MapListsTabs, type TabList } from './MapListsTabs';
 
 /** A map as its card shows it, written in the page's language. */
-const toCard = (map: Recommendation, { t, f }: Messages, chip?: string): MapCardData => ({
+const toCard = (map: Recommendation, { t, f, locale }: Messages, chip?: string): MapCardData => ({
   key: map.key,
   setId: map.setId,
-  beatmapId: map.beatmapId,
+  href: localePath(locale, mapPath(map.setId, { id: map.beatmapId, mods: map.mods.join('') })),
   title: map.title,
   version: map.version,
   mods: map.mods,

@@ -10,6 +10,58 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 019 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
+
+**Contexto.** Con el catálogo (osu!path 018) hay algo que recorrer sin buscar a un jugador. Hacen
+falta una página para filtrarlo y otra por mapa, con el mismo sistema de diseño y en los dos
+idiomas.
+
+**Decisión.**
+
+- **Rutas:** `/mapas` y `/mapas/[setId]`, y en inglés `/en/mapas`, con el mismo segmento en los
+  dos idiomas como `/u` (osu!path 014). Traducir el segmento (`/en/maps`) pedía reescrituras en
+  el proxy por una sola palabra. El encabezado lleva un link "Mapas" (solo el ícono en el
+  celular, para que quepa en una fila).
+- **Filtros en la URL**, para compartirlos (`?min=4.8&max=5.3&mods=dt&orden=pp`):
+  - Estrellas con mods, BPM efectivo y duración (`m:ss` o segundos) como rangos; mods (sin mods,
+    DT, HR o HD); habilidad (más aim y más speed pasados los cuartiles de los mapas, 0,651 y
+    0,586, como el siguiente paso; más largos desde 2:00); orden por popularidad (tops, luego
+    pp), estrellas o pp; y `pagina` de 48 en 48.
+  - `features/maps/schema.ts` los valida con Zod. Un valor que no se entiende se ignora, sin
+    error, así un link editado a mano igual muestra el catálogo.
+  - El formulario es un GET, así que funciona sin JavaScript. Con JavaScript deja fuera de la
+    URL los campos vacíos, y una píldora de mods o de habilidad aplica de una vez. En el celular
+    los filtros se pliegan detrás de un botón con cuántos hay puestos.
+- **Se filtra en memoria** (`features/maps/rules.ts`, funciones puras con sus pruebas): la página
+  lee el catálogo entero en cada visita (566 filas hoy), y "más aim" es una razón entre dos
+  columnas que Prisma no expresa. Pasadas unas 20 000 filas, el filtro va a SQL (un
+  `shortcut:` en `maps-data.ts` lo marca).
+- **Un mapa por set** en la cuadrícula: el primero en el orden elegido, como en las listas.
+- **"Para mi nivel":** el proxy guarda en una cookie (`osu-path-player`, un año) lo que se buscó
+  en `/u?usuario=…`, igual que guarda el idioma. `/mapas` la valida, lee ese perfil (caché de 15
+  minutos) y muestra un link con su rango cómodo de estrellas, BPM y duración, redondeado hacia
+  afuera, y los mods de su estilo (DT, sin mods o cualquiera). Va en Suspense: un perfil en frío
+  no frena el catálogo. El link nombra al jugador, porque puede ser otro que el visitante buscó.
+- **Página por set:** portada ancha, título, artista y mapper. Sus dificultades con las
+  estrellas de cada combinación de mods; cada una abre su radar y sus cifras (`?b=…&m=DT`). El
+  radar del mapa (aim, speed, BPM y duración) usa las escalas del radar del jugador, que pasan a
+  `src/lib/skill-scales.ts`. También lista los 30 mejores tops con su pp (cada jugador enlaza a
+  su perfil en osu!path), y lleva el link a osu!. Un set que no está en el catálogo dice que aún
+  no lo tenemos y enlaza a osu!.
+- **Las tarjetas de mapa llevan a esta página:** `MapCard` pasa a `components/shared`, y las
+  listas del jugador y el catálogo la usan. Las filas de "Tus mejores plays" siguen yendo a osu!,
+  porque las plays 11 a 50 no se miden y no están en el catálogo.
+- **Descarga:** la descarga desde el navegador (PR #31) aún no está en `main`, así que la página
+  solo enlaza a osu!.
+
+**Consecuencia.**
+
+- Se puede recorrer el sitio sin buscar a nadie, y una búsqueda con filtros se comparte con el
+  link.
+- Si la base no está, `/mapas` y la página de un mapa muestran que el catálogo no está
+  disponible; el resto del sitio sigue igual.
+- Las pruebas E2E dependen de la semilla del catálogo, que el CI aplica con `db:deploy`.
+
 ## osu!path 018 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
 
 **Contexto.** Para recorrer mapas sin buscar a un jugador hace falta un catálogo que se pueda

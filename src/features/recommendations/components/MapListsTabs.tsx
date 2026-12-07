@@ -3,11 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import type { KeyboardEvent } from 'react';
 
+import { MapCard, type MapCardData } from '@/components/shared/MapCard';
 import type { ListName } from '@/features/recommendations/rules';
 import { cn } from '@/lib/utils';
 
 import { CopyCommand } from './CopyCommand';
-import { MapCard, type MapCardData } from './MapCard';
 
 export type TabList = {
   name: ListName;

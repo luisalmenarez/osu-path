@@ -1,18 +1,21 @@
 'use client';
 
+import Link from 'next/link';
+
 import { CoverArt } from '@/components/shared/CoverArt';
 
-/** What a card shows of a recommended map. */
+/** What a card shows of a map: a recommended one, or one of the catalog. */
 export type MapCardData = {
   key: string;
   setId: number;
-  beatmapId: number;
+  /** The map's page on osu!path (/mapas/123?b=…), in the page's language. */
+  href: string;
   title: string;
   version: string;
   mods: string[];
   /** Stars with mods, written in the page's language: "4,78★ con mods". */
   stars: string;
-  /** Reference pp, written: "131 pp". */
+  /** Reference pp, written: "131 pp"; empty when no top has it yet. */
   pp: string;
   /** A second chip, by list: the skill it asks ("Speed 41 %") or how many tops have it. */
   chip?: string;
@@ -22,15 +25,15 @@ const chipClass =
   'absolute top-3 rounded-full border border-scrim-line bg-scrim px-[11px] py-[5px] text-[13px] font-extrabold text-art-ink backdrop-blur-[10px]';
 
 /**
- * A recommended map (docs/design/mockups/jugador.html), with the set's real cover straight from
- * assets.ppy.sh and a gradient over it so the chips read; the generated art if it doesn't load.
+ * A map (docs/design/mockups/jugador.html), with the set's real cover straight from assets.ppy.sh
+ * and a gradient over it so the chips read; the generated art if it doesn't load. It opens the
+ * map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 019).
  */
 export function MapCard({ map, index }: { map: MapCardData; index: number }) {
   return (
-    <a
-      href={`https://osu.ppy.sh/beatmapsets/${map.setId}#osu/${map.beatmapId}`}
-      target='_blank'
-      rel='noreferrer'
+    <Link
+      href={map.href}
+      prefetch={false}
       className='group tile flex flex-col overflow-hidden text-foreground no-underline transition-[transform,box-shadow,border-color] duration-250 ease-(--ease-out-soft) hover:-translate-y-1.5 hover:border-primary hover:shadow-[var(--tile-shadow),0_24px_60px_-24px_var(--glow-primary)] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
     >
       <div className='relative h-[150px] overflow-hidden bg-art'>
@@ -46,9 +49,11 @@ export function MapCard({ map, index }: { map: MapCardData; index: number }) {
         <div className='truncate text-sm text-muted-foreground'>{map.version}</div>
         <div className='mt-2.5 flex items-center justify-between'>
           <span className='text-sm font-extrabold text-highlight'>{map.stars}</span>
-          <span className='font-heading text-2xl font-bold text-primary'>{map.pp}</span>
+          {map.pp ? (
+            <span className='font-heading text-2xl font-bold text-primary'>{map.pp}</span>
+          ) : null}
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
