@@ -35,6 +35,8 @@ test('"Este soy yo" puts the player in the header, the menu leads to their pages
 
   await (await openMenu(page)).getByRole('link', { name: 'Cercanos y meta' }).click();
   await expect(page).toHaveURL(/\/u\/AlmeisZ\/cercanos$/);
+  // Past the loading page: the page's own header replaces its header, open menu included.
+  await expect(page.getByRole('heading', { level: 1, name: 'AlmeisZ' })).toBeVisible();
 
   await (await openMenu(page)).getByRole('link', { name: 'Compararme con…' }).click();
   await expect(page).toHaveURL(/\/comparar\?a=AlmeisZ$/);

@@ -194,6 +194,11 @@
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
+- **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 025):
+  - Chromium pide la carpeta una vez y escribe cada `.osz` apenas llega; los demás bajan en
+    segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).
+  - Progreso con el tamaño ("Bajando 3 de 20 · 45 MB"), cancelar, y los que fallan listados con su
+    enlace directo.
 
 ## Sigue
 

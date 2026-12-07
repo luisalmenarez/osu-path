@@ -39,32 +39,6 @@ test('downloads one map from its card, without leaving the page, and remembers i
   ).toBeVisible();
 });
 
-test('downloads a whole list one by one, can be canceled and skips what is downloaded', async ({
-  page,
-}) => {
-  await mirror(page);
-  await page.goto('/u/AlmeisZ');
-  const panel = page.getByRole('tabpanel', { name: /^Para tu estilo/ });
-  const all = panel.getByRole('button', { name: /^Descargar todos \(\d+\)$/ });
-  const total = Number((await all.textContent())?.match(/\d+/)?.[0]);
-  expect(total).toBeGreaterThan(2);
-
-  await all.click();
-  await expect(panel.getByText(/puede pedir permiso para descargar varios archivos/)).toBeVisible();
-  await panel.getByRole('button', { name: 'Empezar' }).click();
-  await expect(panel.getByRole('status')).toHaveText(`Descargando 2 de ${total}`);
-  await panel.getByRole('button', { name: 'Cancelar' }).click();
-  await expect(panel.getByRole('status')).toHaveText(/^Cancelado: [12] descargados?\.$/);
-  const saved = await panel.getByRole('button', { name: /^Descargado / }).count();
-  expect(saved).toBeGreaterThanOrEqual(1);
-
-  // Again: only the rest.
-  await panel.getByRole('button', { name: `Descargar todos (${total - saved})` }).click();
-  await panel.getByRole('button', { name: 'Empezar' }).click();
-  await expect(panel.getByRole('status')).toHaveText(`Descargando 1 de ${total - saved}`);
-  await panel.getByRole('button', { name: 'Cancelar' }).click();
-});
-
 test('offers a direct link to the mirror when none gives a zip', async ({ page }) => {
   await mirror(page, '<html>rate limited</html>');
   await page.goto('/u/AlmeisZ');

@@ -115,7 +115,7 @@ export function MapListsTabs({
         {current.maps.length > 0 ? (
           <div className='flex flex-col gap-2'>
             {/* A new queue per list: leaving the tab cancels the one running. */}
-            <DownloadAll key={current.name} maps={current.maps} />
+            <DownloadAll key={current.name} maps={current.maps} list={current.label} />
             <p className='m-0 max-w-[720px] text-sm leading-[1.45] text-muted-foreground'>
               {labels.download.source}
               <span className='sm:hidden'> {labels.download.phone}</span>

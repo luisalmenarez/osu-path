@@ -54,6 +54,8 @@ function createFormat(locale: Locale) {
     percent,
     pp: (value: number) => `${number(value, 0)}${NBSP}pp`,
     bpm: (value: number) => `${number(value, 0)}${NBSP}BPM`,
+    /** A file size in MB (10⁶ bytes), with a decimal under 10: "4,5 MB", "45 MB". */
+    megabytes: (bytes: number) => `${number(bytes / 1e6, bytes < 1e7 ? 1 : 0)}${NBSP}MB`,
     /** "4,78★": right after the number, where a line can't break. */
     stars: (value: number, digits = 2) => `${number(value, digits)}★`,
     /** "4,80–5,30★". */

@@ -28,6 +28,11 @@ describe('formatFor', () => {
       '4.80–5.30★',
     ]);
     expect([es.decimal(5.091), en.integer(290872)]).toEqual(['5,09', '290,872']);
+    expect([
+      es.megabytes(4_480_000),
+      en.megabytes(45_200_000),
+      es.megabytes(1_234_000_000),
+    ]).toEqual(['4,5\u00a0MB', '45\u00a0MB', '1.234\u00a0MB']);
   });
 
   it('writes a rank with its sign, or a dash without one', () => {
