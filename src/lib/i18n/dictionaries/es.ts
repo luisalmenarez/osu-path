@@ -182,6 +182,32 @@ export const es = {
       }
     },
   },
+  download: {
+    one: 'Descargar',
+    busy: 'Descargando…',
+    done: 'Descargado',
+    direct: 'Enlace directo',
+    all: (n: number) => `Descargar todos (${n})`,
+    allDone: 'Todos descargados',
+    warning:
+      'Tu navegador puede pedir permiso para descargar varios archivos: acéptalo para que sigan bajando.',
+    start: 'Empezar',
+    notNow: 'Ahora no',
+    cancel: 'Cancelar',
+    progress: (current: number, total: number) => `Descargando ${current} de ${total}`,
+    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
+      const done = `${canceled ? 'Cancelado' : 'Listo'}: ${saved} ${saved === 1 ? 'descargado' : 'descargados'}.`;
+      return failed > 0
+        ? `${done} ${failed} no ${failed === 1 ? 'se pudo' : 'se pudieron'}: prueba con el botón de su tarjeta.`
+        : done;
+    },
+    source:
+      'Los mapas vienen de mirrors de la comunidad. Con doble clic al .osz se abre en osu!. ¿Prefieres la fuente oficial? La tarjeta abre la página del mapa en osu!, donde lo descargas con tu sesión iniciada.',
+    phone: 'En el celular se descargan, pero los .osz se importan en osu! de computador.',
+    terminal: '¿Usas la terminal?',
+    terminalText:
+      'El script del repo baja la lista completa y lleva su propio registro en .descargados.txt.',
+  },
   ladder: {
     link: 'Jugadores cercanos y meta',
     title: (name: string) => `${name} · Cercanos y meta`,

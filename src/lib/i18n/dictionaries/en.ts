@@ -185,6 +185,32 @@ export const en: Dictionary = {
       }
     },
   },
+  download: {
+    one: 'Download',
+    busy: 'Downloading…',
+    done: 'Downloaded',
+    direct: 'Direct link',
+    all: (n: number) => `Download all (${n})`,
+    allDone: 'All downloaded',
+    warning:
+      'Your browser may ask to allow downloading several files: allow it so they keep coming.',
+    start: 'Start',
+    notNow: 'Not now',
+    cancel: 'Cancel',
+    progress: (current: number, total: number) => `Downloading ${current} of ${total}`,
+    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
+      const done = `${canceled ? 'Canceled' : 'Done'}: ${saved} downloaded.`;
+      return failed > 0
+        ? `${done} ${failed} couldn't be downloaded: try the button on its card.`
+        : done;
+    },
+    source:
+      "The maps come from community mirrors. Double-click the .osz and it opens in osu!. Rather use the official source? The card opens the map's page on osu!, where you download it signed in.",
+    phone: 'On a phone they download, but .osz files are imported in osu! on a computer.',
+    terminal: 'Using the terminal?',
+    terminalText:
+      "The repo's script downloads the whole list and keeps its own log in .descargados.txt.",
+  },
   ladder: {
     link: 'Nearby players and goal',
     title: (name: string) => `${name} · Nearby and goal`,

@@ -151,6 +151,13 @@
     llamada como mucho, con caché de un día.
   - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
     estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
+- **Descarga desde el navegador** (ADR osu!path 020):
+  - **Descargar** en cada tarjeta y **Descargar todos (N)** en cada lista, con aviso de permiso,
+    progreso ("3 de 12") y cancelar. Directo de osu.direct (nerinyan de respaldo), validando "PK";
+    si fallan, enlace directo.
+  - Lo descargado queda con check (localStorage) y "Descargar todos" lo salta.
+  - El comando queda en "¿Usas la terminal?", debajo de la lista.
+  - Insignias de rango rellenas con su color (token `grade-ink`).
 
 ## Sigue
 
