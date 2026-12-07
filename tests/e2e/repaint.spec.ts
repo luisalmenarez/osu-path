@@ -33,7 +33,8 @@ test('an endless ring out of the viewport pauses', async ({ page }) => {
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   // The approach rings of the player's place, in the card's corner.
-  const ring = page.locator('section[aria-label] .animate-approach');
+  // The shown one: while the page streams, React keeps a hidden copy of what comes next.
+  const ring = page.locator('section[aria-label] .animate-approach').filter({ visible: true });
   const box = ring.locator('..');
   await expect(box).toHaveAttribute('data-offscreen');
   await expect(ring).toHaveCSS('animation-play-state', 'paused');

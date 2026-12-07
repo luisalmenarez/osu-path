@@ -37,6 +37,10 @@ test('?fx=none turns every effect off', async ({ page }) => {
     await expect(page.locator('html')).toHaveClass(new RegExp(`\\bfx-${name}\\b`));
   expect(await background(page)).toBe('none, none, none, none, none');
   await expect(banner).toHaveCSS('position', 'relative');
-  await expect(page.locator('header .animate-approach')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('[data-fx~="3d"]')).toHaveCSS('transform', 'none');
+  // Only what is shown: while the page streams, React keeps a hidden copy of what comes next.
+  await expect(banner.locator('.animate-approach')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('[data-fx~="3d"]').filter({ visible: true })).toHaveCSS(
+    'transform',
+    'none',
+  );
 });
