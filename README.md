@@ -44,9 +44,9 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   alcanzas con 3 plays como tu mejor, o top 500, top 250…)
   y un simulador: "si haces una play de X pp, tu pp total sube Y y quedarías cerca del puesto Z".
 
-| Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
-| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
-| ![Inicio](docs/images/inicio.jpg) | ![Listas de mapas](docs/images/listas.jpg) | ![Perfil en el celular, en inglés](docs/images/jugador-celular.jpg) | ![Carta de jugador](docs/images/carta.jpg) |
+| Inicio                            | Listas                                     | En el celular                                                              | Carta                                      |
+| --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------ |
+| ![Inicio](docs/images/inicio.jpg) | ![Listas de mapas](docs/images/listas.jpg) | ![Mejores plays en el celular, en inglés](docs/images/jugador-celular.jpg) | ![Carta de jugador](docs/images/carta.jpg) |
 
 ### Cómo funciona
 
