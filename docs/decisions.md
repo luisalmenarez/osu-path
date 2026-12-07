@@ -10,6 +10,62 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 016 · Publicación en Vercel con Supabase; el limitador de osu! compartido en Postgres (dic 2026)
+
+**Contexto.** El sitio se publica en Vercel (plan Hobby), donde cada función puede correr en
+varias instancias. El limitador de llamadas a osu! (balde de 80 que se recarga a 1 por segundo,
+osu!path 014) contaba por instancia, así que dos instancias en frío podían llegar a 160 llamadas
+de golpe.
+
+**Decisión.**
+
+- **Vercel:**
+  - El proyecto `osu-path` está conectado al repo de GitHub: `main` es producción, cada PR tiene
+    su vista previa, y la dirección es <https://osu-path.vercel.app>.
+  - `vercel.json` fija Next.js, `bun install --frozen-lockfile` y `bun run build`. Node sale de
+    `engines` (24.x).
+- **Supabase** (plan gratis, región iad1, la misma de las funciones), instalado desde el Marketplace
+  de Vercel. Las variables que pone la integración se usan como vienen:
+  - `POSTGRES_PRISMA_URL` (pooler en modo transacción, puerto 6543) hace de `DATABASE_URL` si esta
+    no está (`env.ts`).
+  - `POSTGRES_URL_NON_POOLING` hace de `DIRECT_URL` para las migraciones (`prisma.config.ts` y
+    `scripts/migrate.ts`).
+  - Así ninguna credencial de la base pasa por las manos de nadie.
+- **Migraciones en el despliegue:** `MIGRATE_ON_BUILD=true` solo en producción (osu!path 010 de la
+  plantilla). Las vistas previas comparten la base, pero no migran.
+- **TLS verificado:** Supabase firma con su propia CA, que Node no conoce (`self signed
+certificate in certificate chain`). En vez de apagar la verificación, `src/lib/database-url.ts`
+  la hace contra el certificado raíz público de Supabase (`prod-ca-2021.crt`, válido hasta 2031).
+- **Limitador compartido en Postgres** (`src/lib/osu-api/shared-limiter.ts`):
+  - Una fila (`osu_rate_buckets`, con RLS y sin políticas). Cada llamada la actualiza en una sola
+    sentencia atómica: recarga los tokens por el tiempo pasado, toma uno y devuelve los que
+    quedan.
+  - Si no quedan, la llamada queda en deuda y espera a que su turno se recargue. Es una reserva:
+    no hay reintentos y se respeta el orden de llegada.
+  - Probado con 82 reservas al mismo tiempo: 82 valores distintos, sin dos que tomen el mismo
+    token.
+  - Si Postgres falla, la llamada usa el balde de su instancia y queda un aviso en el log. El sitio
+    sigue respondiendo, al ritmo viejo por instancia.
+  - Sin `DATABASE_URL` (en local, en los scripts) se usa el balde en memoria, y el modo mock no
+    usa ninguno.
+  - Se eligió Postgres sobre un Redis del Marketplace porque la plantilla ya sabe desplegarlo
+    (migraciones en el build, pooler y RLS) y no suma otro servicio. El costo es un viaje a la base
+    por llamada a osu!, de pocos milisegundos en la misma región.
+- **Variables en Vercel:**
+  - `SITE_URL=https://osu-path.vercel.app` (producción y vista previa, para que la carta y la vista
+    previa del link apunten al sitio publicado).
+  - `MIGRATE_ON_BUILD` (producción).
+  - `OSU_CLIENT_ID` y `OSU_CLIENT_SECRET` como secretas; las escribió el dueño del proyecto.
+
+**Consecuencia.**
+
+- Publicar es hacer merge a `main`; cada PR se prueba en su vista previa antes.
+- Todas las instancias comparten el ritmo de 60 por minuto con ráfagas de 80.
+- La caché de datos de Next en Vercel (`unstable_cache`) también se comparte entre instancias:
+  usuario y top 15 minutos, atributos 30 días.
+- Si un día el certificado de Supabase cambia, hay que actualizar `database-url.ts`; mientras
+  tanto el limitador cae a su balde por instancia y el sitio sigue arriba.
+
 ## osu!path 015 · Sin usuarios: fuera Better Auth y el área privada de la plantilla; Postgres queda opcional; reemplaza en parte a 015, 030, 031 y 032 de la plantilla (dic 2026)
 
 **Contexto.** osu!path es un sitio público de solo lectura: no tiene usuarios, sesiones ni datos

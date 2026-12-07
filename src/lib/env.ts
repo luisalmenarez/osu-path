@@ -48,7 +48,12 @@ export type Env = z.infer<typeof schema>;
  * failed and why, never its value: a secret must not reach a log.
  */
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = schema.safeParse(source);
+  // Supabase from Vercel's Marketplace writes its own names: its pooler URL stands in for
+  // DATABASE_URL when that isn't set (docs/decisions.md, osu!path 016).
+  const result = schema.safeParse({
+    ...source,
+    DATABASE_URL: source['DATABASE_URL'] || source['POSTGRES_PRISMA_URL'],
+  });
   if (result.success) return result.data;
   const problems = result.error.issues.map(
     (issue) => `- ${issue.path.join('.')}: ${issue.message}`,

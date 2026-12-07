@@ -18,7 +18,10 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-const url = process.env['DIRECT_URL'] || process.env['DATABASE_URL'];
+const url =
+  process.env['DIRECT_URL'] ||
+  process.env['POSTGRES_URL_NON_POOLING'] ||
+  process.env['DATABASE_URL'];
 if (!url) fail('Set DIRECT_URL (or DATABASE_URL) to migrate.');
 if (/:6543\//.test(url) || url.includes('pgbouncer=true')) {
   fail(

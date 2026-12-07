@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { createRateLimiter } from './rate-limit';
+import { createRateLimiter, type RateLimiter } from './rate-limit';
 import * as schema from './schema';
 
 /*
@@ -45,12 +45,14 @@ export function createOsuClient(options: {
   now?: () => number;
   /** The pace of the calls; null only for a fetch that never reaches osu! (the snapshot). */
   rateLimit?: { limit: number; windowMs: number } | null;
+  /** A limiter of its own instead (the app's, shared by every instance: server.ts). */
+  limiter?: RateLimiter;
 }) {
   const doFetch = options.fetch ?? fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise((done) => setTimeout(done, ms)));
   const now = options.now ?? Date.now;
   const pace = options.rateLimit === undefined ? RATE_LIMIT : options.rateLimit;
-  const limiter = pace && createRateLimiter({ ...pace, now, sleep });
+  const limiter = options.limiter ?? (pace && createRateLimiter({ ...pace, now, sleep }));
   let token: { value: string; expiresAt: number } | undefined;
   let pending: Promise<string> | undefined;
 
