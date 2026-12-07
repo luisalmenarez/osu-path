@@ -1,6 +1,6 @@
 /*
  * The design's screenshots (docs/design/capturas/, out of git): home and AlmeisZ's page at 1440
- * and 390 px, dark and light. Run against the app with the osu! snapshot:
+ * and 390 px, dark and light, and in English (dark). Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000]
  * It fails on console errors and on a page wider than the viewport.
@@ -12,10 +12,18 @@ const out = 'docs/design/capturas';
 const problems: string[] = [];
 const browser = await chromium.launch();
 
-async function shot(name: string, path: string, width: number, theme: 'dark' | 'light') {
+async function shot(
+  name: string,
+  path: string,
+  width: number,
+  theme: 'dark' | 'light',
+  locale = 'es-CO',
+) {
+  // A browser in the page's language, so the proxy doesn't send it to the other one.
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     colorScheme: theme,
+    locale,
   });
   await context.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
   const page = await context.newPage();
@@ -23,7 +31,7 @@ async function shot(name: string, path: string, width: number, theme: 'dark' | '
     if (m.type() === 'error') problems.push(`${name}: ${m.text().slice(0, 200)}`);
   });
   await page.goto(base + path, { waitUntil: 'load' });
-  if (path.startsWith('/u/')) await page.getByRole('tab').first().waitFor({ timeout: 60_000 });
+  if (path.includes('/u/')) await page.getByRole('tab').first().waitFor({ timeout: 60_000 });
   // The covers load lazily, near the viewport: walk the page so the full-page shot has them all.
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -48,10 +56,12 @@ for (const width of [1440, 390]) {
     await shot(`inicio-${suffix}`, '/', width, theme);
     await shot(`jugador-${suffix}`, '/u/AlmeisZ', width, theme);
   }
+  await shot(`inicio-en-oscuro-${width}`, '/en', width, 'dark', 'en-US');
+  await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');
 }
 await browser.close();
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`8 captures in ${out}`);
+console.log(`12 captures in ${out}`);

@@ -39,6 +39,11 @@ scripts de Bun el cliente simple.
   (`src/config/routes.ts`).
 - `src/api/`: la API de Hono (`app.ts`, `router.ts`, `middleware/`, `routes/`). Los endpoints de
   un feature van en `features/<feature>/api.ts` y se montan en `app.ts`.
+- `src/app/(site)/[lang]/`: el sitio público (buscador y jugador) por idioma; el español sin
+  prefijo (el proxy lo reescribe a `/es`) y el inglés en `/en` (`docs/decisions.md`, osu!path 014).
+- `src/lib/i18n/`: idiomas y diccionarios `es` y `en`. Todo texto visible del sitio sale de ahí:
+  las reglas devuelven una clave con sus valores (`messages.ts`), y la interfaz arma el texto con
+  el diccionario y `formatFor(locale)` de `src/lib/format.ts`.
 - `src/lib/`: infraestructura compartida (`env`, `prisma`, `auth`, `session`, `api-errors`,
   `validation`, `logger`, `dates`).
 - `src/config/`: rutas, navegación, permisos, nombre del sitio.

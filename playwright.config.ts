@@ -27,7 +27,8 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // A Spanish browser, so the specs land on the default language; i18n.spec.ts asks for English.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'es-CO' } }],
   webServer: {
     command: CI ? 'bun run start' : 'bun run dev',
     url: `${BASE_URL}/api/health`,

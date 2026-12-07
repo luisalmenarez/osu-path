@@ -7,7 +7,13 @@ import { useState } from 'react';
  * The download command of a list, one click away from the clipboard. On a phone only the button:
  * the command is too long for the width, and it runs on a computer anyway.
  */
-export function CopyCommand({ command }: { command: string }) {
+export function CopyCommand({
+  command,
+  labels,
+}: {
+  command: string;
+  labels: { copy: string; copied: string; failed: string };
+}) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   async function copy() {
@@ -34,11 +40,11 @@ export function CopyCommand({ command }: { command: string }) {
         ) : (
           <Copy aria-hidden className='size-4' />
         )}
-        Copiar comando
+        {labels.copy}
       </button>
       <span role='status' className='text-sm font-bold text-muted-foreground'>
-        {state === 'copied' ? 'Copiado' : null}
-        {state === 'failed' ? 'No se pudo copiar: selecciónalo y cópialo a mano.' : null}
+        {state === 'copied' ? labels.copied : null}
+        {state === 'failed' ? labels.failed : null}
       </span>
     </div>
   );

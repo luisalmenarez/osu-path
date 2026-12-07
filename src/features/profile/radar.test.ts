@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { RADAR_AXES, radarDescription, radarPoint, radarPolygon, radarValues } from './radar';
+import { formatFor } from '@/lib/format';
+
+import { RADAR_AXES, radarPoint, radarPolygon, radarValues } from './radar';
 
 const AXES = {
   aim: 0.61,
@@ -31,19 +33,19 @@ describe('radar', () => {
       'bpm',
       'stamina',
     ]);
-    expect(radarValues(AXES, 97.6997)).toEqual({
+    expect(radarValues(AXES, 97.6997, formatFor('es'))).toEqual({
       aim: '61\u00a0%',
       speed: '39\u00a0%',
       accuracy: '97,7\u00a0%',
       bpm: '193',
       stamina: '0:51',
     });
-    expect(radarValues({ ...AXES, bpmValue: null, lengthValue: null }, 97)).toMatchObject({
-      bpm: '—',
-      stamina: '—',
+    expect(radarValues(AXES, 97.6997, formatFor('en'))).toMatchObject({
+      aim: '61%',
+      accuracy: '97.7%',
     });
-    expect(radarDescription(AXES, 97.7)).toBe(
-      'Radar: aim 61\u00a0%, speed 39\u00a0%, precisión 97,7\u00a0%, BPM 193, stamina con mapas de 0:51',
-    );
+    expect(
+      radarValues({ ...AXES, bpmValue: null, lengthValue: null }, 97, formatFor('es')),
+    ).toMatchObject({ bpm: '—', stamina: '—' });
   });
 });

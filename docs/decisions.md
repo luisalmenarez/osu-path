@@ -10,6 +10,70 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 014 · Español e inglés con diccionarios propios, el español sin prefijo y el inglés en /en (dic 2026)
+
+**Contexto.** El sitio tiene que funcionar en español e inglés, con el español por defecto. La
+plantilla no trae librería de i18n. La app usa Server Components y un CSP con nonce. Las reglas
+armaban frases en español (el siguiente paso, la frase de cada lista, "Para pulir" aflojado).
+
+**Decisión.**
+
+- **Sin librería: diccionarios en TypeScript**, el enfoque de la guía de Next
+  (`node_modules/next/dist/docs/01-app/02-guides/internationalization.md`):
+  - `src/lib/i18n/dictionaries/es.ts` y `en.ts`. El inglés se tipa con el tipo del español, y
+    `dictionaries.test.ts` revisa que tengan las mismas claves.
+  - Una frase con valores es una función que recibe sus valores y el formato del idioma.
+  - Se descartó next-intl (4.16.4, compatible con Next 16): sus mensajes ICU se interpretan en
+    tiempo de ejecución, sus claves son strings, y las frases de las reglas, con reglas propias de
+    decimales y espacios duros, quedaban mejor como funciones tipadas.
+  - Sin dependencia nueva, nada cambia en el CSP: no hay scripts nuevos, y los componentes de
+    cliente reciben sus textos como props, no un diccionario entero.
+- **Las reglas devuelven una clave y sus valores**, nunca texto (`src/lib/i18n/messages.ts`):
+  - `nextStep`: la habilidad es la clave, con la proporción de aim, la referencia y el rango.
+  - `listSentence`: `style`, `polishMore`, `polishLoosened`, `polishEmpty`, `polishStamina`,
+    `polishStaminaLoosened` y `steal`.
+  - `polishChip`: `share` o `length`.
+  - El estilo del perfil ya no trae su etiqueta: la interfaz la toma del diccionario por su clase
+    (`dt`, `nomod`, `mixed`).
+  - Las frases por mapa (`reason`) de las listas se quitaron: ninguna pantalla las mostraba.
+- **Formatos por idioma** en `src/lib/format.ts` (`formatFor(locale)`): 3.137 pp y 97,70 % en
+  español; 3,137 pp y 97.70% en inglés. El espacio duro va antes de pp y BPM en los dos idiomas, y
+  antes del % solo en español. Los países salen de `Intl.DisplayNames` en el idioma activo. Los
+  términos de osu! no se traducen.
+- **Rutas:**
+  - Las páginas del sitio viven en `src/app/(site)/[lang]/`. El proxy reescribe por dentro las
+    direcciones sin prefijo (`/`, `/u`, `/u/…`) a `/es/…`, y `/es/…` redirige a la dirección sin
+    prefijo.
+  - En una dirección sin prefijo decide la cookie `osu-path-lang`. Si no hay cookie, decide el
+    `Accept-Language` del navegador: si su primer idioma soportado es inglés, redirige a `/en`; si
+    no es ninguno de los dos, español.
+  - El proxy pasa el idioma en `x-locale` para lo que no lee `[lang]`: el `<html lang>`, la
+    pantalla de carga y la de "no encontrado".
+  - Login, registro, panel y ajustes (de la plantilla, sin enlace desde el sitio) siguen en español.
+- **Selector ES/EN** en el encabezado (`LocaleSwitch`): enlaces a la misma página con `?lang=`. El
+  proxy guarda la cookie (un año, `SameSite=Lax`) y redirige a la dirección de ese idioma sin el
+  parámetro. Funciona sin JavaScript y conserva el resto de la consulta (`?lista=…`).
+- **Carta e imagen Open Graph:**
+  - La carta en PNG sigue en `/u/[usuario]/carta.png` y toma el idioma de `?lang=en`. Las rutas
+    `.png` no pasan por el proxy. El nombre del archivo no cambia.
+  - La imagen Open Graph está bajo `[lang]`. Usa `generateImageMetadata` para que su texto
+    alternativo salga del diccionario.
+- **Limitador:** el balde sube a 80 llamadas y la recarga sigue en 1 por segundo. Un perfil en frío
+  (80 llamadas) sale de una vez y el promedio sostenido sigue en 60 por minuto.
+
+**Consecuencia.**
+
+- AlmeisZ en frío con la API real: 80 llamadas, el perfil en 2,1 s y con las listas en 10,0 s
+  (antes 20,2 s).
+- Un texto nuevo va en los dos diccionarios. Si falta en uno, fallan TypeScript y
+  `dictionaries.test.ts`.
+- Las E2E corren con el navegador en `es-CO`. `i18n.spec.ts` cubre:
+  - la llegada en inglés según el navegador;
+  - el perfil en `/en`;
+  - el cambio de idioma y su memoria;
+  - la carta en los dos idiomas.
+- axe revisa también `/en` y `/en/u/AlmeisZ`.
+
 ## osu!path 013 · 80 llamadas en frío para listas completas, "Para pulir" con mínimo 8 y la tabla del siguiente paso por comando; reemplaza en parte a 011 y 012 (dic 2026)
 
 **Contexto.** Con 60 llamadas (011) las listas quedaron cortas. SCT_WyZN tenía 1 mapa en "Para

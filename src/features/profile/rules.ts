@@ -2,7 +2,7 @@
  * The player's profile from their top 100, each play weighted like pp: 0.95^position
  * (docs/decisions.md, osu!path 002).
  */
-import { decimal, formatStars, sharePercents } from '@/lib/format';
+import type { NextStep } from '@/lib/i18n/messages';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 
 import mapsAimShareTable from './maps-aim-share.json';
@@ -139,7 +139,6 @@ export function buildProfile(plays: Play[]) {
   };
   const kind: StyleKind =
     style.dt >= STYLE_SHARE ? 'dt' : style.noSpeed >= STYLE_SHARE ? 'nomod' : 'mixed';
-  const label = { dt: 'Jugador de DT', nomod: 'Jugador nomod', mixed: 'Mixto' }[kind];
 
   const rate = (play: Play) => (hasAny(play.mods, SPEED_UP) ? 1.5 : 1);
   const rated = weighted.flatMap(({ play, weight }) =>
@@ -164,7 +163,7 @@ export function buildProfile(plays: Play[]) {
 
   const comfortStars = comfortRange(stars);
   return {
-    style: { ...style, kind, label },
+    style: { ...style, kind },
     comfort: {
       stars: comfortStars,
       bpm: comfortRange(
@@ -229,36 +228,19 @@ export function mapsAimShare(stars: Range | null): number {
 /**
  * The skill next to the player's, v2: their aim share against the maps of their range of stars
  * (`reference`), not against 50/50, because aim weighs more in almost every map. Clearly above
- * (by SKILL_MARGIN or more), speed is what lags; clearly below, aim; close, stamina.
+ * (by SKILL_MARGIN or more), speed is what lags; clearly below, aim; close, stamina. The skill is
+ * the key of its text in the dictionaries.
  */
 export function nextStep(
   aimShare: number | null,
   reference: number,
   stars: Range | null = null,
-): { skill: Skill; title: string; reason: string } {
+): NextStep {
   const aim = aimShare ?? reference;
-  const [mine, theirs] = sharePercents(aim, reference);
-  const range = stars ? ` (${decimal.format(stars.low)}–${formatStars(stars.high)})` : '';
-  const maps = `en los mapas de tu rango${range}, el ${theirs}`;
-  if (aim - reference >= SKILL_MARGIN) {
-    return {
-      skill: 'speed',
-      title: 'Sube tu speed',
-      reason: `En tus plays el aim pesa el ${mine} de la dificultad; ${maps}. Tu speed se queda atrás: los mapas que piden más speed te dan el siguiente salto.`,
-    };
-  }
-  if (reference - aim >= SKILL_MARGIN) {
-    return {
-      skill: 'aim',
-      title: 'Sube tu aim',
-      reason: `En tus plays el aim pesa el ${mine} de la dificultad; ${maps}. Tu aim se queda atrás: los mapas que piden más aim te dan el siguiente salto.`,
-    };
-  }
-  return {
-    skill: 'stamina',
-    title: 'Aguanta mapas más largos',
-    reason: `En tus plays el aim pesa el ${mine} de la dificultad, parejo con el ${theirs} de los mapas de tu rango${range}: el siguiente paso es sostener tu nivel en mapas más largos.`,
-  };
+  const values = { aim, reference, stars };
+  if (aim - reference >= SKILL_MARGIN) return { key: 'speed', values };
+  if (reference - aim >= SKILL_MARGIN) return { key: 'aim', values };
+  return { key: 'stamina', values };
 }
 
 /** The fixed scales of the range cards and the radar (docs/design/mockups/jugador.html). */

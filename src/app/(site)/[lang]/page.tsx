@@ -5,7 +5,8 @@ import { playerPath } from '@/config/routes';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
 import { MapCard } from '@/features/recommendations/components/MapCard';
-import { formatPp } from '@/lib/format';
+import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
+import { isLocale, localePath } from '@/lib/i18n/locales';
 
 /** Profiles to try, by name only: the chips never call the API. */
 const EXAMPLES = ['AlmeisZ', 'SCT_WyZN', 'WakaWakaEP'];
@@ -31,24 +32,11 @@ const PREVIEW = {
     stars: 5.02,
     refPp: 174,
   },
+  player: { pp: 3137, country: 'CO', rank: 971, accuracy: 97.8 },
 };
 
-const STEPS = [
-  [
-    'Leemos tu top 100',
-    'Tus mejores plays dicen si eres de DT o nomod, en qué estrellas y BPM rindes, y si tu fuerte es el aim o el speed.',
-  ],
-  [
-    'Miramos a quienes están cerca',
-    'Revisamos el top de los jugadores de tu país justo por encima de ti y sacamos los mapas que tú no has jugado.',
-  ],
-  [
-    'Te damos tu ruta',
-    'Tres listas con la dificultad y los mods exactos: para tu estilo, para pulir lo que te falta y para robar pp.',
-  ],
-];
-
-function Preview() {
+function Preview({ t, f }: Messages) {
+  const { map, player } = PREVIEW;
   return (
     // Decoration: hidden from assistive tech and inert, so its card link is never focused.
     <div aria-hidden inert className='relative hidden h-[560px] min-[1080px]:block'>
@@ -86,7 +74,10 @@ function Preview() {
       </svg>
       <div className='absolute right-0 bottom-0 w-[290px] animate-float [animation-delay:-2s]'>
         <div className='[transform:perspective(1200px)_rotateY(-18deg)_rotateX(8deg)_rotateZ(5deg)]'>
-          <MapCard map={PREVIEW.map} index={1} />
+          <MapCard
+            map={{ ...map, stars: t.lists.withMods(f.stars(map.stars)), pp: f.pp(map.refPp) }}
+            index={1}
+          />
         </div>
       </div>
       <div className='absolute top-2.5 left-2.5 w-[360px] animate-float'>
@@ -100,21 +91,23 @@ function Preview() {
             <div>
               <div className='font-heading text-[28px] leading-none font-bold'>AlmeisZ</div>
               <span className='mt-1.5 inline-block rounded-full bg-primary px-2.5 py-1 text-xs font-extrabold text-primary-foreground'>
-                Jugador de DT
+                {t.style.dt}
               </span>
             </div>
           </div>
           <div className='grid grid-cols-2 gap-2.5'>
             <div className='rounded-2xl bg-muted px-3.5 py-3'>
-              <div className='text-xs font-bold text-muted-foreground'>Performance</div>
-              <div className='font-heading text-2xl font-bold text-primary'>{formatPp(3137)}</div>
+              <div className='text-xs font-bold text-muted-foreground'>{t.player.performance}</div>
+              <div className='font-heading text-2xl font-bold text-primary'>{f.pp(player.pp)}</div>
             </div>
             <div className='rounded-2xl bg-muted px-3.5 py-3'>
-              <div className='text-xs font-bold text-muted-foreground'>Colombia</div>
-              <div className='font-heading text-2xl font-bold'>#971</div>
+              <div className='text-xs font-bold text-muted-foreground'>
+                {f.country(player.country)}
+              </div>
+              <div className='font-heading text-2xl font-bold'>{f.rank(player.rank)}</div>
             </div>
           </div>
-          <SkillsRadar axes={PREVIEW.axes} accuracy={97.8} compact />
+          <SkillsRadar axes={PREVIEW.axes} accuracy={player.accuracy} messages={{ t, f }} compact />
         </div>
       </div>
     </div>
@@ -122,16 +115,23 @@ function Preview() {
 }
 
 /** The home page (docs/design/mockups/inicio.html): the search, examples and how it works. */
-export default function HomePage() {
+export default async function HomePage({ params }: PageProps<'/[lang]'>) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return null; // the layout already answered 404
+  const messages = getDictionary(lang);
+  const { t } = messages;
   return (
     <>
       <SiteHeader
+        locale={lang}
+        path='/'
         actions={
           <a
             href='#como'
-            className='inline-flex min-h-11 items-center px-3.5 font-bold text-muted-foreground no-underline hover:text-primary'
+            // On a phone the header keeps to one row: the section is right below.
+            className='hidden min-h-11 items-center px-3.5 font-bold text-muted-foreground no-underline hover:text-primary sm:inline-flex'
           >
-            Cómo funciona
+            {t.home.howItWorks}
           </a>
         }
       />
@@ -139,28 +139,26 @@ export default function HomePage() {
         <section className='mx-auto grid max-w-[1344px] grid-cols-1 items-center gap-12 px-4 pt-16 pb-12 sm:px-8 min-[1080px]:grid-cols-2'>
           <div className='flex animate-rise flex-col gap-[22px]'>
             <span className='glass self-start rounded-full border border-border px-3.5 py-[7px] text-sm font-extrabold text-highlight'>
-              Para jugadores de osu!standard
+              {t.home.badge}
             </span>
             <h1 className='m-0 text-[clamp(40px,9vw,60px)] leading-[1.04] font-bold text-balance'>
-              Descubre qué mapa jugar para <span className='text-gradient'>subir tu pp</span>
+              {t.home.title}
+              <span className='text-gradient'>{t.home.titleHighlight}</span>
             </h1>
             <p className='m-0 max-w-[540px] text-[19px] leading-normal text-muted-foreground'>
-              Leemos tu perfil, entendemos cómo juegas y te damos mapas nuevos: de tu estilo, para
-              pulir lo que te falta y los que farmean los jugadores cerca de tu puesto.
+              {t.home.intro}
             </p>
-            <PlayerSearch variant='hero' />
-            <p className='m-0 text-sm text-muted-foreground'>
-              También puedes pegar el link de tu perfil.
-            </p>
+            <PlayerSearch variant='hero' locale={lang} />
+            <p className='m-0 text-sm text-muted-foreground'>{t.home.linkHint}</p>
             <div className='flex flex-col gap-2.5'>
               <h2 className='m-0 font-sans text-[13px] font-extrabold tracking-[.08em] text-muted-foreground uppercase'>
-                O prueba con
+                {t.home.tryWith}
               </h2>
               <ul className='m-0 flex list-none flex-wrap gap-2.5 p-0'>
                 {EXAMPLES.map((name, index) => (
                   <li key={name}>
                     <Link
-                      href={playerPath(name)}
+                      href={localePath(lang, playerPath(name))}
                       className='glass flex min-h-11 items-center gap-2.5 rounded-full border border-border py-1.5 pr-4 pl-1.5 font-extrabold text-foreground no-underline transition-[transform,border-color] duration-200 hover:-translate-y-[3px] hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
                     >
                       <span
@@ -175,7 +173,7 @@ export default function HomePage() {
               </ul>
             </div>
           </div>
-          <Preview />
+          <Preview {...messages} />
         </section>
         <section
           id='como'
@@ -183,10 +181,10 @@ export default function HomePage() {
           className='mx-auto flex max-w-[1344px] scroll-mt-24 flex-col gap-6 px-4 pt-6 pb-20 sm:px-8'
         >
           <h2 id='como-titulo' className='m-0 text-[30px] font-semibold'>
-            Cómo funciona
+            {t.home.howItWorks}
           </h2>
           <ol className='m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4 p-0'>
-            {STEPS.map(([title, text], index) => (
+            {t.home.steps.map(({ title, text }, index) => (
               <li key={title} className='tile flex flex-col gap-3 p-7'>
                 <span className='size-12 rounded-full bg-brand p-0.5'>
                   <span className='grid size-full place-items-center rounded-full bg-card font-heading text-xl font-bold'>

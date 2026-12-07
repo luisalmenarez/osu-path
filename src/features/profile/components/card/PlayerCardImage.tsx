@@ -81,7 +81,7 @@ export function PlayerCardImage({ content, avatar, grain, site }: CardImageProps
                 letterSpacing: '0.12em',
               }}
             >
-              Carta de jugador
+              {content.texts.playerCard}
             </span>
           </div>
 
@@ -124,7 +124,7 @@ export function PlayerCardImage({ content, avatar, grain, site }: CardImageProps
               border: `1px solid ${PALETTE.border}`,
             }}
           >
-            <RadarFigure axes={content.axes} accuracy={content.accuracy} width={470} />
+            <RadarFigure radar={content.radar} width={470} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               {content.ranges.map((range) => (
                 <Figure key={range.label} label={range.label}>
@@ -132,10 +132,10 @@ export function PlayerCardImage({ content, avatar, grain, site }: CardImageProps
                   {range.star ? <Star size={28} color={PALETTE.foreground} /> : null}
                 </Figure>
               ))}
-              <Figure label='Aim / Speed'>
-                <span style={{ color: PALETTE.primary }}>{content.aimSpeed[0]}</span>
+              <Figure label={content.aimSpeed.label}>
+                <span style={{ color: PALETTE.primary }}>{content.aimSpeed.values[0]}</span>
                 <span>/</span>
-                <span style={{ color: PALETTE.highlight }}>{content.aimSpeed[1]}</span>
+                <span style={{ color: PALETTE.highlight }}>{content.aimSpeed.values[1]}</span>
               </Figure>
             </div>
           </div>
@@ -150,7 +150,7 @@ export function PlayerCardImage({ content, avatar, grain, site }: CardImageProps
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
               <GradientText style={{ fontFamily: FONT.heading, fontWeight: 600, fontSize: 24 }}>
-                Encuentra tu ruta en osu!path
+                {content.texts.findYourPath}
               </GradientText>
               <span style={{ fontWeight: 700, fontSize: 18, color: PALETTE.mutedForeground }}>
                 {site}

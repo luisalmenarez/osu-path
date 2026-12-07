@@ -4,12 +4,12 @@ import {
   RADAR,
   RADAR_AXES,
   type RadarAxes,
-  radarDescription,
   radarPoint,
   radarPolygon,
   radarSpokes,
   radarValues,
 } from '@/features/profile/radar';
+import type { Messages } from '@/lib/i18n/dictionaries';
 
 const ACCENTS = { primary: 'var(--primary)', highlight: 'var(--highlight)' } as const;
 const { x, y, width, height } = RADAR.viewBox;
@@ -21,22 +21,24 @@ const { x, y, width, height } = RADAR.viewBox;
 export function SkillsRadar({
   axes,
   accuracy,
+  messages: { t, f },
   compact = false,
 }: {
   axes: RadarAxes;
   accuracy: number;
+  messages: Pick<Messages, 't' | 'f'>;
   /** The small radar of the home's preview: no labels and no glow, like the mockup. */
   compact?: boolean;
 }) {
   const gradient = useId();
   const glow = useId();
-  const values = radarValues(axes, accuracy);
+  const values = radarValues(axes, accuracy, f);
 
   return (
     <svg
       viewBox={compact ? '40 30 220 220' : `${x} ${y} ${width} ${height}`}
       role='img'
-      aria-label={radarDescription(axes, accuracy)}
+      aria-label={t.radar.description(values)}
       className={compact ? 'w-[150px] self-center' : 'w-full'}
     >
       <defs>
@@ -94,7 +96,8 @@ export function SkillsRadar({
         <g fontFamily='var(--font-nunito)' fontWeight='800' fontSize='15' fill='var(--foreground)'>
           {RADAR_AXES.map((axis) => (
             <text key={axis.name} x={axis.x} y={axis.y} textAnchor={axis.anchor}>
-              {axis.label} <tspan fill={ACCENTS[axis.accent]}>{values[axis.name]}</tspan>
+              {t.radar.axes[axis.name]}{' '}
+              <tspan fill={ACCENTS[axis.accent]}>{values[axis.name]}</tspan>
             </text>
           ))}
         </g>

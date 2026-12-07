@@ -9,6 +9,8 @@ import type { ReactNode } from 'react';
 import { SITE } from '@/config/site';
 import { NONCE_HEADER } from '@/lib/content-security-policy';
 import { env } from '@/lib/env';
+import { LANGUAGE_TAG } from '@/lib/i18n/locales';
+import { requestLocale } from '@/lib/i18n/request';
 import { cn } from '@/lib/utils';
 
 // Fredoka for titles and figures, Nunito for text (docs/design/README.md).
@@ -35,11 +37,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // The proxy's nonce for this request (src/proxy.ts). Reading it renders
   // every page per request, which a nonce needs.
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+  // The proxy's language for this request: /en/… in English, everything else in Spanish.
+  const locale = await requestLocale();
 
   return (
     // next-themes sets the theme's class on <html> before React hydrates.
     <html
-      lang='es-CO'
+      lang={LANGUAGE_TAG[locale]}
       className={cn(heading.variable, sans.variable, mono.variable)}
       suppressHydrationWarning
     >

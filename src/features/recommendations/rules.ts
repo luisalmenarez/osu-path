@@ -2,16 +2,7 @@
  * Map recommendations from the tops of the players right above in the country ranking
  * (docs/decisions.md, osu!path 006 and 007). Pure functions: the loaders fetch, these decide.
  */
-import {
-  decimal,
-  duration,
-  formatBpm,
-  formatPp,
-  formatStars,
-  integer,
-  sharePercents,
-  sharesText,
-} from '@/lib/format';
+import type { ListSentence, PolishChip } from '@/lib/i18n/messages';
 import type { OsuScore } from '@/lib/osu-api/client';
 
 /** Players right above the player in their country ranking whose tops are read, one call each. */
@@ -281,8 +272,6 @@ const offCenter = (value: number, range: Range | null) =>
   range
     ? Math.abs(value - (range.low + range.high) / 2) / Math.max((range.high - range.low) / 2, 1e-9)
     : 0;
-const holdersText = (n: number) =>
-  `${n} jugador${n === 1 ? '' : 'es'} cercano${n === 1 ? '' : 's'}`;
 
 /**
  * "Para tu estilo": of the player's style and, with its mods, inside the three comfort ranges (with
@@ -298,12 +287,7 @@ export function styleList(rated: RatedCandidate[], player: PlayerContext) {
     .filter((m) => within(m.stars, zone.stars) && within(m.bpm, zone.bpm))
     .filter((m) => within(m.length, zone.length))
     .sort((a, b) => fit(a) - fit(b));
-  return onePerSet(maps)
-    .slice(0, LIST_SIZE)
-    .map((m) => ({
-      ...m,
-      reason: `En tu zona: ${formatStars(m.stars)} a ${formatBpm(m.bpm)} en ${duration(m.length)}, y lo tienen ${holdersText(m.holders)}.`,
-    }));
+  return onePerSet(maps).slice(0, LIST_SIZE);
 }
 
 /**
@@ -325,24 +309,7 @@ export function polishList(rated: RatedCandidate[], player: PlayerContext) {
     floor -= step;
     maps = byDemand.filter((m) => demand(m, player) > floor);
   }
-  const median = duration(player.medianLength ?? 0);
-  const why = (m: RatedCandidate) => {
-    const more = demand(m, player) > 0;
-    if (player.skill === 'stamina') {
-      return `Dura ${duration(m.length)}, ${more ? 'más que' : 'cerca de'} tu mediana de ${median}`;
-    }
-    const [share, range] = sharePercents(
-      skillShare(m, player.skill),
-      referenceShare(player, player.skill),
-    );
-    return more
-      ? `El ${share} de su dificultad es ${player.skill}, más que en los mapas de tu rango`
-      : `El ${share} de su dificultad es ${player.skill}, cerca del ${range} de los mapas de tu rango`;
-  };
-  return maps.slice(0, LIST_SIZE).map((m) => ({
-    ...m,
-    reason: `${why(m)}, a ${formatStars(m.stars)}: un poco por debajo de tu zona.`,
-  }));
+  return maps.slice(0, LIST_SIZE);
 }
 
 /**
@@ -355,12 +322,7 @@ export function stealList(rated: RatedCandidate[], player: PlayerContext) {
   const maps = rated
     .filter((m) => m.refPp > player.ppToBeat && m.stars <= reach)
     .sort((a, b) => stealScore(b, player) - stealScore(a, player));
-  return onePerSet(maps)
-    .slice(0, LIST_SIZE)
-    .map((m) => ({
-      ...m,
-      reason: `Lo tienen ${holdersText(m.holders)} con ~${formatPp(m.refPp)}; tu play #50 da ${formatPp(player.ppToBeat)}.`,
-    }));
+  return onePerSet(maps).slice(0, LIST_SIZE);
 }
 
 export type ListName = 'estilo' | 'pulir' | 'robar';
@@ -371,72 +333,63 @@ export function downloadCommand(username: string, list: ListName): string {
   return `bun run maps:download --user ${user} --list ${list}`;
 }
 
-const SKILL_NAMES: Record<Skill, string> = { aim: 'aim', speed: 'speed', stamina: 'stamina' };
-const STYLE_NAMES: Record<StyleKind, string> = {
-  dt: 'DT',
-  nomod: 'sin mods de velocidad',
-  mixed: 'con cualquier mod',
-};
 const skillShare = (m: { aim: number; speed: number }, skill: 'aim' | 'speed') =>
   m.aim + m.speed > 0 ? (skill === 'aim' ? m.aim : m.speed) / (m.aim + m.speed) : 0.5;
 /** The skill's share of the difficulty in the maps of the player's range. */
 const referenceShare = (player: PlayerContext, skill: 'aim' | 'speed') =>
   skill === 'aim' ? player.aimReference : 1 - player.aimReference;
 
-/** The chip of a "Para pulir" map: how much of the skill to polish it asks ("Speed 41 %"). */
+/** The chip of a "Para pulir" map: how much of the skill to polish it asks, or how long it is. */
 export function polishChip(
   m: { aim: number; speed: number; length: number },
   player: PlayerContext,
-) {
-  if (player.skill === 'stamina') return `Dura ${duration(m.length)}`;
-  const [share] = sharePercents(skillShare(m, player.skill), referenceShare(player, player.skill));
-  return `${player.skill === 'aim' ? 'Aim' : 'Speed'} ${share}`;
+): PolishChip {
+  if (player.skill === 'stamina') return { key: 'length', values: { seconds: m.length } };
+  const skill = player.skill;
+  return {
+    key: 'share',
+    values: { skill, share: skillShare(m, skill), reference: referenceShare(player, skill) },
+  };
 }
 
-const plain = new Intl.NumberFormat('es-CO');
-const starsRange = (low: number, high: number) =>
-  `${decimal.format(low)}–${formatStars(high)} con mods`;
-
-/** The sentence above each list: what it holds, from the same rules that made it. */
+/** The sentence above each list, from the same rules that made it: its key and its values. */
 export function listSentence(
   list: ListName,
   maps: { aim: number; speed: number; length: number }[],
   player: PlayerContext & { nearby: number },
-): string {
+): ListSentence {
   const { stars, bpm, length } = player.comfort;
   if (list === 'estilo') {
-    const zone =
-      stars && bpm && length
-        ? `: ${starsRange(stars.low, stars.high)}, BPM ${integer.format(bpm.low)}–${integer.format(bpm.high)} y ${duration(length.low)}–${duration(length.high)}, con un poco de margen`
-        : '';
-    return `Mapas nuevos ${STYLE_NAMES[player.style]} dentro de tu rango cómodo${zone}. El pp es la mediana de los jugadores cercanos que lo tienen.`;
+    const zone = stars && bpm && length ? { stars, bpm, length } : null;
+    return { key: 'style', values: { style: player.style, zone } };
   }
   if (list === 'pulir') {
     const low = stars?.low ?? 0;
-    const below = `Un poco por debajo de tu zona (${starsRange(low - POLISH_BELOW.most, low - POLISH_BELOW.least)})`;
+    const band = { low: low - POLISH_BELOW.most, high: low - POLISH_BELOW.least };
     // Loosened to reach POLISH_MIN, some maps only come close: then it says how far they go.
     if (player.skill === 'stamina') {
       const median = player.medianLength ?? 0;
       const lengths = maps.map((m) => m.length);
-      if (lengths.some((length) => length <= median)) {
-        return `${below} y de duración cercana o mayor que la mediana de tu top (${duration(median)}): van de ${duration(Math.min(...lengths))} a ${duration(Math.max(...lengths))}, para sostener tu nivel más tiempo.`;
+      if (lengths.some((value) => value <= median)) {
+        const shortest = Math.min(...lengths);
+        const longest = Math.max(...lengths);
+        return { key: 'polishStaminaLoosened', values: { band, median, shortest, longest } };
       }
-      return `${below} y más largos que la mediana de tu top (${duration(median)}), para sostener tu nivel más tiempo.`;
+      return { key: 'polishStamina', values: { band, median } };
     }
     const skill = player.skill;
-    const range = referenceShare(player, skill);
+    const reference = referenceShare(player, skill);
+    if (maps.length === 0) return { key: 'polishEmpty', values: { band, skill, reference } };
     const shares = maps.map((m) => skillShare(m, skill));
-    if (maps.length === 0) {
-      return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango, donde es el ${sharePercents(range, range)[0]} de la dificultad.`;
-    }
     const least = Math.min(...shares);
     const most = Math.max(...shares);
-    if (least <= range) {
-      const [from, to, theirs] = sharesText([least, most, range]);
-      return `${below}, los que más ${SKILL_NAMES[skill]} piden: ahí los mapas de tu rango tienen el ${theirs} de la dificultad, y estos van del ${from} al ${to}.`;
+    if (least <= reference) {
+      return { key: 'polishLoosened', values: { band, skill, least, most, reference } };
     }
-    const [top, theirs] = sharePercents(most, range);
-    return `${below} y con más ${SKILL_NAMES[skill]} que los mapas de tu rango: ahí es el ${theirs} de la dificultad, y estos mapas llegan al ${top}.`;
+    return { key: 'polishMore', values: { band, skill, most, reference } };
   }
-  return `Del top de los ${player.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${formatPp(player.ppToBeat)}) y llegan hasta tu techo + ${formatStars(STEAL_REACH, plain)}; primero los de los mods que más juegas.`;
+  return {
+    key: 'steal',
+    values: { nearby: player.nearby, ppToBeat: player.ppToBeat, reach: STEAL_REACH },
+  };
 }

@@ -98,7 +98,7 @@ export function PlayerCardBanner({ content, avatar, grain, site }: CardImageProp
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <GradientText style={{ fontFamily: FONT.heading, fontWeight: 600, fontSize: 26 }}>
-                Encuentra tu ruta en osu!path
+                {content.texts.findYourPath}
               </GradientText>
               <span style={{ fontWeight: 700, fontSize: 18, color: PALETTE.mutedForeground }}>
                 {site}
@@ -119,7 +119,7 @@ export function PlayerCardBanner({ content, avatar, grain, site }: CardImageProp
               border: `1px solid ${PALETTE.border}`,
             }}
           >
-            <RadarFigure axes={content.axes} accuracy={content.accuracy} width={408} />
+            <RadarFigure radar={content.radar} width={408} />
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               {content.ranges.map((range) => (
                 <Figure key={range.label} label={range.label} scale={0.78}>
@@ -127,10 +127,10 @@ export function PlayerCardBanner({ content, avatar, grain, site }: CardImageProp
                   {range.star ? <Star size={22} color={PALETTE.foreground} /> : null}
                 </Figure>
               ))}
-              <Figure label='Aim / Speed' scale={0.78}>
-                <span style={{ color: PALETTE.primary }}>{content.aimSpeed[0]}</span>
+              <Figure label={content.aimSpeed.label} scale={0.78}>
+                <span style={{ color: PALETTE.primary }}>{content.aimSpeed.values[0]}</span>
                 <span>/</span>
-                <span style={{ color: PALETTE.highlight }}>{content.aimSpeed[1]}</span>
+                <span style={{ color: PALETTE.highlight }}>{content.aimSpeed.values[1]}</span>
               </Figure>
             </div>
           </div>
@@ -141,7 +141,11 @@ export function PlayerCardBanner({ content, avatar, grain, site }: CardImageProp
 }
 
 /** The banner without a player: the brand and what the site does. */
-export function SiteBanner({ grain, site }: Pick<CardImageProps, 'grain' | 'site'>) {
+export function SiteBanner({
+  grain,
+  site,
+  title,
+}: Pick<CardImageProps, 'grain' | 'site'> & { title: string }) {
   return (
     <div
       style={{
@@ -163,7 +167,7 @@ export function SiteBanner({ grain, site }: Pick<CardImageProps, 'grain' | 'site
       <Rings size={560} style={{ right: -160, top: -160 }} />
       <Brand size={64} />
       <span style={{ fontFamily: FONT.heading, fontWeight: 700, fontSize: 64, lineHeight: 1.1 }}>
-        Descubre qué mapa jugar para subir tu pp
+        {title}
       </span>
       <GradientText style={{ fontFamily: FONT.heading, fontWeight: 600, fontSize: 30 }}>
         {site}

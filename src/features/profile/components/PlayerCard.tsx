@@ -3,7 +3,9 @@ import { Download } from 'lucide-react';
 import { playerCardPath } from '@/config/routes';
 import { cardFileName } from '@/features/profile/card-content';
 import type { PlayerProfile } from '@/features/profile/profile-data';
-import { countryName, decimal, formatPercent, formatPp, formatRank } from '@/lib/format';
+import type { Format } from '@/lib/format';
+import type { Messages } from '@/lib/i18n/dictionaries';
+import type { Locale } from '@/lib/i18n/locales';
 
 import { PlayerAvatar } from './PlayerAvatar';
 import { ShareButton } from './ShareButton';
@@ -38,8 +40,18 @@ function Stat({
   );
 }
 
-function StyleBar({ label, share, fill }: { label: string; share: number; fill: string }) {
-  const percent = formatPercent(share * 100);
+function StyleBar({
+  label,
+  share,
+  fill,
+  f,
+}: {
+  label: string;
+  share: number;
+  fill: string;
+  f: Format;
+}) {
+  const percent = f.percent(share * 100);
   return (
     <div className='grid grid-cols-[minmax(0,170px)_minmax(0,1fr)_44px] items-center gap-3'>
       <span className='text-[15px] font-bold'>{label}</span>
@@ -55,10 +67,16 @@ function StyleBar({ label, share, fill }: { label: string; share: number; fill: 
 }
 
 /** The player's card (docs/design/mockups/jugador.html): who they are, their numbers and style. */
-export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) {
-  const country = countryName(player.countryCode);
+export function PlayerCard({
+  player,
+  profile,
+  messages: { t, f },
+  locale,
+}: Pick<Ok, 'player' | 'profile'> & { messages: Messages; locale: Locale }) {
+  const country = f.country(player.countryCode);
   const { style } = profile;
-  const cardPath = playerCardPath(player.username);
+  // The card in the page's language; the file keeps its name in both.
+  const cardPath = playerCardPath(player.username, locale);
   const fileName = cardFileName(player.username);
   return (
     <TiltCard className='gradient-border flex h-full flex-col gap-[22px] rounded-[28px] p-7 shadow-[var(--tile-shadow),0_40px_100px_-40px_var(--glow-primary)]'>
@@ -79,7 +97,7 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
           <h1 className='m-0 text-[42px] leading-none font-bold break-words'>{player.username}</h1>
           <div className='flex flex-wrap gap-2'>
             <span className='rounded-full bg-primary px-3 py-[5px] text-[13px] font-extrabold text-primary-foreground'>
-              {style.label}
+              {t.style[style.kind]}
             </span>
             <span className='rounded-full border border-border bg-muted px-3 py-[5px] text-[13px] font-bold text-muted-foreground'>
               {country}
@@ -88,23 +106,28 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
         </div>
       </div>
       <div className='grid grid-cols-2 gap-3 [transform:translateZ(20px)]'>
-        <Stat label='Performance' value={formatPp(player.pp)} tone='primary' />
-        <Stat label={`Puesto en ${country}`} value={formatRank(player.country_rank)} />
-        <Stat label='Puesto global' value={formatRank(player.global_rank)} />
+        <Stat label={t.player.performance} value={f.pp(player.pp)} tone='primary' />
+        <Stat label={t.player.countryRank(country)} value={f.rank(player.country_rank)} />
+        <Stat label={t.player.globalRank} value={f.rank(player.global_rank)} />
         <Stat
-          label='Precisión'
-          value={formatPercent(player.hit_accuracy, decimal)}
+          label={t.player.accuracy}
+          value={f.percent(player.hit_accuracy, 2)}
           tone='highlight'
         />
       </div>
       <div className='flex flex-col gap-2.5'>
         <h2 className='m-0 font-sans text-[13px] font-extrabold tracking-[.08em] text-muted-foreground uppercase'>
-          Estilo de juego
+          {t.player.playStyle}
         </h2>
-        <StyleBar label='DT / NC' share={style.dt} fill='bg-brand-bar' />
-        <StyleBar label='HD' share={style.hd} fill='bg-highlight' />
-        <StyleBar label='Sin mods de velocidad' share={style.noSpeed} fill='bg-muted-foreground' />
-        <StyleBar label='HR' share={style.hr} fill='bg-muted-foreground' />
+        <StyleBar label={t.player.styleBars.dt} share={style.dt} fill='bg-brand-bar' f={f} />
+        <StyleBar label={t.player.styleBars.hd} share={style.hd} fill='bg-highlight' f={f} />
+        <StyleBar
+          label={t.player.styleBars.noSpeed}
+          share={style.noSpeed}
+          fill='bg-muted-foreground'
+          f={f}
+        />
+        <StyleBar label={t.player.styleBars.hr} share={style.hr} fill='bg-muted-foreground' f={f} />
       </div>
       <div className='mt-auto flex flex-wrap gap-2.5 [transform:translateZ(24px)]'>
         <a
@@ -113,12 +136,18 @@ export function PlayerCard({ player, profile }: Pick<Ok, 'player' | 'profile'>) 
           className='inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-extrabold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--glow-primary)] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
         >
           <Download aria-hidden className='size-[18px]' />
-          Descargar mi carta
+          {t.player.download}
         </a>
         <ShareButton
-          title={`${player.username} en osu!path`}
+          title={t.player.shareTitle(player.username)}
           cardUrl={cardPath}
           fileName={fileName}
+          labels={{
+            share: t.player.share,
+            linkCopied: t.player.linkCopied,
+            linkFailed: t.player.linkFailed,
+            tapAgain: t.player.tapAgain,
+          }}
         />
       </div>
     </TiltCard>

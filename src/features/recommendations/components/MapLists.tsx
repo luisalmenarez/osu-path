@@ -10,76 +10,86 @@ import {
   polishChip,
   type Recommendation,
 } from '@/features/recommendations/rules';
+import type { Messages } from '@/lib/i18n/dictionaries';
 
 import type { MapCardData } from './MapCard';
 import { MapListsTabs, type TabList } from './MapListsTabs';
 
-const toCard = (map: Recommendation, chip?: string): MapCardData => ({
+/** A map as its card shows it, written in the page's language. */
+const toCard = (map: Recommendation, { t, f }: Messages, chip?: string): MapCardData => ({
   key: map.key,
   setId: map.setId,
   beatmapId: map.beatmapId,
   title: map.title,
   version: map.version,
   mods: map.mods,
-  stars: map.stars,
-  refPp: map.refPp,
+  stars: t.lists.withMods(f.stars(map.stars)),
+  pp: f.pp(map.refPp),
   chip,
 });
 
 /** The three lists; the page shows them inside Suspense, after the profile. */
-export async function MapLists({ input, username }: { input: ListsInput; username: string }) {
+export async function MapLists({
+  input,
+  username,
+  messages,
+}: {
+  input: ListsInput;
+  username: string;
+  messages: Messages;
+}) {
+  const { t, f } = messages;
   const lists = await getMapLists(input);
   if (lists.status === 'no-nearby') {
     return (
-      <StateTile icon={Users} title='No hay jugadores por encima en tu país'>
-        Las listas salen del top de los jugadores que están justo encima de ti en el ranking de tu
-        país.
+      <StateTile icon={Users} title={t.lists.noNearby.title}>
+        {t.lists.noNearby.text}
       </StateTile>
     );
   }
   if (lists.status === 'unavailable') {
     return (
-      <StateTile icon={CloudOff} title='No pudimos armar tus listas'>
-        osu! no respondió a tiempo. Intenta de nuevo en unos minutos.
+      <StateTile icon={CloudOff} title={t.lists.unavailable.title}>
+        {t.lists.unavailable.text}
       </StateTile>
     );
   }
   const player = { ...input, ppToBeat: lists.ppToBeat, nearby: lists.nearby };
   const tab = (
     name: ListName,
-    label: string,
     maps: Recommendation[],
     chip: (m: Recommendation) => string | undefined,
   ): TabList => ({
     name,
-    label,
-    sentence: listSentence(name, maps, player),
+    label: t.lists.names[name],
+    sentence: t.lists.sentence(listSentence(name, maps, player), f),
     command: downloadCommand(username, name),
-    maps: maps.map((map) => toCard(map, chip(map))),
+    maps: maps.map((map) => toCard(map, messages, chip(map))),
   });
   return (
     <MapListsTabs
+      labels={{
+        title: t.lists.title,
+        tablist: t.lists.tablist,
+        empty: t.lists.empty,
+        copy: { copy: t.lists.copy, copied: t.lists.copied, failed: t.lists.copyFailed },
+      }}
       lists={[
-        tab('estilo', 'Para tu estilo', lists.style, () => undefined),
-        tab('pulir', 'Para pulir', lists.polish, (map) => polishChip(map, player)),
-        tab(
-          'robar',
-          'Robar pp',
-          lists.steal,
-          (map) => `En ${map.holders} ${map.holders === 1 ? 'top' : 'tops'}`,
-        ),
+        tab('estilo', lists.style, () => undefined),
+        tab('pulir', lists.polish, (map) => t.lists.polishChip(polishChip(map, player), f)),
+        tab('robar', lists.steal, (map) => t.lists.holders(map.holders)),
       ]}
     />
   );
 }
 
 /** While the lists are computed: the profile is already on screen. */
-export function MapListsSkeleton() {
+export function MapListsSkeleton({ messages: { t } }: { messages: Messages }) {
   return (
-    <section aria-busy aria-label='Mapas para ti' className='flex flex-col gap-5'>
-      <h2 className='m-0 text-[30px] font-semibold'>Mapas para ti</h2>
+    <section aria-busy aria-label={t.lists.title} className='flex flex-col gap-5'>
+      <h2 className='m-0 text-[30px] font-semibold'>{t.lists.title}</h2>
       <p role='status' className='m-0 text-muted-foreground'>
-        Estamos leyendo los tops de los jugadores cerca de ti. La primera vez tarda unos segundos.
+        {t.lists.loading}
       </p>
       <div className='grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5'>
         {['first', 'second', 'third'].map((slot) => (

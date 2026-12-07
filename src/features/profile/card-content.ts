@@ -2,8 +2,9 @@
  * What the player's card image says (docs/design/mockups/carta.html), as text ready to draw: the
  * card and its Open Graph version only lay it out.
  */
-import { countryName, decimal, formatPercent, formatPp, formatRank, integer } from '@/lib/format';
+import type { Messages } from '@/lib/i18n/dictionaries';
 
+import { radarValues } from './radar';
 import { type buildProfile, radarAxes, type Range } from './rules';
 
 type CardPlayer = {
@@ -19,44 +20,46 @@ export type Tone = 'primary' | 'highlight' | 'muted';
 const range = (value: Range | null, format: (n: number) => string) =>
   value ? `${format(value.low)} – ${format(value.high)}` : '—';
 
-/** The file the "Descargar mi carta" button saves. */
+/** The file the "Descargar mi carta" button saves: the same in every language. */
 export const cardFileName = (username: string) => `osu-path-${username}.png`;
 
-export function cardContent(player: CardPlayer, profile: CardProfile) {
-  const country = countryName(player.countryCode);
+/** The card's texts in the page's language, from the player and their profile. */
+export function cardContent(player: CardPlayer, profile: CardProfile, { t, f }: Messages) {
+  const country = f.country(player.countryCode);
   const aim = Math.round((profile.aimShare ?? 0.5) * 100);
   const { style } = profile;
+  const axes = radarAxes(profile, player.hit_accuracy);
   return {
     username: player.username,
     initial: player.username.charAt(0).toUpperCase(),
-    style: style.label,
+    style: t.style[style.kind],
     country,
     stats: [
-      { label: 'Performance', value: formatPp(player.pp), tone: 'primary' },
-      { label: country, value: formatRank(player.country_rank), tone: 'muted' },
-      { label: 'Mejor play', value: formatPp(profile.ceiling.bestPp), tone: 'highlight' },
+      { label: t.player.performance, value: f.pp(player.pp), tone: 'primary' },
+      { label: country, value: f.rank(player.country_rank), tone: 'muted' },
+      { label: t.card.bestPlay, value: f.pp(profile.ceiling.bestPp), tone: 'highlight' },
     ] satisfies { label: string; value: string; tone: Tone }[],
     ranges: [
       // The star goes as a drawing: the card's fonts have no ★.
       {
-        label: 'Estrellas con mods',
-        value: range(profile.comfort.stars, (n) => decimal.format(n)),
+        label: t.card.starsWithMods,
+        value: range(profile.comfort.stars, (n) => f.decimal(n)),
         star: profile.comfort.stars !== null,
       },
       {
-        label: 'BPM efectivo',
-        value: range(profile.comfort.bpm, (n) => integer.format(n)),
+        label: t.card.bpm,
+        value: range(profile.comfort.bpm, (n) => f.integer(n)),
         star: false,
       },
     ],
-    aimSpeed: [integer.format(aim), integer.format(100 - aim)] as const,
+    aimSpeed: { label: t.card.aimSpeed, values: [f.integer(aim), f.integer(100 - aim)] as const },
     chips: [
-      { label: `DT ${formatPercent(style.dt * 100)}`, tone: 'primary' },
-      { label: `HD ${formatPercent(style.hd * 100)}`, tone: 'highlight' },
-      { label: `Sin mods ${formatPercent(style.noSpeed * 100)}`, tone: 'muted' },
+      { label: `DT ${f.percent(style.dt * 100)}`, tone: 'primary' },
+      { label: `HD ${f.percent(style.hd * 100)}`, tone: 'highlight' },
+      { label: `${t.card.noSpeedChip} ${f.percent(style.noSpeed * 100)}`, tone: 'muted' },
     ] satisfies { label: string; tone: Tone }[],
-    axes: radarAxes(profile, player.hit_accuracy),
-    accuracy: player.hit_accuracy,
+    radar: { axes, labels: t.radar.axes, values: radarValues(axes, player.hit_accuracy, f) },
+    texts: { playerCard: t.card.playerCard, findYourPath: t.card.findYourPath },
   };
 }
 

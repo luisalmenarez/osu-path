@@ -3,8 +3,6 @@
 import Image from 'next/image';
 import { useState } from 'react';
 
-import { formatPp, formatStars } from '@/lib/format';
-
 /** What a card shows of a recommended map. */
 export type MapCardData = {
   key: string;
@@ -13,8 +11,10 @@ export type MapCardData = {
   title: string;
   version: string;
   mods: string[];
-  stars: number;
-  refPp: number;
+  /** Stars with mods, written in the page's language: "4,78★ con mods". */
+  stars: string;
+  /** Reference pp, written: "131 pp". */
+  pp: string;
   /** A second chip, by list: the skill it asks ("Speed 41 %") or how many tops have it. */
   chip?: string;
 };
@@ -132,12 +132,8 @@ export function MapCard({ map, index }: { map: MapCardData; index: number }) {
         <div className='truncate text-[17px] font-extrabold'>{map.title}</div>
         <div className='truncate text-sm text-muted-foreground'>{map.version}</div>
         <div className='mt-2.5 flex items-center justify-between'>
-          <span className='text-sm font-extrabold text-highlight'>
-            {formatStars(map.stars)} con mods
-          </span>
-          <span className='font-heading text-2xl font-bold text-primary'>
-            {formatPp(map.refPp)}
-          </span>
+          <span className='text-sm font-extrabold text-highlight'>{map.stars}</span>
+          <span className='font-heading text-2xl font-bold text-primary'>{map.pp}</span>
         </div>
       </div>
     </a>
