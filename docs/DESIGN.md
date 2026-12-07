@@ -84,6 +84,22 @@ Sin mockup; sale de las mismas piezas (osu!path 024):
   estrellas en cian, un radar de cuatro ejes con el estilo del radar del jugador y los tops en
   filas `muted` con el pp en rosado.
 
+## Navegación
+
+Sin mockup; sale de las mismas piezas (osu!path 026):
+
+- **Migas de pan:** texto de 14 px en `muted-foreground`, con chevrones suaves y la página actual
+  en `foreground`, arriba del contenido. En el celular quedan como "‹ nivel anterior".
+- **Pestañas del jugador:** el control segmentado de vidrio del orden del catálogo, con la actual
+  en rosado y glow.
+- **"Mi perfil":** en el encabezado, el avatar en un anillo `bg-brand`, junto al nombre en una
+  píldora `muted`, con borde rosado al abrir. El menú es un panel opaco `popover` (el vidrio dejaba
+  leer lo de atrás), con íconos rosados y la salida en `muted-foreground` bajo una línea.
+- **"Este soy yo" / "Eres tú":** píldora con borde cian, en el lugar donde estaba el link a
+  cercanos.
+
+Sin tokens nuevos.
+
 ## Movimiento
 
 Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece

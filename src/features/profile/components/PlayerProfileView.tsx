@@ -1,5 +1,5 @@
 import { CloudOff, ListMusic, UserX } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { StateTile } from '@/components/shared/StateTile';
 import type { PlayerProfile } from '@/features/profile/profile-data';
@@ -111,9 +111,12 @@ function RangeCard(props: RangeCardProps) {
 export function PlayerProfileView({
   result,
   messages,
+  cardAction,
 }: {
   result: PlayerProfile;
   messages: Messages;
+  /** The card's own button ("Este soy yo"), composed by the page. */
+  cardAction?: ReactNode;
 }) {
   const { t, f, locale } = messages;
   if (result.status === 'not-found') {
@@ -147,7 +150,13 @@ export function PlayerProfileView({
         className='grid grid-cols-1 gap-4 min-[1001px]:grid-cols-12'
       >
         <div className='animate-rise min-[1001px]:col-span-5 min-[1001px]:row-span-4'>
-          <PlayerCard player={player} profile={profile} messages={messages} locale={locale} />
+          <PlayerCard
+            player={player}
+            profile={profile}
+            messages={messages}
+            locale={locale}
+            action={cardAction}
+          />
         </div>
         <SkillsPanel player={player} profile={profile} messages={messages} />
         <RangeCard

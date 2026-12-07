@@ -13,7 +13,16 @@ const submit =
  * The way into a comparison: a plain GET form to /comparar, which redirects to /comparar/a/b. On a
  * player's page, "Compararme con…" with the player already in; on /comparar, both players.
  */
-export function CompareSearch({ first, messages }: { first?: string; messages: Messages }) {
+export function CompareSearch({
+  first,
+  firstDefault,
+  messages,
+}: {
+  first?: string;
+  /** On /comparar?a=…, the first player already typed in the two-player form. */
+  firstDefault?: string;
+  messages: Messages;
+}) {
   const { t, locale } = messages;
   const action = localePath(locale, ROUTES.compare);
   if (first !== undefined) {
@@ -62,7 +71,14 @@ export function CompareSearch({ first, messages }: { first?: string; messages: M
           <label htmlFor={`comparar-${name}`} className='text-sm font-extrabold'>
             {name === 'a' ? t.compare.form.first : t.compare.form.second}
           </label>
-          <input id={`comparar-${name}`} name={name} required maxLength={200} className={input} />
+          <input
+            id={`comparar-${name}`}
+            name={name}
+            required
+            maxLength={200}
+            defaultValue={name === 'a' ? firstDefault : undefined}
+            className={input}
+          />
         </div>
       ))}
       <button type='submit' className={submit}>
