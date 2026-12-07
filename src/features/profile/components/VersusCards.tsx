@@ -2,6 +2,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
+import { PauseOffscreen } from '@/components/shared/PauseOffscreen';
 import { comparePath, playerPath } from '@/config/routes';
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import type { Messages } from '@/lib/i18n/dictionaries';
@@ -148,12 +149,14 @@ function Versus({
   const swap = t.compare.swap(first, second);
   return (
     <div className='flex items-center justify-center gap-4 md:flex-col'>
-      <div aria-hidden className='relative grid size-20 place-items-center'>
-        <span className='absolute inset-0 rounded-full border-2 border-highlight opacity-0 motion-safe:animate-approach' />
-        <span className='grid size-16 place-items-center rounded-full bg-brand font-heading text-[26px] font-bold text-primary-foreground uppercase shadow-[0_0_36px_var(--glow-primary),0_0_48px_var(--glow-highlight)]'>
-          {t.compare.vs}
-        </span>
-      </div>
+      <PauseOffscreen>
+        <div aria-hidden className='relative grid size-20 place-items-center'>
+          <span className='absolute inset-0 rounded-full border-2 border-highlight opacity-0 motion-safe:animate-approach' />
+          <span className='grid size-16 place-items-center rounded-full bg-brand font-heading text-[26px] font-bold text-primary-foreground uppercase shadow-[0_0_36px_var(--glow-primary),0_0_48px_var(--glow-highlight)]'>
+            {t.compare.vs}
+          </span>
+        </div>
+      </PauseOffscreen>
       <Link
         href={localePath(locale, comparePath(second, first))}
         aria-label={swap}
