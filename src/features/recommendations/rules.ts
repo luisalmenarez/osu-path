@@ -4,6 +4,7 @@
  */
 import type { ListSentence, PolishChip } from '@/lib/i18n/messages';
 import type { OsuScore } from '@/lib/osu-api/client';
+import { canonicalMods, speedRate } from '@/lib/osu-api/mods';
 
 /** Candidates that get attributes with their mods (one API call each), and how they're shared. */
 export const ATTRIBUTE_CANDIDATES = 41;
@@ -48,8 +49,6 @@ export function estimateStars(baseStars: number, mods: string[]): number {
 }
 /** How far outside the comfort ranges "Para tu estilo" still accepts a map. */
 const TOLERANCE = { stars: 0.25, bpm: 0.05, shorter: 0.75, longer: 1.5 };
-/** Mods that don't change difficulty or pp enough to split a map in two candidates. */
-const IGNORED_MODS = ['CL', 'SD', 'PF', 'NF', 'TD'];
 
 export type Range = { low: number; high: number };
 export type StyleKind = 'dt' | 'nomod' | 'mixed';
@@ -77,16 +76,6 @@ export function ppToBeat(scores: OsuScore[]): number {
   return scores[Math.min(49, scores.length - 1)]?.pp ?? 0;
 }
 
-/** NC counts as DT, and mods that don't change difficulty are dropped. */
-export function canonicalMods(mods: string[]): string[] {
-  const kept = mods
-    .map((mod) => (mod === 'NC' ? 'DT' : mod))
-    .filter((mod) => !IGNORED_MODS.includes(mod));
-  return [...new Set(kept)].sort();
-}
-
-// Like the profile (osu!path 002): only DT speeds up; HT isn't adjusted yet.
-const rate = (mods: string[]) => (mods.includes('DT') ? 1.5 : 1);
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -116,8 +105,8 @@ export function collectCandidates(tops: OsuScore[][], playedSets: Set<number>) {
     version: score.beatmap.version,
     mods,
     baseStars: score.beatmap.difficulty_rating,
-    bpm: score.beatmap.bpm * rate(mods),
-    length: score.beatmap.total_length / rate(mods),
+    bpm: score.beatmap.bpm * speedRate(mods),
+    length: score.beatmap.total_length / speedRate(mods),
     holders: pps.length,
     refPp: median(pps),
   }));
@@ -409,8 +398,8 @@ export function rivalList(
         mods,
         key: `${play.beatmapId}:${mods.join('')}`,
         position: index + 1,
-        bpm: play.bpm * rate(mods),
-        length: play.length / rate(mods),
+        bpm: play.bpm * speedRate(mods),
+        length: play.length / speedRate(mods),
       };
     })
     .filter((map) => !playedSets.has(map.setId) && map.pp !== null)

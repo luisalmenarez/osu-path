@@ -4,12 +4,12 @@ import { ATTRIBUTE_PLAYS, buildProfile, toPlay } from '@/features/profile/rules'
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
 import nearby from '@/lib/osu-api/fixtures/almeisz-nearby.json';
+import { canonicalMods } from '@/lib/osu-api/mods';
 import { scoreSchema } from '@/lib/osu-api/schema';
 
 import { listsInput } from './load-lists';
 import {
   ATTRIBUTE_CANDIDATES,
-  canonicalMods,
   collectCandidates,
   downloadCommand,
   estimateStars,

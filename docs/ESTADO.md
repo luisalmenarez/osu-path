@@ -158,6 +158,13 @@
   - Lo descargado queda con check (localStorage) y "Descargar todos" lo salta.
   - El comando queda en "¿Usas la terminal?", debajo de la lista.
   - Insignias de rango rellenas con su color (token `grade-ink`).
+- **Catálogo de mapas** (ADR osu!path 021):
+  - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
+    set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
+    los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
+    osu!; sin base, el sitio sigue igual.
+  - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
+    `bun run catalog:seed`.
 
 ## Sigue
 

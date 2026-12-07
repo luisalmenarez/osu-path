@@ -5,16 +5,14 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 
+import { canonicalMods } from '../src/lib/osu-api/mods';
+
 const FILE = new URL('./data/map-attributes.json', import.meta.url);
-const IGNORED_MODS = ['CL', 'SD', 'PF', 'NF', 'TD'];
 
 export type StoredAttributes = Record<string, [number, number, number]>;
 
 export const attributesKey = (beatmapId: number, mods: string[]) =>
-  `${beatmapId}:${[...new Set(mods.map((m) => (m === 'NC' ? 'DT' : m)))]
-    .filter((m) => !IGNORED_MODS.includes(m))
-    .sort()
-    .join('')}`;
+  `${beatmapId}:${canonicalMods(mods).join('')}`;
 
 export async function readStore(): Promise<StoredAttributes> {
   return JSON.parse(await readFile(FILE, 'utf8')) as StoredAttributes;
