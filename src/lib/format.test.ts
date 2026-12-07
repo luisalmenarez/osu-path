@@ -9,6 +9,7 @@ import {
   formatPp,
   formatRank,
   formatStars,
+  sharePercents,
 } from './format';
 
 describe('duration', () => {
@@ -42,5 +43,12 @@ describe('ranks and countries', () => {
   it('names the country in es-CO, or keeps the code', () => {
     expect(countryName('CO')).toBe('Colombia');
     expect(countryName('not a code')).toBe('not a code');
+  });
+});
+
+describe('sharePercents', () => {
+  it('shows one decimal only when the two shares round to the same whole', () => {
+    expect(sharePercents(0.41, 0.39)).toEqual(['41\u00a0%', '39\u00a0%']);
+    expect(sharePercents(0.394, 0.39)).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
   });
 });

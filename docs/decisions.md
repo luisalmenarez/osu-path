@@ -10,6 +10,50 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 012 · Siguiente paso contra los mapas del rango del jugador, no contra 50/50; reemplaza en parte a 002 y 007 (dic 2026)
+
+**Contexto.** La regla v1 (007) pedía speed si el aim del jugador le sacaba 10 puntos a su speed,
+como si lo normal fuera 50/50. En los mapas el aim pesa más: de los 496 con atributos guardados al
+medir osu!path 011, la mediana de aim / (aim + speed) es 0,623, con cuartiles en 0,586 y 0,651
+(desviación de 0,044). Por eso casi todo jugador salía con "Sube tu speed". "Para pulir" comparaba
+cada mapa con el top del jugador.
+
+**Decisión.**
+
+- **Referencia: la mediana de la proporción de aim de los mapas, por tramos de 0,5★ de estrellas
+  con mods**, en una tabla de la regla (`MAPS_AIM_SHARE`). Sale de esos 496 mapas: 0,627 hasta
+  4,5★, 0,615 desde 4,5★, 0,621 desde 5★ y 0,641 desde 5,5★. Se toma el tramo del medio del rango
+  cómodo de estrellas del jugador.
+  - Es una tabla fija y no un cálculo en cada petición: así no hay llamadas nuevas. Una muestra
+    tomada en el momento (los 26 candidatos medidos de las listas) sería más chica y sesgada hacia
+    los gustos de los jugadores cercanos, y llegaría después del perfil.
+  - Los datos van de 4 a 6,5★, de los vecinos de tres jugadores colombianos. Fuera de ese rango se
+    usa el tramo más cercano.
+- **Margen de 3 puntos** (`SKILL_MARGIN = 0.03`), con dos datos que coinciden:
+  - es la mitad de la distancia entre los cuartiles de los mapas (0,586 y 0,651);
+  - es dos veces el error de la proporción del jugador, que se mide con sus 10 mejores plays
+    (0,044 / √9 ≈ 0,015).
+- **La regla:**
+  - si el aim del jugador supera la referencia por 3 puntos o más, la habilidad a pulir es speed;
+  - si queda 3 puntos o más por debajo, es aim;
+  - si está más cerca, es stamina.
+- **"Para pulir" usa la misma referencia:** mapas cuya proporción de la habilidad supera la de los
+  mapas del rango; antes la comparaba con la del top del jugador. El chip y la frase comparan con la
+  referencia y muestran un decimal si los dos valores redondean igual. `sharePercents` pasa a
+  `src/lib/format.ts`, porque ahora lo usan los dos features.
+
+**Consecuencia.**
+
+- Con la API real:
+  - AlmeisZ: aim 62,2 % contra 62,1 % en 4,84–5,30★ → stamina.
+  - SCT_WyZN: 58,9 % contra 62,1 % → aim, 3,2 puntos por debajo, apenas pasado el margen.
+  - WakaWakaEP: 67,4 % contra 62,1 % → speed.
+- "Para pulir" con las respuestas guardadas: AlmeisZ 9 (stamina), SCT_WyZN 1 (aim) y WakaWakaEP 4
+  (speed). Pedir más speed que el 37,9 % de los mapas es más estricto que pedir más que el top del
+  jugador.
+- La tabla se recalcula a mano con más datos (por ejemplo, con las respuestas que guarda
+  `bun run osu:calls`) cuando haya jugadores de otros rangos.
+
 ## osu!path 011 · 60 llamadas a osu! por perfil en frío, a 60 por minuto, y datos del jugador cada 15 minutos; reemplaza en parte a 005, 006 y 007 (dic 2026)
 
 **Contexto.** Un perfil en frío de AlmeisZ, con la API real, hacía 155 llamadas en 19 s (perfil en

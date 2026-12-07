@@ -22,6 +22,16 @@ export const formatBpm = (value: number) => `${integer.format(value)}${NBSP}BPM`
 export const formatStars = (value: number, format: Intl.NumberFormat = decimal) =>
   `${format.format(value)}★`;
 
+/** Two shares as percents: whole, or with one decimal when both would round to the same whole. */
+export function sharePercents(share: number, other: number): [string, string] {
+  const digits = Math.round(share * 100) === Math.round(other * 100) ? 1 : 0;
+  const format = new Intl.NumberFormat('es-CO', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return [formatPercent(share * 100, format), formatPercent(other * 100, format)];
+}
+
 /** "#971", or a dash without a rank. */
 export const formatRank = (value: number | null | undefined) =>
   value == null ? '—' : `#${integer.format(value)}`;

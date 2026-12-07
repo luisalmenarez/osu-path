@@ -20,7 +20,6 @@ import {
   polishList,
   ppToBeat,
   type RatedCandidate,
-  sharePercents,
   shortlist,
   stealList,
   styleList,
@@ -59,6 +58,7 @@ const PLAYER: PlayerContext = {
   medianLength: 50,
   styleShares: { dt: 0.9, noSpeed: 0.1 },
   aimShare: 0.61,
+  aimReference: 0.621,
   skill: 'speed',
   ceilingStars: 5.1,
   ppToBeat: 106,
@@ -195,7 +195,7 @@ describe('lists', () => {
     const speed = polishList(maps, PLAYER);
     expect(speed.map((m) => m.key)).toEqual(['more-speed', 'a-bit-more']);
     expect(speed[0]?.reason).toBe(
-      'El 50\u00a0% de su dificultad es speed, más que en tu top, a 4,30★: un poco por debajo de tu zona.',
+      'El 50\u00a0% de su dificultad es speed, más que en los mapas de tu rango, a 4,30★: un poco por debajo de tu zona.',
     );
     const stamina = polishList(
       [
@@ -260,9 +260,9 @@ describe('lists', () => {
     expect(style.every((m) => m.mods.includes('DT') && !played.has(m.setId))).toBe(true);
     const low = player.comfort.stars?.low ?? 0;
     expect(polish.every((m) => m.stars >= low - 0.8 && m.stars <= low - 0.2)).toBe(true);
-    expect(polish.every((m) => m.speed / (m.aim + m.speed) > 1 - (player.aimShare ?? 0))).toBe(
-      true,
-    );
+    // The snapshot's aim share is even with its range (osu!path 012): longer maps to polish.
+    expect(player.skill).toBe('stamina');
+    expect(polish.every((m) => m.length > (player.medianLength ?? Infinity))).toBe(true);
     expect(steal.every((m) => m.refPp > player.ppToBeat)).toBe(true);
     for (const list of [style, polish, steal]) {
       expect(new Set(list.map((m) => m.setId)).size).toBe(list.length);
@@ -271,22 +271,18 @@ describe('lists', () => {
 });
 
 describe('"Para pulir" in the page', () => {
-  it('shows one decimal only when the two shares round to the same whole', () => {
-    expect(sharePercents(0.41, 0.39)).toEqual(['41\u00a0%', '39\u00a0%']);
-    expect(sharePercents(0.394, 0.39)).toEqual(['39,4\u00a0%', '39,0\u00a0%']);
-  });
-
-  it('puts the skill on each card and compares the list with the top', () => {
+  it('puts the skill on each card and compares the list with the maps of the range', () => {
     expect(polishChip({ aim: 1.5, speed: 1, length: 90 }, PLAYER)).toBe('Speed 40\u00a0%');
     expect(polishChip({ aim: 1, speed: 1, length: 90 }, { ...PLAYER, skill: 'stamina' })).toBe(
       'Dura 1:30',
     );
     const player = { ...PLAYER, nearby: 40 };
     expect(listSentence('pulir', [{ aim: 1.44, speed: 1 }], player)).toBe(
-      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que tu top: en tus plays es el 39\u00a0% de la dificultad, y estos mapas llegan al 41\u00a0%.',
+      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que los mapas de tu rango: ahí es el 38\u00a0% de la dificultad, y estos mapas llegan al 41\u00a0%.',
     );
-    expect(listSentence('pulir', [{ aim: 1.55, speed: 1 }], player)).toContain(
-      'en tus plays es el 39,0\u00a0% de la dificultad, y estos mapas llegan al 39,2\u00a0%.',
+    // 38,1 % against 37,9 %: the same whole, so one decimal.
+    expect(listSentence('pulir', [{ aim: 1.622, speed: 1 }], player)).toContain(
+      'ahí es el 37,9\u00a0% de la dificultad, y estos mapas llegan al 38,1\u00a0%.',
     );
     expect(listSentence('robar', [], player)).toBe(
       'Del top de los 40 jugadores justo encima de ti en tu país. Dan más que tu play #50 (106\u00a0pp) y llegan hasta tu techo + 0,3★; primero los de los mods que más juegas.',

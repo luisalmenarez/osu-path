@@ -76,12 +76,16 @@
   - `bun run osu:calls <usuario>` cuenta las llamadas de un perfil en frío.
   - Las listas salen más cortas.
 
+- **Siguiente paso calibrado** (ADR osu!path 012):
+  - La proporción de aim del jugador se compara con la mediana de los mapas de su rango de
+    estrellas con mods (unos 62 %), no con 50/50, con un margen de 3 puntos.
+  - "Para pulir" usa la misma referencia.
+  - AlmeisZ sale stamina, SCT_WyZN aim y WakaWakaEP speed.
+
 ## Sigue
 
 - **Inglés** y el selector ES/EN.
 
 ## Pendiente antes de abrir el repo
 
-- Calibrar la regla del siguiente paso contra el promedio de aim/speed de los mapas del rango del
-  jugador, no contra 50/50: casi todos los mapas tienen más aim que speed, así que hoy la regla tiende
-  a pedir speed.
+Nada pendiente por ahora.

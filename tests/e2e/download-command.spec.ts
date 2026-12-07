@@ -7,7 +7,8 @@ test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 test('sees the download command of a list and copies it', async ({ page }) => {
   await page.goto('/u/AlmeisZ');
   const nextStep = page.getByRole('region', { name: 'Tu siguiente paso' });
-  await expect(nextStep.getByRole('heading', { name: 'Sube tu speed' })).toBeVisible();
+  // The snapshot's aim share is even with its range (osu!path 012): longer maps.
+  await expect(nextStep.getByRole('heading', { name: 'Aguanta mapas más largos' })).toBeVisible();
   await nextStep.getByRole('link', { name: 'Ver mapas para pulir' }).click();
   await expect(page).toHaveURL(/\?lista=pulir/);
 
