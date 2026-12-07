@@ -27,7 +27,7 @@ const chipClass =
 /**
  * A map (docs/design/mockups/jugador.html), with the set's real cover straight from assets.ppy.sh
  * and a gradient over it so the chips read; the generated art if it doesn't load. It opens the
- * map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 019).
+ * map's page on osu!path, which links to osu! (docs/decisions.md, osu!path 022).
  */
 export function MapCard({ map, index }: { map: MapCardData; index: number }) {
   return (

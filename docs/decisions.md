@@ -10,9 +10,9 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 019 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
+## osu!path 022 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
 
-**Contexto.** Con el catálogo (osu!path 018) hay algo que recorrer sin buscar a un jugador. Hacen
+**Contexto.** Con el catálogo (osu!path 021) hay algo que recorrer sin buscar a un jugador. Hacen
 falta una página para filtrarlo y otra por mapa, con el mismo sistema de diseño y en los dos
 idiomas.
 

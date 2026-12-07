@@ -9,7 +9,7 @@ import { getPrisma } from '@/lib/prisma';
 import type { CatalogMap } from './rules';
 
 /*
- * The map catalog for /mapas (docs/decisions.md, osu!path 018 and 019). Public: no session.
+ * The map catalog for /mapas (docs/decisions.md, osu!path 021 and 022). Public: no session.
  * Without a database, or if it fails, the pages show their "unavailable" state.
  */
 

@@ -1,5 +1,5 @@
 /*
- * Exploring the map catalog (docs/decisions.md, osu!path 018 and 019): filters, order, the
+ * Exploring the map catalog (docs/decisions.md, osu!path 021 and 022): filters, order, the
  * player's level as filters and a set's difficulties. Pure: maps-data.ts reads, these decide.
  */
 import { duration } from '@/lib/format';

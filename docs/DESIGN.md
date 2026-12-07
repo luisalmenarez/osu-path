@@ -64,7 +64,7 @@ ESLint lo rechaza.
 
 ## Catálogo de mapas (`/mapas`)
 
-Sin mockup; sale de las mismas piezas (osu!path 019):
+Sin mockup; sale de las mismas piezas (osu!path 022):
 
 - El título con la palabra clave en `text-gradient` y el conteo de sets en una píldora de vidrio,
   como el inicio. "Para mi nivel" es un `gradient-border` con glow rosado.

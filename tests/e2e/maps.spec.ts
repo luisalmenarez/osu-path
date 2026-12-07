@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/csp-guard';
 
-// Exploring the catalog (docs/decisions.md, osu!path 019), seeded by its migration: filter, share
+// Exploring the catalog (docs/decisions.md, osu!path 022), seeded by its migration: filter, share
 // the filters in the URL, open a map. The osu! API answers from the AlmeisZ snapshot.
 test('filters the catalog and opens a map', async ({ page }) => {
   await page.goto('/mapas');
