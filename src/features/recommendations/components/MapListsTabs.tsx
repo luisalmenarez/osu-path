@@ -56,7 +56,8 @@ export function MapListsTabs({ lists }: { lists: TabList[] }) {
         <div
           role='tablist'
           aria-label='Listas de mapas'
-          className='glass flex max-w-full gap-1 overflow-x-auto rounded-full border border-border p-1'
+          // On a phone the three share the width, the count under the name, so none is cut.
+          className='glass grid w-full grid-cols-3 gap-1 rounded-[22px] border border-border p-1 sm:flex sm:w-auto sm:rounded-full'
         >
           {lists.map((list) => {
             const selected = list === current;
@@ -72,14 +73,14 @@ export function MapListsTabs({ lists }: { lists: TabList[] }) {
                 onClick={() => select(list.name)}
                 onKeyDown={move}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-bold sm:gap-2 sm:px-[18px] sm:text-[15px] whitespace-nowrap transition-[background-color,color] duration-200 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none',
+                  'inline-flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[18px] px-1.5 py-1 text-[13px] leading-tight font-bold whitespace-nowrap transition-[background-color,color] duration-200 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:flex-row sm:gap-2 sm:rounded-full sm:px-[18px] sm:py-0 sm:text-[15px]',
                   selected
                     ? 'bg-primary text-primary-foreground shadow-[0_8px_24px_-8px_var(--glow-primary)]'
                     : 'text-muted-foreground',
                 )}
               >
                 {list.label}
-                <span className='rounded-full bg-count px-2 py-0.5 text-xs font-extrabold'>
+                <span className='rounded-full bg-count px-2 text-[11px] font-extrabold sm:py-0.5 sm:text-xs'>
                   {list.maps.length}
                 </span>
               </button>

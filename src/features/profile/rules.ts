@@ -2,6 +2,7 @@
  * The player's profile from their top 100, each play weighted like pp: 0.95^position
  * (docs/decisions.md, osu!path 002).
  */
+import { formatPercent } from '@/lib/format';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 
 /** Fewer scores than this and there is no profile to compute. */
@@ -129,20 +130,20 @@ export function nextStep(aimShare: number | null): { skill: Skill; title: string
     return {
       skill: 'speed',
       title: 'Sube tu speed',
-      reason: `Tu aim (${aim} %) le saca ${aim - speed} puntos a tu speed (${speed} %): los mapas que piden más speed te dan el siguiente salto.`,
+      reason: `Tu aim (${formatPercent(aim)}) le saca ${aim - speed} puntos a tu speed (${formatPercent(speed)}): los mapas que piden más speed te dan el siguiente salto.`,
     };
   }
   if (speed - aim >= SKILL_GAP) {
     return {
       skill: 'aim',
       title: 'Sube tu aim',
-      reason: `Tu speed (${speed} %) le saca ${speed - aim} puntos a tu aim (${aim} %): los mapas que piden más aim te dan el siguiente salto.`,
+      reason: `Tu speed (${formatPercent(speed)}) le saca ${speed - aim} puntos a tu aim (${formatPercent(aim)}): los mapas que piden más aim te dan el siguiente salto.`,
     };
   }
   return {
     skill: 'stamina',
     title: 'Aguanta mapas más largos',
-    reason: `Tu aim y tu speed están parejos (${aim} % y ${speed} %): el siguiente paso es sostener tu nivel en mapas más largos.`,
+    reason: `Tu aim y tu speed están parejos (${formatPercent(aim)} y ${formatPercent(speed)}): el siguiente paso es sostener tu nivel en mapas más largos.`,
   };
 }
 

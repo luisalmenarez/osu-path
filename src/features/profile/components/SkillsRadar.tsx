@@ -1,7 +1,9 @@
 import { useId } from 'react';
 
 import type { radarAxes } from '@/features/profile/rules';
-import { duration, integer } from '@/lib/format';
+import { duration, formatPercent, integer } from '@/lib/format';
+
+const oneDecimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
 
 type Axes = ReturnType<typeof radarAxes>;
 
@@ -44,9 +46,9 @@ export function SkillsRadar({
   const glow = useId();
   const values = AXES.map(([name]) => axes[name]);
   const labels = {
-    aim: `${integer.format(axes.aim * 100)} %`,
-    speed: `${integer.format(axes.speed * 100)} %`,
-    accuracy: `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(accuracy)} %`,
+    aim: formatPercent(axes.aim * 100),
+    speed: formatPercent(axes.speed * 100),
+    accuracy: formatPercent(accuracy, oneDecimal),
     bpm: axes.bpmValue === null ? '—' : integer.format(axes.bpmValue),
     stamina: axes.lengthValue === null ? '—' : duration(axes.lengthValue),
   };

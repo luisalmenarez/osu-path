@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 
-import { decimal, integer } from '@/lib/format';
+import { formatPp, formatStars } from '@/lib/format';
 
 /** What a card shows of a recommended map. */
 export type MapCardData = {
@@ -133,10 +133,10 @@ export function MapCard({ map, index }: { map: MapCardData; index: number }) {
         <div className='truncate text-sm text-muted-foreground'>{map.version}</div>
         <div className='mt-2.5 flex items-center justify-between'>
           <span className='text-sm font-extrabold text-highlight'>
-            {decimal.format(map.stars)}★ con mods
+            {formatStars(map.stars)} con mods
           </span>
           <span className='font-heading text-2xl font-bold text-primary'>
-            {integer.format(map.refPp)} pp
+            {formatPp(map.refPp)}
           </span>
         </div>
       </div>

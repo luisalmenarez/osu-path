@@ -78,7 +78,7 @@ describe('nextStep', () => {
       skill: 'speed',
       title: 'Sube tu speed',
       reason:
-        'Tu aim (61 %) le saca 22 puntos a tu speed (39 %): los mapas que piden más speed te dan el siguiente salto.',
+        'Tu aim (61\u00a0%) le saca 22 puntos a tu speed (39\u00a0%): los mapas que piden más speed te dan el siguiente salto.',
     });
     expect(nextStep(0.55).skill).toBe('speed'); // exactly 10 points
     expect(nextStep(0.54).skill).toBe('stamina');

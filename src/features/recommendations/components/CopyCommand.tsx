@@ -3,7 +3,10 @@
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
-/** The download command of a list, on view and one click away from the clipboard. */
+/**
+ * The download command of a list, one click away from the clipboard. On a phone only the button:
+ * the command is too long for the width, and it runs on a computer anyway.
+ */
 export function CopyCommand({ command }: { command: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -18,7 +21,7 @@ export function CopyCommand({ command }: { command: string }) {
 
   return (
     <div className='flex max-w-full flex-wrap items-center gap-2.5'>
-      <code className='max-w-full overflow-x-auto rounded-full border border-border bg-muted px-3.5 py-2 font-mono text-xs whitespace-nowrap text-muted-foreground'>
+      <code className='hidden max-w-full overflow-x-auto rounded-full border border-border bg-muted px-3.5 py-2 font-mono text-xs whitespace-nowrap text-muted-foreground sm:block'>
         {command}
       </code>
       <button

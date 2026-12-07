@@ -2,7 +2,15 @@
  * Map recommendations from the tops of the players right above in the country ranking
  * (docs/decisions.md, osu!path 006 and 007). Pure functions: the loaders fetch, these decide.
  */
-import { decimal, duration, integer } from '@/lib/format';
+import {
+  decimal,
+  duration,
+  formatBpm,
+  formatPercent,
+  formatPp,
+  formatStars,
+  integer,
+} from '@/lib/format';
 import type { OsuScore } from '@/lib/osu-api/client';
 
 /** Players right above the player in their country ranking whose tops are read. */
@@ -260,7 +268,7 @@ export function styleList(rated: RatedCandidate[], player: PlayerContext) {
     .slice(0, LIST_SIZE)
     .map((m) => ({
       ...m,
-      reason: `En tu zona: ${decimal.format(m.stars)}★ a ${integer.format(m.bpm)} BPM en ${duration(m.length)}, y lo tienen ${holdersText(m.holders)}.`,
+      reason: `En tu zona: ${formatStars(m.stars)} a ${formatBpm(m.bpm)} en ${duration(m.length)}, y lo tienen ${holdersText(m.holders)}.`,
     }));
 }
 
@@ -279,13 +287,13 @@ export function polishList(rated: RatedCandidate[], player: PlayerContext) {
       return `Dura ${duration(m.length)}, más que tu mediana de ${duration(player.medianLength ?? 0)}`;
     }
     const share = player.skill === 'aim' ? m.aim : m.speed;
-    return `El ${integer.format((100 * share) / (m.aim + m.speed))} % de su dificultad es ${player.skill}, más que en tu top`;
+    return `El ${formatPercent((100 * share) / (m.aim + m.speed))} de su dificultad es ${player.skill}, más que en tu top`;
   };
   return onePerSet(maps)
     .slice(0, LIST_SIZE)
     .map((m) => ({
       ...m,
-      reason: `${why(m)}, a ${decimal.format(m.stars)}★: un poco por debajo de tu zona.`,
+      reason: `${why(m)}, a ${formatStars(m.stars)}: un poco por debajo de tu zona.`,
     }));
 }
 
@@ -303,7 +311,7 @@ export function stealList(rated: RatedCandidate[], player: PlayerContext) {
     .slice(0, LIST_SIZE)
     .map((m) => ({
       ...m,
-      reason: `Lo tienen ${holdersText(m.holders)} con ~${integer.format(m.refPp)} pp; tu play #50 da ${integer.format(player.ppToBeat)} pp.`,
+      reason: `Lo tienen ${holdersText(m.holders)} con ~${formatPp(m.refPp)}; tu play #50 da ${formatPp(player.ppToBeat)}.`,
     }));
 }
 
@@ -333,7 +341,7 @@ export function sharePercents(share: number, other: number): [string, string] {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
-  return [`${format.format(share * 100)} %`, `${format.format(other * 100)} %`];
+  return [formatPercent(share * 100, format), formatPercent(other * 100, format)];
 }
 
 /** The chip of a "Para pulir" map: how much of the skill to polish it asks ("Speed 41 %"). */
@@ -346,8 +354,9 @@ export function polishChip(
   return `${player.skill === 'aim' ? 'Aim' : 'Speed'} ${share}`;
 }
 
+const plain = new Intl.NumberFormat('es-CO');
 const starsRange = (low: number, high: number) =>
-  `${decimal.format(low)}–${decimal.format(high)}★ con mods`;
+  `${decimal.format(low)}–${formatStars(high)} con mods`;
 
 /** The sentence above each list: what it holds, from the same rules that made it. */
 export function listSentence(
@@ -378,5 +387,5 @@ export function listSentence(
     const [top, yours] = sharePercents(most, mine);
     return `${below} y con más ${SKILL_NAMES[skill]} que tu top: en tus plays es el ${yours} de la dificultad, y estos mapas llegan al ${top}.`;
   }
-  return `Del top de los ${player.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${integer.format(player.ppToBeat)} pp) y llegan hasta tu techo + ${new Intl.NumberFormat('es-CO').format(STEAL_REACH)}★; primero los de los mods que más juegas.`;
+  return `Del top de los ${player.nearby} jugadores justo encima de ti en tu país. Dan más que tu play #50 (${formatPp(player.ppToBeat)}) y llegan hasta tu techo + ${formatStars(STEAL_REACH, plain)}; primero los de los mods que más juegas.`;
 }
