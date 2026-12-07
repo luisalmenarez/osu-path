@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getDictionary } from './dictionaries';
-import type { ListSentence, NextStep } from './messages';
+import type { AxisGap, ListSentence, NextStep } from './messages';
 
 const es = getDictionary('es');
 const en = getDictionary('en');
@@ -96,5 +96,49 @@ describe('chips', () => {
       '1:30 long',
     ]);
     expect([es.t.lists.holders(1), en.t.lists.holders(3)]).toEqual(['En 1 top', 'In 3 tops']);
+  });
+});
+
+describe('comparison gaps', () => {
+  const GAPS: AxisGap[] = [
+    { axis: 'speed', diff: -3 },
+    { axis: 'aim', diff: 1 },
+    { axis: 'accuracy', diff: -0.5 },
+    { axis: 'bpm', diff: -32 },
+    { axis: 'stamina', diff: 12 },
+    { axis: 'aim', diff: 0 },
+    { axis: 'bpm', diff: null },
+  ];
+  const sentences = ({ t, f }: typeof es) =>
+    GAPS.map((gap) => t.compare.gap(gap, f, 'AlmeisZ', 'SCT_WyZN'));
+
+  it('name both players in Spanish, never "tú"', () => {
+    expect(sentences(es)).toEqual([
+      'El speed pesa 3 puntos menos en AlmeisZ que en SCT_WyZN',
+      'El aim pesa 1 punto más en AlmeisZ que en SCT_WyZN',
+      'AlmeisZ tiene 0,5 puntos menos de precisión que SCT_WyZN',
+      'AlmeisZ juega 32 BPM más lento que SCT_WyZN',
+      'Los mapas de AlmeisZ duran 0:12 más que los de SCT_WyZN',
+      'El aim pesa lo mismo en los dos',
+      'Sin datos para comparar',
+    ]);
+    expect(es.t.compare.maps.title('AlmeisZ', 'SCT_WyZN')).toBe(
+      'Mapas de SCT_WyZN que AlmeisZ no ha jugado',
+    );
+  });
+
+  it('name both players in English, never "you"', () => {
+    expect(sentences(en)).toEqual([
+      'Speed weighs 3 points less for AlmeisZ than for SCT_WyZN',
+      'Aim weighs 1 point more for AlmeisZ than for SCT_WyZN',
+      "AlmeisZ's accuracy is 0.5 points lower than SCT_WyZN's",
+      'AlmeisZ plays 32 BPM slower than SCT_WyZN',
+      "AlmeisZ's maps are 0:12 longer than SCT_WyZN's",
+      'Aim weighs the same for both',
+      'No data to compare',
+    ]);
+    expect(en.t.compare.maps.title('AlmeisZ', 'SCT_WyZN')).toBe(
+      "Maps from SCT_WyZN that AlmeisZ hasn't played",
+    );
   });
 });

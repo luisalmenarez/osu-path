@@ -294,9 +294,9 @@ export const en: Dictionary = {
     form: {
       title: 'Compare two players',
       intro:
-        "Enter your username and another player's: you'll see your skills side by side and the maps from their top you haven't played.",
-      first: 'Your osu! username',
-      second: 'The other player',
+        "Enter two osu! usernames: their skills side by side and the maps from the second one's top that the first one hasn't played.",
+      first: 'First player',
+      second: 'Second player',
       submit: 'Compare',
     },
     self: {
@@ -307,13 +307,11 @@ export const en: Dictionary = {
     },
     vs: 'vs',
     swap: (first: string, second: string) => `See ${second} vs ${first}`,
-    you: 'You',
-    rival: 'Rival',
     skills: 'Skills',
     gaps: 'Gap by axis',
     radar: (first: string, second: string, a: string, b: string) =>
       `${first}: ${a}. ${second}: ${b}.`,
-    gap({ axis, diff }: AxisGap, f: Format): string {
+    gap({ axis, diff }: AxisGap, f: Format, first: string, second: string): string {
       if (diff === null) return 'No data to compare';
       const n = Math.abs(diff);
       const more = diff > 0;
@@ -321,28 +319,31 @@ export const en: Dictionary = {
         case 'aim':
         case 'speed':
           return diff === 0
-            ? `Your ${axis} weighs the same`
-            : `Your ${axis} weighs ${f.integer(n)} ${n === 1 ? 'point' : 'points'} ${more ? 'more' : 'less'}`;
+            ? `${axis === 'aim' ? 'Aim' : 'Speed'} weighs the same for both`
+            : `${axis === 'aim' ? 'Aim' : 'Speed'} weighs ${f.integer(n)} ${n === 1 ? 'point' : 'points'} ${more ? 'more' : 'less'} for ${first} than for ${second}`;
         case 'accuracy':
           return diff === 0
             ? 'Same accuracy'
-            : `Your accuracy is ${f.decimal(n, 1)} points ${more ? 'higher' : 'lower'}`;
+            : `${first}'s accuracy is ${f.decimal(n, 1)} points ${more ? 'higher' : 'lower'} than ${second}'s`;
         case 'bpm':
-          return diff === 0 ? 'Same BPM' : `You play ${f.bpm(n)} ${more ? 'faster' : 'slower'}`;
+          return diff === 0
+            ? 'Same BPM'
+            : `${first} plays ${f.bpm(n)} ${more ? 'faster' : 'slower'} than ${second}`;
         case 'stamina':
           return diff === 0
-            ? 'Your maps last the same'
-            : `Your maps last ${f.duration(n)} ${more ? 'longer' : 'shorter'}`;
+            ? 'Their maps last the same'
+            : `${first}'s maps are ${f.duration(n)} ${more ? 'longer' : 'shorter'} than ${second}'s`;
       }
     },
     ranges: 'Ranges side by side',
     maps: {
-      title: (name: string) => `Maps from ${name} you haven't played`,
-      sentence: (name: string) =>
-        `From ${name}'s top, the sets that aren't among your most played; the ones that best fit your stars, BPM and length first. The pp is from their play.`,
+      title: (first: string, second: string) => `Maps from ${second} that ${first} hasn't played`,
+      sentence: (first: string, second: string) =>
+        `From ${second}'s top, the sets that aren't among ${first}'s most played; the ones that best fit ${first}'s stars, BPM and length first. The pp is from ${second}'s play.`,
       position: (n: number) => `#${n} in their top`,
-      empty: "You've played every map in their top. Try another player.",
-      loading: 'Checking your most played maps. The first time takes a few seconds.',
+      empty: (first: string, second: string) => `${first} has played every map in ${second}'s top.`,
+      loading: (first: string) =>
+        `Checking ${first}'s most played maps. The first time takes a few seconds.`,
       unavailable: {
         title: "We couldn't build the list",
         text: "osu! didn't answer in time. Try again in a few minutes.",
@@ -350,9 +351,10 @@ export const en: Dictionary = {
     },
     same: {
       title: "That's the same player",
-      text: 'Pick another player to compare with.',
+      text: 'A comparison needs two different players.',
     },
     notFound: (name: string) => `We couldn't find ${name}`,
+    footer: 'Compare players on osu!path',
   },
   card: {
     playerCard: 'Player card',

@@ -170,6 +170,9 @@
   - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
     siguiente cifra redonda.
   - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
+- **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
+  imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
+  BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
 
 ## Sigue
 

@@ -84,13 +84,17 @@ export default async function ComparePage({ params }: PageProps<'/[lang]/compara
               fallback={
                 <MapListsSkeleton
                   messages={messages}
-                  title={messages.t.compare.maps.title(two.player.username)}
-                  text={messages.t.compare.maps.loading}
+                  title={messages.t.compare.maps.title(one.player.username, two.player.username)}
+                  text={messages.t.compare.maps.loading(one.player.username)}
                 />
               }
             >
               <RivalMaps
-                player={{ userId: one.player.id, comfort: one.profile.comfort }}
+                player={{
+                  userId: one.player.id,
+                  name: one.player.username,
+                  comfort: one.profile.comfort,
+                }}
                 rival={two.player.username}
                 plays={two.topPlays}
                 messages={messages}

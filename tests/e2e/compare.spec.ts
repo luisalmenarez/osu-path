@@ -13,10 +13,11 @@ test('compares the player with another one chosen from their profile', async ({ 
   await expect(page.getByRole('heading', { name: 'AlmeisZ', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'SCT_WyZN', exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: /^AlmeisZ: Radar/ })).toBeVisible();
-  await expect(page.getByText('Tu aim pesa 3 puntos más')).toBeVisible();
-  await expect(page.getByText('Juegas 32 BPM más lento')).toBeVisible();
+  await expect(page.getByText('El aim pesa 3 puntos más en AlmeisZ que en SCT_WyZN')).toBeVisible();
+  await expect(page.getByText('AlmeisZ juega 32 BPM más lento que SCT_WyZN')).toBeVisible();
+  await expect(page.getByText('Puesto global #290.872')).toBeVisible();
 
-  const maps = page.getByRole('region', { name: 'Mapas de SCT_WyZN que tú no has jugado' });
+  const maps = page.getByRole('region', { name: 'Mapas de SCT_WyZN que AlmeisZ no ha jugado' });
   await expect(maps.getByRole('link').first()).toBeVisible();
   await expect(maps.getByText(/^#\d+ en su top$/).first()).toBeVisible();
 });
@@ -25,8 +26,8 @@ test('compares any two players from the header', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Comparar' }).click();
   await expect(page).toHaveURL(/\/comparar$/);
-  await page.getByLabel('Tu usuario de osu!').fill('SCT_WyZN');
-  await page.getByLabel('El otro jugador').fill('https://osu.ppy.sh/users/33426458');
+  await page.getByLabel('Primer jugador').fill('SCT_WyZN');
+  await page.getByLabel('Segundo jugador').fill('https://osu.ppy.sh/users/33426458');
   await page.getByRole('button', { name: 'Comparar', exact: true }).click();
 
   await expect(page).toHaveURL(/\/comparar\/SCT_WyZN\/33426458$/);
@@ -49,9 +50,12 @@ test('says which player is missing, and that a player is not compared with thems
 
 test('reads in English under /en', async ({ page }) => {
   await page.goto('/en/comparar/AlmeisZ/SCT_WyZN');
-  await expect(page.getByText('Your aim weighs 3 points more')).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: "Maps from SCT_WyZN you haven't played" }),
+    page.getByText('Aim weighs 3 points more for AlmeisZ than for SCT_WyZN'),
+  ).toBeVisible();
+  await expect(page.getByText('AlmeisZ plays 32 BPM slower than SCT_WyZN')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: "Maps from SCT_WyZN that AlmeisZ hasn't played" }),
   ).toBeVisible();
 });
 

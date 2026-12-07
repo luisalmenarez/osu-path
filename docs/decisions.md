@@ -10,6 +10,29 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 023 · La comparación habla con los nombres de los dos jugadores; reemplaza en parte a 018 (dic 2026)
+
+**Contexto.** La comparación (osu!path 018) le hablaba al primer jugador en segunda persona ("Tu
+speed pesa 3 puntos menos", "Mapas de [b] que tú no has jugado"). Pero el link se comparte: quien lo
+abre desde WhatsApp o Discord puede ser el segundo jugador, o un tercero, y lee frases que no son
+suyas.
+
+**Decisión.**
+
+- Todas las frases de la comparación son neutras y nombran a los dos jugadores, en español e
+  inglés: "El speed pesa 3 puntos menos en AlmeisZ que en SCT_WyZN", "AlmeisZ juega 32 BPM más
+  lento que SCT_WyZN", "Mapas de SCT_WyZN que AlmeisZ no ha jugado", y lo mismo en la frase de la
+  lista, su estado vacío y su carga. Una diferencia en 0 dice "lo mismo en los dos".
+- En las cartas, "Tú" y "Rival" se cambian por el puesto global de cada uno.
+- El formulario de `/comparar` pide "Primer jugador" y "Segundo jugador".
+- La imagen Open Graph cierra con "Compara jugadores en osu!path" en vez de "Encuentra tu ruta".
+- "Compararme con…" del perfil se queda igual: ahí sí habla quien está en su propio perfil.
+- Las reglas no cambian: `axisGaps` sigue devolviendo el primero menos el segundo, y el diccionario
+  recibe los dos nombres.
+
+**Consecuencia.** El link se lee igual sin importar quién lo abra. Las frases son más largas; en el
+celular parten en dos o tres líneas, sin desbordes.
+
 ## osu!path 022 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
 
 **Contexto.** La meta por defecto de la página de cercanos era la siguiente cifra redonda (osu!path

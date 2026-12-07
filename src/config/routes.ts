@@ -17,7 +17,7 @@ export const playerPath = (query: string) => `${ROUTES.player}/${encodeURICompon
 export const playerCardPath = (query: string, lang = 'es') =>
   `${playerPath(query)}/carta.png${lang === 'es' ? '' : `?lang=${lang}`}`;
 
-/** Two players side by side: the first is "you". */
+/** Two players side by side: the second's maps are the ones the first hasn't played. */
 export const comparePath = (first: string, second: string) =>
   `${ROUTES.compare}/${encodeURIComponent(first)}/${encodeURIComponent(second)}`;
 
