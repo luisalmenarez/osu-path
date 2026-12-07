@@ -10,6 +10,7 @@ import {
   canonicalMods,
   collectCandidates,
   downloadCommand,
+  estimateStars,
   LIST_SIZE,
   listSentence,
   nearbyPlayerIds,
@@ -84,21 +85,19 @@ const rated = (key: string, extra: Partial<RatedCandidate>): RatedCandidate => (
 
 describe('nearby players', () => {
   it('reads one ranking page: the one right above, or the one before when it holds too few', () => {
-    expect(nearbyRankingPage(971)).toBe(20); // 951–970 are above: 20 ≥ 10
-    expect(nearbyRankingPage(955)).toBe(19); // only 951–954 above on page 20
+    expect(nearbyRankingPage(971)).toBe(20); // 951–970 are above: 20 ≥ 15
+    expect(nearbyRankingPage(960)).toBe(19); // only 951–959 above on page 20
     expect(nearbyRankingPage(951)).toBe(19); // 951 opens page 20: all above are on 19
     expect(nearbyRankingPage(8)).toBe(1);
     expect(nearbyRankingPage(2)).toBe(1);
   });
 
-  it('keeps the closest players above, at most 10', () => {
+  it('keeps the closest players above, at most 15', () => {
     const page = (n: number) => Array.from({ length: 50 }, (_, i) => (n - 1) * 50 + i + 1);
-    expect(nearbyPlayerIds(20, page(20), 971)).toEqual([
-      961, 962, 963, 964, 965, 966, 967, 968, 969, 970,
-    ]);
-    expect(nearbyPlayerIds(19, page(19), 955)).toEqual([
-      941, 942, 943, 944, 945, 946, 947, 948, 949, 950,
-    ]);
+    const ranks = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    expect(nearbyPlayerIds(20, page(20), 971)).toEqual(ranks(956, 970));
+    expect(nearbyPlayerIds(19, page(19), 960)).toEqual(ranks(936, 950));
     expect(nearbyPlayerIds(1, page(1), 4)).toEqual([1, 2, 3]);
   });
 
@@ -200,11 +199,43 @@ describe('lists', () => {
     const stamina = polishList(
       [
         rated('long', { setId: 1, stars: 4.3, length: 90 }),
-        rated('short', { setId: 2, stars: 4.3 }),
+        rated('almost', { setId: 2, stars: 4.3, length: 45 }),
+        rated('short', { setId: 3, stars: 4.3, length: 15 }),
       ],
       { ...PLAYER, skill: 'stamina' },
     );
-    expect(stamina.map((m) => m.key)).toEqual(['long']);
+    // Short of 8, it loosens 5 s at a time, to 30 s under the median (50 s): 15 s stays out.
+    expect(stamina.map((m) => m.key)).toEqual(['long', 'almost']);
+    expect(stamina.map((m) => m.reason.split(',')[1])).toEqual([
+      ' más que tu mediana de 0:50',
+      ' cerca de tu mediana de 0:50',
+    ]);
+  });
+
+  it('"Para pulir" loosens its margin a point at a time until it has 8, keeping the order', () => {
+    // Speed shares from 45 % down to 33 %, against 37,9 % in the maps of the range.
+    const maps = [45, 43, 41, 39, 38.5, 37, 36, 35, 34, 33, 31].map((speed, index) =>
+      rated(`s${speed}`, { setId: index, stars: 4.3, aim: 100 - speed, speed }),
+    );
+    const list = polishList(maps, PLAYER);
+    expect(list.map((m) => m.key)).toEqual([
+      's45',
+      's43',
+      's41',
+      's39',
+      's38.5',
+      's37',
+      's36',
+      's35',
+    ]);
+    expect(list.at(-1)?.reason).toBe(
+      'El 35\u00a0% de su dificultad es speed, cerca del 38\u00a0% de los mapas de tu rango, a 4,30★: un poco por debajo de tu zona.',
+    );
+    // With 8 above the reference already, it doesn't loosen.
+    const enough = [45, 44, 43, 42, 41, 40, 39, 38.5, 36].map((speed, index) =>
+      rated(`s${speed}`, { setId: index, stars: 4.3, aim: 100 - speed, speed }),
+    );
+    expect(polishList(enough, PLAYER)).toHaveLength(8);
   });
 
   it('copies a command that quotes the username for the shell when it needs it', () => {
@@ -277,15 +308,50 @@ describe('"Para pulir" in the page', () => {
       'Dura 1:30',
     );
     const player = { ...PLAYER, nearby: 40 };
-    expect(listSentence('pulir', [{ aim: 1.44, speed: 1 }], player)).toBe(
+    expect(listSentence('pulir', [{ aim: 1.44, speed: 1, length: 60 }], player)).toBe(
       'Un poco por debajo de tu zona (4,00–4,60★ con mods) y con más speed que los mapas de tu rango: ahí es el 38\u00a0% de la dificultad, y estos mapas llegan al 41\u00a0%.',
     );
     // 38,1 % against 37,9 %: the same whole, so one decimal.
-    expect(listSentence('pulir', [{ aim: 1.622, speed: 1 }], player)).toContain(
+    expect(listSentence('pulir', [{ aim: 1.622, speed: 1, length: 60 }], player)).toContain(
       'ahí es el 37,9\u00a0% de la dificultad, y estos mapas llegan al 38,1\u00a0%.',
+    );
+    // Loosened: some maps only come close, so it says how far they go.
+    expect(
+      listSentence(
+        'pulir',
+        [
+          { aim: 55, speed: 45, length: 60 },
+          { aim: 65, speed: 35, length: 60 },
+        ],
+        player,
+      ),
+    ).toBe(
+      'Un poco por debajo de tu zona (4,00–4,60★ con mods), los que más speed piden: ahí los mapas de tu rango tienen el 38\u00a0% de la dificultad, y estos van del 35\u00a0% al 45\u00a0%.',
+    );
+    expect(
+      listSentence(
+        'pulir',
+        [
+          { aim: 1, speed: 1, length: 90 },
+          { aim: 1, speed: 1, length: 45 },
+        ],
+        { ...player, skill: 'stamina' },
+      ),
+    ).toBe(
+      'Un poco por debajo de tu zona (4,00–4,60★ con mods) y de duración cercana o mayor que la mediana de tu top (0:50): van de 0:45 a 1:30, para sostener tu nivel más tiempo.',
     );
     expect(listSentence('robar', [], player)).toBe(
       'Del top de los 40 jugadores justo encima de ti en tu país. Dan más que tu play #50 (106\u00a0pp) y llegan hasta tu techo + 0,3★; primero los de los mods que más juegas.',
     );
+  });
+});
+
+describe('estimateStars', () => {
+  it('uses the measured ratio of the mods, or the product of theirs, before the attributes', () => {
+    expect(estimateStars(4, ['DT'])).toBeCloseTo(5.612, 3);
+    expect(estimateStars(4, ['DT', 'HD'])).toBeCloseTo(5.844, 3);
+    expect(estimateStars(4, ['HD'])).toBeCloseTo(4.264, 3); // HD raises stars too
+    expect(estimateStars(4, ['DT', 'HR'])).toBeCloseTo(4 * 1.403 * 1.05, 3);
+    expect(estimateStars(4, [])).toBe(4);
   });
 });

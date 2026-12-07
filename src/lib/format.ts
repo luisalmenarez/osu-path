@@ -22,14 +22,21 @@ export const formatBpm = (value: number) => `${integer.format(value)}${NBSP}BPM`
 export const formatStars = (value: number, format: Intl.NumberFormat = decimal) =>
   `${format.format(value)}★`;
 
-/** Two shares as percents: whole, or with one decimal when both would round to the same whole. */
-export function sharePercents(share: number, other: number): [string, string] {
-  const digits = Math.round(share * 100) === Math.round(other * 100) ? 1 : 0;
+/** Shares (0 to 1) as percents: whole, or with one decimal when two would round to the same whole. */
+export function sharesText(shares: number[]): string[] {
+  const wholes = new Set(shares.map((share) => Math.round(share * 100)));
+  const digits = wholes.size < shares.length ? 1 : 0;
   const format = new Intl.NumberFormat('es-CO', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
-  return [formatPercent(share * 100, format), formatPercent(other * 100, format)];
+  return shares.map((share) => formatPercent(share * 100, format));
+}
+
+/** Two shares as percents, as sharesText writes them. */
+export function sharePercents(share: number, other: number): [string, string] {
+  const [first = '', second = ''] = sharesText([share, other]);
+  return [first, second];
 }
 
 /** "#971", or a dash without a rank. */

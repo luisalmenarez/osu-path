@@ -5,6 +5,8 @@
 import { decimal, formatStars, sharePercents } from '@/lib/format';
 import type { OsuAttributes, OsuScore } from '@/lib/osu-api/client';
 
+import mapsAimShareTable from './maps-aim-share.json';
+
 /** Fewer scores than this and there is no profile to compute. */
 export const MIN_SCORES = 10;
 /**
@@ -14,8 +16,8 @@ export const MIN_SCORES = 10;
 export const ATTRIBUTE_PLAYS = 10;
 /** The plays the comfort range of stars reads: past ATTRIBUTE_PLAYS, their stars are estimated. */
 const STAR_PLAYS = 50;
-/** Mods that change a beatmap's star rating, by which a play's stars are estimated. */
-const STAR_MODS = ['DT', 'HT', 'HR', 'EZ', 'FL'];
+/** Mods that change a beatmap's star rating (HD too, by about 6 %), by which stars are estimated. */
+const STAR_MODS = ['DT', 'HD', 'HT', 'HR', 'EZ', 'FL'];
 /** The weighted share of plays a style needs for its label. */
 const STYLE_SHARE = 0.6;
 const SPEED_UP = ['DT', 'NC'];
@@ -34,16 +36,14 @@ export type Play = {
 export type Range = { low: number; high: number };
 export type Skill = 'aim' | 'speed' | 'stamina';
 /**
- * The median aim share (aim / (aim + speed)) of the maps, by stars with mods, from 0.5★ up: 496
- * beatmaps with their attributes, measured for osu!path 011 (docs/decisions.md, osu!path 012).
- * Below 4.5★ and above 6★, the nearest measured bucket.
+ * The median aim share (aim / (aim + speed)) of the maps, by stars with mods, from each `from`
+ * up to the next: maps-aim-share.json, written by `bun run osu:reference` from the attributes in
+ * scripts/data/map-attributes.json (docs/decisions.md, osu!path 012 and 013).
  */
-export const MAPS_AIM_SHARE = [
-  { from: 0, share: 0.627 },
-  { from: 4.5, share: 0.615 },
-  { from: 5, share: 0.621 },
-  { from: 5.5, share: 0.641 },
-] as const;
+export const MAPS_AIM_SHARE: readonly { from: number; share: number; maps: number }[] =
+  mapsAimShareTable;
+/** Buckets of stars with mods of the table, and the maps a bucket needs to stand alone. */
+export const AIM_SHARE_TABLE = { bucket: 0.5, minMaps: 30 };
 /**
  * How far the player's aim share must be from the maps' median to make one skill the one to
  * polish: half the spread between the maps' quartiles (0.586 and 0.651).
@@ -181,6 +181,43 @@ export function buildProfile(plays: Play[]) {
       top10Stars: top10.length > 0 ? top10.reduce((a, b) => a + b, 0) / top10.length : null,
     },
   };
+}
+
+/**
+ * The table of MAPS_AIM_SHARE from measured maps: their median aim share by 0.5★ of stars with
+ * mods. A bucket with fewer than `minMaps` maps joins the next one up (the last ones, the one
+ * below), and the first starts at 0, so every range has a value.
+ */
+export function aimShareTable(
+  maps: { stars: number; aim: number; speed: number }[],
+  { bucket, minMaps } = AIM_SHARE_TABLE,
+): { from: number; share: number; maps: number }[] {
+  const byBucket = new Map<number, number[]>();
+  for (const { stars, aim, speed } of maps) {
+    if (aim + speed <= 0) continue;
+    const start = Math.floor(stars / bucket) * bucket;
+    byBucket.set(start, [...(byBucket.get(start) ?? []), aim / (aim + speed)]);
+  }
+  const groups: { from: number; shares: number[] }[] = [];
+  let open: { from: number; shares: number[] } | null = null;
+  for (const start of [...byBucket.keys()].sort((a, b) => a - b)) {
+    open ??= { from: start, shares: [] };
+    open.shares.push(...byBucket.get(start)!);
+    if (open.shares.length >= minMaps) {
+      groups.push(open);
+      open = null;
+    }
+  }
+  if (open) {
+    const last = groups.at(-1);
+    if (last) last.shares.push(...open.shares);
+    else groups.push(open);
+  }
+  return groups.map(({ from, shares }, index) => ({
+    from: index === 0 ? 0 : from,
+    share: Math.round(medianOf(shares) * 1000) / 1000,
+    maps: shares.length,
+  }));
 }
 
 /** The maps' median aim share at the middle of a range of stars with mods. */

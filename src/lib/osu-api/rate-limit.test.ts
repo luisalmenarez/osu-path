@@ -18,18 +18,17 @@ function fakeClock() {
 }
 
 describe('createRateLimiter', () => {
-  it('lets a burst up to the limit through, then waits for the window to free a slot', async () => {
+  it('lets a burst up to the limit through, then one more each time one refills', async () => {
     const clock = fakeClock();
     const limiter = createRateLimiter({ limit: 3, windowMs: 60_000, ...clock });
     const times: number[] = [];
     await Promise.all(
       Array.from({ length: 5 }, () => limiter.acquire().then(() => times.push(clock.now()))),
     );
-    expect(times).toEqual([0, 0, 0, 60_000, 60_000]);
-    expect(clock.slept).toEqual([60_000]);
+    expect(times).toEqual([0, 0, 0, 20_000, 40_000]); // 3 a minute: one every 20 s
   });
 
-  it('never lets more than the limit into any window over a long burst', async () => {
+  it('keeps a long burst to the limit per window after the first', async () => {
     const clock = fakeClock();
     const limiter = createRateLimiter({ limit: 60, windowMs: 60_000, ...clock });
     const times: number[] = [];
@@ -37,8 +36,23 @@ describe('createRateLimiter', () => {
       await limiter.acquire();
       times.push(clock.now());
     }
-    for (const start of times) {
-      expect(times.filter((t) => t >= start && t < start + 60_000).length).toBeLessThanOrEqual(60);
-    }
+    expect(times.slice(0, 60).every((time) => time === 0)).toBe(true);
+    expect(times[60]).toBe(1_000);
+    expect(times.at(-1)).toBe(140_000); // 140 more at one a second
+    const fromMinute = times.filter((time) => time >= 60_000 && time < 120_000);
+    expect(fromMinute).toHaveLength(60);
+  });
+
+  it('refills while idle, up to the limit', async () => {
+    const clock = fakeClock();
+    const limiter = createRateLimiter({ limit: 2, windowMs: 1_000, ...clock });
+    await limiter.acquire();
+    await limiter.acquire();
+    await clock.sleep(10_000); // idle: back to 2, not 20
+    await limiter.acquire();
+    await limiter.acquire();
+    const before = clock.slept.length;
+    await limiter.acquire();
+    expect(clock.slept.slice(before)).toEqual([500]);
   });
 });

@@ -10,3 +10,5 @@ next-env.d.ts
 src/lib/osu-api/fixtures/
 # The approved design (README and mockups), exactly as it came.
 docs/design/
+# Attributes measured by the osu! scripts (scripts/attribute-store.ts), written by script.
+scripts/data/

@@ -120,7 +120,7 @@ describe('retry on 429', () => {
 });
 
 describe('pace', () => {
-  it('holds the 61st call of a minute until the first one leaves the window', async () => {
+  it('lets 60 calls through at once and then one a second', async () => {
     let time = 0;
     const waits: number[] = [];
     const fetch = vi.fn(async (url: RequestInfo | URL) =>
@@ -138,10 +138,10 @@ describe('pace', () => {
         time += ms;
       },
     });
-    // The token is the first of the 60; then 59 users go, and the 60th user waits a minute.
-    for (let i = 0; i < 60; i += 1) await client.getUser({ id: 2 });
-    expect(waits).toEqual([60_000]);
-    expect(fetch).toHaveBeenCalledTimes(61);
+    // The token is the first of the 60; then 59 users go, and the next two wait a second each.
+    for (let i = 0; i < 61; i += 1) await client.getUser({ id: 2 });
+    expect(waits).toEqual([1_000, 1_000]);
+    expect(fetch).toHaveBeenCalledTimes(62);
   });
 
   it('keeps no pace for the snapshot, which never reaches osu!', async () => {
