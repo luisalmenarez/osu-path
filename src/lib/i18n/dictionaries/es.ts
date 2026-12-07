@@ -189,18 +189,26 @@ export const es = {
     direct: 'Enlace directo',
     all: (n: number) => `Descargar todos (${n})`,
     allDone: 'Todos descargados',
-    warning:
-      'Tu navegador puede pedir permiso para descargar varios archivos: acéptalo para que sigan bajando.',
-    start: 'Empezar',
-    notNow: 'Ahora no',
+    hintFolder: 'Elige una carpeta, por ejemplo la de Songs de osu!.',
+    hintZip: 'Al terminar se guarda un .zip: descomprímelo y arrastra los .osz a osu!.',
     cancel: 'Cancelar',
-    progress: (current: number, total: number) => `Descargando ${current} de ${total}`,
-    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
-      const done = `${canceled ? 'Cancelado' : 'Listo'}: ${saved} ${saved === 1 ? 'descargado' : 'descargados'}.`;
-      return failed > 0
-        ? `${done} ${failed} no ${failed === 1 ? 'se pudo' : 'se pudieron'}: prueba con el botón de su tarjeta.`
-        : done;
-    },
+    progress: (current: number, total: number, size: string) =>
+      `Bajando ${current} de ${total} · ${size}`,
+    inFolder: ({ saved, canceled }: { saved: number; canceled: boolean }) =>
+      `${canceled ? 'Cancelado' : 'Listo'}: ${saved} ${saved === 1 ? 'mapa guardado' : 'mapas guardados'} en la carpeta.`,
+    fetched: ({ saved, canceled }: { saved: number; canceled: boolean }, size: string) =>
+      `${canceled ? 'Cancelado' : 'Listo'}: ${saved} ${saved === 1 ? 'mapa bajado' : 'mapas bajados'} (${size}).`,
+    saveZip: (n: number) => `Guardar .zip (${n} ${n === 1 ? 'mapa' : 'mapas'})`,
+    saveZipPart: (part: number, parts: number, n: number) =>
+      `Guardar .zip ${part} de ${parts} (${n} ${n === 1 ? 'mapa' : 'mapas'})`,
+    zipSaved: 'guardado',
+    zipName: (list: string, part: number, parts: number) =>
+      `osu!path - ${list}${parts > 1 ? ` (${part} de ${parts})` : ''}.zip`,
+    tooBig: (size: string, parts: number) =>
+      `Son ${size}, más de 500 MB: se guardan en ${parts} .zip para no llenar la memoria del navegador.`,
+    failed: (n: number) =>
+      `${n} ${n === 1 ? 'mapa no se pudo' : 'mapas no se pudieron'} bajar de ningún mirror:`,
+    failedList: 'Mapas que no se pudieron bajar',
     source:
       'Los mapas vienen de mirrors de la comunidad. Con doble clic al .osz se abre en osu!. ¿Prefieres la fuente oficial? La tarjeta abre la página del mapa en osu!, donde lo descargas con tu sesión iniciada.',
     phone: 'En el celular se descargan, pero los .osz se importan en osu! de computador.',

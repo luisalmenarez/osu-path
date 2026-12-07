@@ -89,11 +89,19 @@ comparar), sin red ni credenciales reales. Así corren las pruebas de punta a pu
 
 ### Descargar los mapas de una lista
 
-En la web, cada mapa tiene su botón **Descargar**, y cada lista, **Descargar todos (N)**: tu
-navegador baja los `.osz` uno tras otro, con el progreso a la vista y la opción de cancelar. Con
-doble clic al `.osz` se abre en osu!. El navegador recuerda lo que ya bajaste (lo marca con un
-check y "Descargar todos" lo salta). En el celular también se bajan, pero los `.osz` se importan en
-osu! de computador.
+En la web, cada mapa tiene su botón **Descargar**, y cada lista, **Descargar todos (N)**, que
+pregunta una sola vez dónde guardar:
+
+- **Chrome, Edge u Opera de computador:** eliges una carpeta (por ejemplo la de Songs de osu!) y
+  cada `.osz` se escribe ahí apenas llega.
+- **Safari, Firefox y el celular:** los mapas bajan en segundo plano y al final un clic guarda un
+  solo `.zip` con los `.osz` adentro (en partes si pasa de 500 MB). Descomprímelo y arrastra los
+  `.osz` a osu!.
+
+El progreso queda a la vista ("Bajando 3 de 20 · 45 MB") y se puede cancelar; lo que no baja de
+ningún mirror queda listado con su enlace directo. Con doble clic al `.osz` se abre en osu!. El
+navegador recuerda lo que ya bajaste (lo marca con un check y "Descargar todos" lo salta). En el
+celular también se bajan, pero los `.osz` se importan en osu! de computador.
 
 > **Aviso:** los `.osz` vienen de **mirrors de la comunidad** (osu.direct y, de respaldo,
 > nerinyan), no de osu! ni de osu!path: la descarga va directo del mirror a tu navegador, sin pasar

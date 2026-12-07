@@ -79,7 +79,8 @@ export const pause = (ms: number, signal?: AbortSignal) =>
     signal?.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true });
   });
 
-export type QueueResult = { saved: number; failed: number; canceled: boolean };
+/** How a queue ended; `failed` holds the sets no mirror gave, in order. */
+export type QueueResult = { saved: number; failed: number[]; canceled: boolean };
 
 /**
  * Downloads `setIds` one after another, skipping the ones already downloaded, with a short pause
@@ -105,20 +106,105 @@ export async function runQueue(
   },
 ): Promise<QueueResult> {
   const pending = [...new Set(setIds)].filter((id) => !skip.has(id));
-  const result: QueueResult = { saved: 0, failed: 0, canceled: false };
+  const result: QueueResult = { saved: 0, failed: [], canceled: false };
   for (const [index, setId] of pending.entries()) {
     if (index > 0) await wait(gapMs, signal);
     if (signal.aborted) return { ...result, canceled: true };
     onProgress(index + 1, pending.length);
     try {
       if (await download(setId, signal)) result.saved++;
-      else result.failed++;
+      else result.failed.push(setId);
     } catch {
       if (signal.aborted) return { ...result, canceled: true };
-      result.failed++;
+      result.failed.push(setId);
     }
   }
   return result;
+}
+
+/*
+ * Where "Download all" puts the maps, so the browser asks once and not once per map: a folder the
+ * player picks (Chromium's File System Access API), or else one .zip saved at the end
+ * (docs/decisions.md, osu!path 023).
+ */
+export type SaveMode = 'folder' | 'zip';
+
+type PickFolder = (options: {
+  id: string;
+  mode: 'readwrite';
+  startIn: 'downloads';
+}) => Promise<FileSystemDirectoryHandle>;
+
+export const saveMode = (win: object): SaveMode =>
+  typeof (win as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function'
+    ? 'folder'
+    : 'zip';
+
+/**
+ * Asks for the folder; it must run in the click itself (the picker needs a user gesture). Null
+ * when there is no picker or the browser refuses it (a policy, a frame): the zip way then.
+ */
+export async function pickFolder(
+  win: object,
+): Promise<FileSystemDirectoryHandle | 'canceled' | null> {
+  if (saveMode(win) !== 'folder') return null;
+  try {
+    const pick = (win as { showDirectoryPicker: PickFolder }).showDirectoryPicker;
+    return await pick.call(win, { id: 'osu-path-maps', mode: 'readwrite', startIn: 'downloads' });
+  } catch (error) {
+    return error instanceof DOMException && error.name === 'AbortError' ? 'canceled' : null;
+  }
+}
+
+/** Writes one .osz into the picked folder, replacing a file of the same name. */
+export async function writeToFolder(
+  folder: FileSystemDirectoryHandle,
+  name: string,
+  blob: Blob,
+): Promise<void> {
+  const file = await folder.getFileHandle(name, { create: true });
+  await blob.stream().pipeTo(await file.createWritable());
+}
+
+export type FetchedMap = { setId: number; name: string; blob: Blob };
+
+/** Above this a .zip is split: the browser holds the maps and the .zip in memory at once. */
+export const ZIP_PART_BYTES = 500e6;
+
+/** The maps in parts of `limit` bytes or less, in order; a bigger map gets a part of its own. */
+export function splitBySize<T extends { blob: { size: number } }>(
+  maps: T[],
+  limit = ZIP_PART_BYTES,
+): T[][] {
+  const parts: T[][] = [];
+  let size = 0;
+  for (const map of maps) {
+    const last = parts.at(-1);
+    if (last && size + map.blob.size <= limit) {
+      last.push(map);
+      size += map.blob.size;
+    } else {
+      parts.push([map]);
+      size = map.blob.size;
+    }
+  }
+  return parts;
+}
+
+/** One .zip with the .osz files stored as they are: they're zips already, nothing to gain. */
+export async function buildZip(maps: { name: string; blob: Blob }[]): Promise<Blob> {
+  const { Zip, ZipPassThrough } = await import('fflate'); // only when saving, not in the page
+  const chunks: Uint8Array[] = [];
+  const errors: Error[] = [];
+  const zip = new Zip((error, chunk) => (error ? errors.push(error) : chunks.push(chunk)));
+  for (const map of maps) {
+    const entry = new ZipPassThrough(map.name);
+    zip.add(entry);
+    entry.push(new Uint8Array(await map.blob.arrayBuffer()), true);
+  }
+  zip.end();
+  if (errors[0]) throw errors[0];
+  return new Blob(chunks as BlobPart[], { type: 'application/zip' });
 }
 
 /*

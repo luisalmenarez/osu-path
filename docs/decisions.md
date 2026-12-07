@@ -10,6 +10,48 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 023 · "Descargar todos" pregunta una sola vez: carpeta en Chromium, un .zip en los demás; reemplaza en parte a 020 (dic 2026)
+
+**Contexto.** "Descargar todos" (osu!path 020) guardaba cada `.osz` con un link `blob:`. Con el
+navegador configurado para preguntar dónde guardar, una lista de 20 mapas abría 20 diálogos.
+
+**Decisión.**
+
+- **El camino depende del navegador** (`saveMode` y `pickFolder` en `download.ts`):
+  - **Carpeta**, si existe `showDirectoryPicker` (Chrome, Edge y Opera de computador). El
+    selector se abre en el mismo clic, antes de cualquier `await`, por el requisito de gesto del
+    usuario; empieza en Descargas y recuerda la última carpeta (`id: 'osu-path-maps'`). Cada
+    `.osz` se escribe con `createWritable` apenas llega: en memoria vive un mapa a la vez. Un
+    archivo con el mismo nombre se reemplaza.
+  - **.zip**, en los demás (Safari, Firefox, Chrome de Android) y si el navegador niega el
+    selector (una política o un marco). Los mapas bajan en segundo plano y al terminar sale
+    "Guardar .zip (N mapas)": ese clic guarda uno solo. Los `.osz` van guardados tal cual
+    (`ZipPassThrough` de fflate, método 0): ya son zip.
+  - Si la persona cancela el selector, no empieza nada.
+- **Más de 500 MB** (`ZIP_PART_BYTES`): el navegador tiene los mapas y el `.zip` en memoria a la
+  vez, así que se avisa y se ofrecen partes de hasta 500 MB, en orden, cada una con su botón ("Guardar
+  .zip 1 de 2 (12 mapas)"). Un mapa más grande que el límite va en su propia parte.
+- **Progreso:** "Bajando 3 de 20 · 45 MB", con el tamaño de lo bajado hasta el mapa anterior
+  (`f.megabytes`, MB de 10⁶ bytes). Cancelar sigue igual; en el camino del .zip, lo bajado antes
+  de cancelar se puede guardar igual.
+- **Los que fallan** en todos los mirrors se listan al final con su enlace directo a osu.direct.
+- **Lo descargado:** en carpeta, cada mapa se marca al escribirse; con .zip, al guardar su parte.
+  "Descargar todos" sigue saltando lo ya descargado.
+- **Sale el aviso** de que el navegador puede pedir permiso para varios archivos: ya no hay
+  varias descargas. En su lugar, junto al botón: "Elige una carpeta, por ejemplo la de Songs de
+  osu!." o "Al terminar se guarda un .zip: descomprímelo y arrastra los .osz a osu!.", según el
+  camino, después de hidratar (el servidor no sabe cuál toca).
+- **El botón de cada tarjeta no cambia:** un archivo, una pregunta.
+- **Dependencia nueva: fflate 0.8.3.** MIT, sin dependencias ni scripts de instalación, ~178
+  millones de descargas por semana. La 0.8.4 salió el 7 de diciembre y no cumple los 7 días de
+  `minimumReleaseAge`. Se carga con `import()` solo al guardar el `.zip`.
+
+**Consecuencia.** Una lista entera pide una sola decisión en cualquier navegador. Con .zip, la
+memoria crece con la lista (unos 10 a 30 MB por set) hasta guardar, y cambiar de pestaña o de
+página pierde lo bajado sin guardar. Si la persona elige la carpeta Songs, osu! (stable) importa
+los `.osz` al abrirse o con F5; osu!lazer los importa arrastrándolos. Si Safari o Firefox suman
+`showDirectoryPicker`, toman el camino de la carpeta sin cambiar nada.
+
 ## osu!path 022 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
 
 **Contexto.** La meta por defecto de la página de cercanos era la siguiente cifra redonda (osu!path

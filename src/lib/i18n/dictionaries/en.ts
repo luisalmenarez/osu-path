@@ -192,18 +192,26 @@ export const en: Dictionary = {
     direct: 'Direct link',
     all: (n: number) => `Download all (${n})`,
     allDone: 'All downloaded',
-    warning:
-      'Your browser may ask to allow downloading several files: allow it so they keep coming.',
-    start: 'Start',
-    notNow: 'Not now',
+    hintFolder: "Pick a folder, for example osu!'s Songs folder.",
+    hintZip: 'A .zip is saved at the end: unzip it and drag the .osz files into osu!.',
     cancel: 'Cancel',
-    progress: (current: number, total: number) => `Downloading ${current} of ${total}`,
-    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
-      const done = `${canceled ? 'Canceled' : 'Done'}: ${saved} downloaded.`;
-      return failed > 0
-        ? `${done} ${failed} couldn't be downloaded: try the button on its card.`
-        : done;
-    },
+    progress: (current: number, total: number, size: string) =>
+      `Downloading ${current} of ${total} · ${size}`,
+    inFolder: ({ saved, canceled }: { saved: number; canceled: boolean }) =>
+      `${canceled ? 'Canceled' : 'Done'}: ${saved} ${saved === 1 ? 'map' : 'maps'} saved in the folder.`,
+    fetched: ({ saved, canceled }: { saved: number; canceled: boolean }, size: string) =>
+      `${canceled ? 'Canceled' : 'Done'}: ${saved} ${saved === 1 ? 'map' : 'maps'} downloaded (${size}).`,
+    saveZip: (n: number) => `Save .zip (${n} ${n === 1 ? 'map' : 'maps'})`,
+    saveZipPart: (part: number, parts: number, n: number) =>
+      `Save .zip ${part} of ${parts} (${n} ${n === 1 ? 'map' : 'maps'})`,
+    zipSaved: 'saved',
+    zipName: (list: string, part: number, parts: number) =>
+      `osu!path - ${list}${parts > 1 ? ` (${part} of ${parts})` : ''}.zip`,
+    tooBig: (size: string, parts: number) =>
+      `That's ${size}, over 500 MB: it's saved in ${parts} .zip files so the browser doesn't run out of memory.`,
+    failed: (n: number) =>
+      `${n} ${n === 1 ? "map couldn't" : "maps couldn't"} be downloaded from any mirror:`,
+    failedList: "Maps that couldn't be downloaded",
     source:
       "The maps come from community mirrors. Double-click the .osz and it opens in osu!. Rather use the official source? The card opens the map's page on osu!, where you download it signed in.",
     phone: 'On a phone they download, but .osz files are imported in osu! on a computer.',
