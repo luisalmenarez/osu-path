@@ -151,7 +151,26 @@
     llamada como mucho, con caché de un día.
   - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
     estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
-- **Comparación con frases neutras** (ADR osu!path 020): las diferencias, la lista de mapas y la
+- **Descarga desde el navegador** (ADR osu!path 020):
+  - **Descargar** en cada tarjeta y **Descargar todos (N)** en cada lista, con aviso de permiso,
+    progreso ("3 de 12") y cancelar. Directo de osu.direct (nerinyan de respaldo), validando "PK";
+    si fallan, enlace directo.
+  - Lo descargado queda con check (localStorage) y "Descargar todos" lo salta.
+  - El comando queda en "¿Usas la terminal?", debajo de la lista.
+  - Insignias de rango rellenas con su color (token `grade-ink`).
+- **Catálogo de mapas** (ADR osu!path 021):
+  - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
+    set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
+    los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a
+    osu!; sin base, el sitio sigue igual.
+  - Semilla de 566 mapas (532 dificultades de 467 sets) y 267 tops como migración, generada con
+    `bun run catalog:seed`.
+- **Meta realista** (ADR osu!path 022): la página de cercanos abre con el mejor puesto que el
+  jugador alcanza con 3 plays como su mejor (hasta 3 páginas más del ranking, caché de un día).
+  - Los botones Top 500/250/100/50 se quedan; si las 3 plays no pasan a nadie, la meta es la
+    siguiente cifra redonda.
+  - "Para llegar" no muestra una play de más del doble de la mejor: cuenta plays como la mejor.
+- **Comparación con frases neutras** (ADR osu!path 023): las diferencias, la lista de mapas y la
   imagen Open Graph nombran a los dos jugadores en vez de hablarle al primero ("AlmeisZ juega 32
   BPM más lento que SCT_WyZN"). "Compararme con…" del perfil no cambia.
 

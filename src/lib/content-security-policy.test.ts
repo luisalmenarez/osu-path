@@ -35,13 +35,17 @@ describe('contentSecurityPolicy', () => {
   });
 
   it("opens connect-src to Sentry's origin only while Sentry is on", () => {
-    expect(directive(contentSecurityPolicy(BASE), 'connect-src')).toBe("connect-src 'self'");
+    const mirrors =
+      'https://osu.direct https://storage.osu.direct https://api.nerinyan.moe https://dl.nerinyan.moe';
+    expect(directive(contentSecurityPolicy(BASE), 'connect-src')).toBe(
+      `connect-src 'self' ${mirrors}`,
+    );
     const withSentry = contentSecurityPolicy({
       ...BASE,
       sentryOrigin: 'https://o1.ingest.sentry.io',
     });
     expect(directive(withSentry, 'connect-src')).toBe(
-      "connect-src 'self' https://o1.ingest.sentry.io",
+      `connect-src 'self' ${mirrors} https://o1.ingest.sentry.io`,
     );
   });
 });

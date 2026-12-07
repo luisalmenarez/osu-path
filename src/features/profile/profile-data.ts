@@ -3,6 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 
 import { logger } from '@/lib/logger';
+import { keepInCatalog } from '@/lib/map-catalog';
 import { isUnavailable } from '@/lib/osu-api/api';
 import { osu } from '@/lib/osu-api/server';
 
@@ -14,7 +15,11 @@ import { loadProfile } from './load-profile';
  */
 export const getPlayerProfile = cache(async (query: string) => {
   try {
-    return await loadProfile(osu, query);
+    const result = await loadProfile(osu, query);
+    if (result.status !== 'ok') return result;
+    const { measured, ...profile } = result;
+    keepInCatalog(measured);
+    return profile;
   } catch (error) {
     if (!isUnavailable(error)) throw error;
     logger.warn({ errorName: error.name }, 'osu! API unavailable');

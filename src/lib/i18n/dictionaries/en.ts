@@ -185,6 +185,32 @@ export const en: Dictionary = {
       }
     },
   },
+  download: {
+    one: 'Download',
+    busy: 'Downloading…',
+    done: 'Downloaded',
+    direct: 'Direct link',
+    all: (n: number) => `Download all (${n})`,
+    allDone: 'All downloaded',
+    warning:
+      'Your browser may ask to allow downloading several files: allow it so they keep coming.',
+    start: 'Start',
+    notNow: 'Not now',
+    cancel: 'Cancel',
+    progress: (current: number, total: number) => `Downloading ${current} of ${total}`,
+    finished({ saved, failed, canceled }: { saved: number; failed: number; canceled: boolean }) {
+      const done = `${canceled ? 'Canceled' : 'Done'}: ${saved} downloaded.`;
+      return failed > 0
+        ? `${done} ${failed} couldn't be downloaded: try the button on its card.`
+        : done;
+    },
+    source:
+      "The maps come from community mirrors. Double-click the .osz and it opens in osu!. Rather use the official source? The card opens the map's page on osu!, where you download it signed in.",
+    phone: 'On a phone they download, but .osz files are imported in osu! on a computer.',
+    terminal: 'Using the terminal?',
+    terminalText:
+      "The repo's script downloads the whole list and keeps its own log in .descargados.txt.",
+  },
   ladder: {
     link: 'Nearby players and goal',
     title: (name: string) => `${name} · Nearby and goal`,
@@ -194,7 +220,15 @@ export const en: Dictionary = {
     place: (country: string) => `Your place in ${country}`,
     loading: "Reading your country's ranking…",
     goal: 'Your goal',
-    goalName: (rank: number, f: Format) => (rank === 1 ? 'Country #1' : `Top ${f.integer(rank)}`),
+    goalName: (rank: number, round: boolean, f: Format) =>
+      rank === 1 ? 'Country #1' : round ? `Top ${f.integer(rank)}` : `Rank ${f.rank(rank)}`,
+    realistic: 'Realistic goal',
+    realisticNote: (pp: string) => `As far as 3 plays like your best (${pp}) take you.`,
+    realisticFallback:
+      "3 plays like your best don't pass anyone yet: this is your next round rank.",
+    likeBest: (pp: string) => `With plays like your best (${pp})`,
+    about: (n: string) => `about ${n}`,
+    tooMany: 'not enough',
     missing: 'You need',
     goalAt: (rank: string, pp: string) => `Rank ${rank} has ${pp} today.`,
     progress: (share: string) => `You're at ${share} of the goal's pp`,

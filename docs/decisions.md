@@ -10,7 +10,7 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 020 · La comparación habla con los nombres de los dos jugadores; reemplaza en parte a 018 (dic 2026)
+## osu!path 023 · La comparación habla con los nombres de los dos jugadores; reemplaza en parte a 018 (dic 2026)
 
 **Contexto.** La comparación (osu!path 018) le hablaba al primer jugador en segunda persona ("Tu
 speed pesa 3 puntos menos", "Mapas de [b] que tú no has jugado"). Pero el link se comparte: quien lo
@@ -32,6 +32,149 @@ suyas.
 
 **Consecuencia.** El link se lee igual sin importar quién lo abra. Las frases son más largas; en el
 celular parten en dos o tres líneas, sin desbordes.
+
+## osu!path 022 · Meta realista por defecto y "Para llegar" sin plays fuera de alcance; reemplaza en parte a 019 (dic 2026)
+
+**Contexto.** La meta por defecto de la página de cercanos era la siguiente cifra redonda (osu!path
+019). Para AlmeisZ (#969 en Colombia, mejor play de 185 pp) era el top 500: le faltaban 1.126 pp y
+"Para llegar" pedía una play de 1.263 pp, un número que no le sirve a nadie.
+
+**Decisión.**
+
+- **Meta realista por defecto:** el mejor puesto del país que el jugador alcanzaría con 3 plays
+  del pp de su mejor play (su pp total más lo que esas 3 suman con la ponderación de osu!). Es un
+  botón más, "Meta realista" / "Realistic goal", seleccionado cuando la URL no trae `?meta=`; los
+  botones de las cifras redondas (las 4 más cercanas por encima) se quedan.
+- **Encontrar ese puesto** pide leer el ranking del país, que solo se pagina de a 50. Se parte de
+  la página de los cercanos (ya en caché) y se leen **hasta 3 páginas más**: entre dos puestos
+  conocidos se interpola, y por encima de todos se extrapola con su pendiente
+  (`nextRankingPage`). La meta es el mejor puesto conocido cuyo pp supera ese total, así que
+  siempre se tiene su pp exacto y las 3 plays alcanzan. Cada página se guarda un día y la
+  comparten todos los jugadores del país. Para AlmeisZ bastó 1 página (la 18): meta #890.
+- **Si esas 3 plays no pasan a nadie**, la meta es la siguiente cifra redonda por encima
+  (`defaultGoal`), con una línea que lo explica.
+- **"Para llegar":** si la play que pide la meta vale más del doble de la mejor del jugador, no se
+  muestra. En su lugar: "Con plays como tu mejor (185 pp), unas N". La de tres plays sigue la
+  misma regla, y si las dos se reemplazan queda una sola tarjeta. Si ni con 100 plays así alcanza
+  (los pesos se desvanecen), dice "no alcanzan". El simulador quita el atajo "La de la meta" en
+  ese caso.
+- Un puesto que no es cifra redonda se titula "Puesto #892" / "Rank #892", no "Top 892".
+- El radar de 3 ejes se queda como está.
+
+**Consecuencia.**
+
+- La página abre con una meta que el jugador puede alcanzar. Cuesta entre 0 y 3 llamadas más que
+  antes, una sola vez al día por país y página.
+- `bun run osu:snapshot` graba las páginas que lee la meta realista y la de la siguiente cifra
+  redonda.
+
+## osu!path 021 · Catálogo de mapas en Postgres, que crece con el uso (dic 2026)
+
+**Contexto.** Para recorrer mapas sin buscar a un jugador hace falta un catálogo que se pueda
+filtrar (estrellas con mods, BPM, duración, mods, aim y speed) y ordenar (por tops, estrellas o
+pp). El sitio ya mide esos datos: cada perfil pide los atributos de sus 10 mejores plays y cada
+lista los de hasta 41 candidatos, pero los deja en la caché de Next (30 días, osu!path 013), que
+solo se lee por argumentos y no se puede consultar por filtros.
+
+**Decisión.**
+
+- **Postgres, el de Supabase que ya está** (osu!path 016): la plantilla ya sabe migrarlo en el
+  build de Vercel, con RLS y el pooler. Se descartaron:
+  - Un JSON en el repo: no crece con el uso y cada mapa nuevo pediría un PR.
+  - La caché de Next o un KV del Marketplace: no se pueden filtrar ni ordenar por columnas.
+  - Un buscador externo: otro servicio y otra cuenta para unos miles de filas.
+- **Dos tablas**, con RLS y sin políticas (solo el servidor las lee):
+  - `catalog_maps`: un mapa por combinación de mods canónica (`""`, `DT`, `DTHD`…; NC cuenta como
+    DT y CL, SD, PF, NF y TD no cuentan, como en las listas). Set, dificultad, título, artista,
+    mapper, estrellas, aim y speed con esos mods, y BPM y duración efectivos (DT × 1,5; HT sin
+    ajustar, como el perfil).
+  - `catalog_tops`: qué jugador lo tiene en su top y con qué pp (su nombre público de osu!, que el
+    sitio ya muestra).
+  - `catalog_maps.tops` y `catalog_maps.pp` (la mediana) resumen `catalog_tops`, para filtrar y
+    ordenar sin agregar en cada lectura.
+- **Crece solo, sin llamadas extra** (`src/lib/map-catalog.ts`):
+  - El perfil guarda sus plays con atributos, con el jugador como top. Las listas guardan los
+    candidatos medidos y cada top cercano que los tiene. Un jugador cuenta una vez por mapa y
+    mods, con su mejor pp.
+  - Se escribe con `after()`, después de la respuesta: la página no lo espera. Es una escritura
+    idempotente, como la del limitador, y no cambia lo que la página muestra (regla 13).
+  - Una transacción con timeout de 10 s y tres sentencias con `unnest` (mapas, tops y el resumen),
+    en el mismo orden siempre para que dos visitas no se bloqueen.
+  - Sin `DATABASE_URL`, o si la base falla, no se guarda nada y queda un aviso en el log; la página
+    es la misma.
+  - El mapper sale de `beatmapset.creator`, opcional en el esquema porque los snapshots del modo
+    mock no lo traen. Un upsert sin mapper no borra el que ya estaba.
+- **Semilla como migración** (`seed_map_catalog`), para que toda base que migra la tenga, la de
+  Vercel incluida:
+  - La genera `bun run catalog:seed` desde `scripts/data/map-attributes.json`, con los metadatos
+    de `/beatmaps` de osu! (50 por llamada, 12 llamadas) y los tops del snapshot del modo mock.
+  - **566 mapas** (532 dificultades de 467 sets) y 267 tops. Las filas se insertan sin pisar lo que el sitio haya
+    medido antes (`ON CONFLICT DO NOTHING`).
+
+**Consecuencia.**
+
+- El catálogo crece con cada perfil que alguien abre; las páginas `/mapas` lo leen.
+- Cada visita a un perfil escribe unas 50 filas después de responder, aunque los atributos
+  vengan de la caché: el upsert no cambia nada si el mapa ya estaba igual.
+- Un mapa que sale del top de un jugador sigue contando en `catalog_tops` hasta que se limpie.
+  Si llega a pesar, se borran los tops viejos por `updated_at`.
+- Si la base no responde, el catálogo deja de crecer y el sitio sigue.
+
+## osu!path 020 · Descarga de mapas desde el navegador, directo de los mirrors; el comando pasa a segundo plano (dic 2026)
+
+**Contexto.** Bajar los mapas recomendados pedía la terminal (`bun run maps:download`, osu!path
+007), y la mayoría de los jugadores no la usa. La descarga no puede pasar por nuestro servidor: por
+el ancho de banda, porque los mirrors bloquean por IP (una función de Vercel comparte IP con
+muchas) y para no redistribuir mapas.
+
+**Decisión.**
+
+- **El navegador del jugador baja los `.osz` directo de los mirrors.** Botón **Descargar** en
+  cada tarjeta (sobre la portada, al lado del link, no adentro: un botón no puede vivir en un
+  link) y **Descargar todos (N)** arriba de cada lista.
+- **Qué mirrors permiten leer la descarga desde el navegador (CORS),** probado el 7 de diciembre
+  de 2026 con `Origin: https://osu-path.vercel.app` y con `http://localhost:3000`:
+
+  | Mirror                                | CORS                                                        | Resultado                                                                                                                             |
+  | ------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+  | osu.direct (`/api/d/<set>`)           | Refleja el origen, también en el 302 a `storage.osu.direct` | El zip llega y empieza por "PK". **Principal.**                                                                                       |
+  | nerinyan (`api.nerinyan.moe/d/<set>`) | `*`, también en el 302 a `dl.nerinyan.moe`                  | Respondía 404 a todos los sets probados. Queda de respaldo.                                                                           |
+  | beatconnect (`/b/<set>`)              | Fijo en otro origen (`collections.osustuff.ri.mk`)          | El navegador lo bloquea. Fuera.                                                                                                       |
+  | catboy.best (`/d/<set>`)              | No se pudo medir                                            | Claro Colombia lo bloquea: su DNS devuelve un certificado de `escudo-claro.claro.com.co`. Fuera de la web; el script lo sigue usando. |
+
+- **Cómo se baja:** `fetch` a osu.direct y, si falla, a nerinyan, cada uno con un tope de 2
+  minutos. El archivo solo vale si empieza por "PK"; se guarda desde memoria con un link `blob:`
+  y el nombre `<set> <título>.osz`. Si ningún mirror da un zip, el botón pasa a **Enlace directo**
+  a osu.direct, que el jugador abre con su clic.
+- **CSP:** `connect-src` suma solo `https://osu.direct`, `https://storage.osu.direct`,
+  `https://api.nerinyan.moe` y `https://dl.nerinyan.moe`. Una prueba unitaria revisa que todo
+  mirror de `download.ts` esté en la política.
+- **"Descargar todos":**
+  - Baja los mapas de la pestaña activa que faltan, uno tras otro, con 1 s entre cada uno, y
+    muestra "Descargando 3 de 12".
+  - Antes de empezar avisa que el navegador puede pedir permiso para descargar varios archivos.
+  - Se puede cancelar; cambiar de pestaña o de página también la cancela.
+  - Un mapa que falla no la detiene: al final dice cuántos no se pudieron y se reintentan con el
+    botón de su tarjeta.
+  - N cuenta solo los que faltan; con todos bajados el botón dice "Todos descargados".
+- **Lo descargado se recuerda en el navegador:** `localStorage` (`osu-path:downloaded`, con
+  try/catch; sin almacenamiento, dura la visita), con un check en la tarjeta y sincronizado entre
+  pestañas. No reemplaza el registro `.descargados.txt` del script: cada uno conoce solo sus
+  descargas.
+- **El comando pasa a un desplegable** debajo de la lista: "¿Usas la terminal?" / "Using the
+  terminal?", con "Copiar comando". El flujo crítico (c) de osu!path 001 lo abre primero.
+- **Texto junto a los botones:** los mapas vienen de mirrors de la comunidad, el `.osz` se abre en
+  osu! con doble clic, y la tarjeta abre la página oficial del mapa para bajarlo con sesión. Por
+  debajo de `sm` suma que los `.osz` se importan en osu! de computador.
+- **Insignias de rango rellenas** (de paso): fondo del color del rango y letras en el token nuevo
+  `grade-ink` (blanco en claro, `#140F1F` en oscuro); todos los pares dan 5,8:1 o más.
+
+**Consecuencia.** Bajar un mapa no necesita la terminal ni pasa por nuestro servidor. Medido con
+la API real: un set de 13 MB llegó en 3,7 s; un primer intento a un set en frío tardó más de 2
+minutos, de ahí el tope por mirror. Cada `.osz` se arma en memoria antes de guardarse (decenas de
+MB por set). Si osu.direct cambia su CORS o cierra, la web cae al respaldo y al enlace directo; la
+lista se cambia en `download.ts` y en el CSP. El aviso del celular depende del ancho, no del
+dispositivo.
 
 ## osu!path 019 · Jugadores cercanos y meta en `/u/[usuario]/cercanos`, con la caché de "Robar pp" y una página más del ranking (dic 2026)
 
