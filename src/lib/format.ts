@@ -6,7 +6,7 @@ export const decimal = new Intl.NumberFormat('es-CO', {
 });
 
 /** No-break space: a number and its unit never split at the end of a line. */
-export const NBSP = ' ';
+export const NBSP = '\u00a0';
 
 /** "61 %": points from 0 to 100, whole unless another format is given. */
 export const formatPercent = (points: number, format: Intl.NumberFormat = integer) =>
@@ -21,6 +21,21 @@ export const formatBpm = (value: number) => `${integer.format(value)}${NBSP}BPM`
 /** "4,78★": the star goes right after the number, where a line can't break. */
 export const formatStars = (value: number, format: Intl.NumberFormat = decimal) =>
   `${format.format(value)}★`;
+
+/** "#971", or a dash without a rank. */
+export const formatRank = (value: number | null | undefined) =>
+  value == null ? '—' : `#${integer.format(value)}`;
+
+const regions = new Intl.DisplayNames(['es-CO'], { type: 'region' });
+
+/** The country's name in es-CO ("CO" → "Colombia"), or the code if it has none. */
+export function countryName(code: string): string {
+  try {
+    return regions.of(code) ?? code;
+  } catch {
+    return code; // not a region code at all
+  }
+}
 
 /** m:ss, rounded to the second first, so 59.6 s is 1:00 and never 0:60. */
 export function duration(seconds: number): string {

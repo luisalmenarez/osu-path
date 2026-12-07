@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 
 import { SITE } from '@/config/site';
 import { NONCE_HEADER } from '@/lib/content-security-policy';
+import { env } from '@/lib/env';
 import { cn } from '@/lib/utils';
 
 // Fredoka for titles and figures, Nunito for text (docs/design/README.md).
@@ -24,6 +25,8 @@ const sans = Nunito({
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
+  // The base of the absolute URLs that link previews need (the Open Graph image).
+  metadataBase: new URL(env.BETTER_AUTH_URL),
   title: { default: SITE.name, template: `%s · ${SITE.name}` },
   description: SITE.description,
 };

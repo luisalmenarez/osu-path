@@ -45,6 +45,15 @@
   - `bun scripts/capture-design.ts` toma las 8 capturas y recorre la página antes, porque las
     portadas cargan diferido.
 
+- **PR 7 · carta del jugador como imagen.**
+  - `/u/[usuario]/carta.png` (1080 × 1350) con next/og, como el mockup.
+  - "Descargar mi carta" en la carta del jugador. "Compartir" manda la imagen en el celular si el
+    navegador puede compartir archivos.
+  - Imagen Open Graph de 1200 × 630 con la carta a lo ancho, y título y descripción con el nombre y
+    el estilo.
+  - Fuentes TTF con su OFL en el repo y radar compartido entre la página y la carta.
+  - ADR osu!path 010.
+
 ## Mantenimiento
 
 - **Next.js 16.4.3 → 16.4.6** (y `eslint-config-next`): cierra los siete avisos moderados que
@@ -62,7 +71,6 @@
 
 ## Sigue
 
-- **Carta para compartir** (`docs/design/mockups/carta.html`) y "Descargar mi carta".
 - **Inglés** y el selector ES/EN.
 
 ## Pendiente antes de abrir el repo

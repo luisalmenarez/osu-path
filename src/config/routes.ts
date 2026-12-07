@@ -18,3 +18,6 @@ export const PUBLIC_PATHS: readonly string[] = [
 
 /** A player's profile page. */
 export const playerPath = (query: string) => `${ROUTES.player}/${encodeURIComponent(query)}`;
+
+/** A player's card as a PNG, next to their page. */
+export const playerCardPath = (query: string) => `${playerPath(query)}/carta.png`;

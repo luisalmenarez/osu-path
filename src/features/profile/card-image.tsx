@@ -1,0 +1,94 @@
+import 'server-only';
+
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { ImageResponse } from 'next/og';
+
+import {
+  BANNER_SIZE,
+  PlayerCardBanner,
+  SiteBanner,
+} from '@/features/profile/components/card/PlayerCardBanner';
+import { CARD_SIZE, PlayerCardImage } from '@/features/profile/components/card/PlayerCardImage';
+import { env } from '@/lib/env';
+
+import { cardContent, imageType, siteAddress } from './card-content';
+import type { getPlayerProfile } from './profile-data';
+
+/*
+ * The player's card as a PNG, drawn on the server with next/og (docs/decisions.md, osu!path 010).
+ * The fonts and the grain are read once, when the module loads, from the repo.
+ */
+const ASSETS = join(process.cwd(), 'src/features/profile/card');
+const asset = (name: string) => readFile(join(ASSETS, name));
+const [fredokaSemiBold, fredokaBold, nunitoBold, nunitoExtraBold, grainPng] = await Promise.all([
+  asset('fonts/Fredoka-SemiBold.ttf'),
+  asset('fonts/Fredoka-Bold.ttf'),
+  asset('fonts/Nunito-Bold.ttf'),
+  asset('fonts/Nunito-ExtraBold.ttf'),
+  asset('grain.png'),
+]);
+const FONTS = [
+  { name: 'Fredoka', data: fredokaSemiBold, weight: 600 as const, style: 'normal' as const },
+  { name: 'Fredoka', data: fredokaBold, weight: 700 as const, style: 'normal' as const },
+  { name: 'Nunito', data: nunitoBold, weight: 700 as const, style: 'normal' as const },
+  { name: 'Nunito', data: nunitoExtraBold, weight: 800 as const, style: 'normal' as const },
+];
+const GRAIN = `data:image/png;base64,${grainPng.toString('base64')}`;
+const SITE = siteAddress(env.BETTER_AUTH_URL);
+
+const AVATAR_ORIGIN = 'https://a.ppy.sh';
+const AVATAR_MAX_BYTES = 2_000_000;
+
+/**
+ * The osu! avatar as a data URL, so a failure is ours to handle: null (the initial) if it isn't
+ * from a.ppy.sh, doesn't load in 3 s, is too big or isn't a PNG or a JPEG. Kept a day.
+ */
+async function avatarDataUrl(url: string): Promise<string | null> {
+  if (!URL.canParse(url) || new URL(url).origin !== AVATAR_ORIGIN) return null;
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(3_000),
+      next: { revalidate: 86_400 },
+    });
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const type = imageType(bytes);
+    if (!type || bytes.length > AVATAR_MAX_BYTES) return null;
+    return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+  } catch {
+    return null; // timeout or network: the initial
+  }
+}
+
+type Ok = Extract<Awaited<ReturnType<typeof getPlayerProfile>>, { status: 'ok' }>;
+
+/** The card (1080 × 1350) or its Open Graph banner (1200 × 630) of a player with a profile. */
+export async function renderPlayerCard(
+  variant: 'card' | 'banner',
+  { player, profile }: Pick<Ok, 'player' | 'profile'>,
+  headers?: Record<string, string>,
+) {
+  const props = {
+    content: cardContent(player, profile),
+    avatar: await avatarDataUrl(player.avatarUrl),
+    grain: GRAIN,
+    site: SITE,
+  };
+  return variant === 'card'
+    ? new ImageResponse(<PlayerCardImage {...props} />, { ...CARD_SIZE, fonts: FONTS, headers })
+    : new ImageResponse(<PlayerCardBanner {...props} />, {
+        ...BANNER_SIZE,
+        fonts: FONTS,
+        headers,
+      });
+}
+
+/** The Open Graph banner of a page without a card: no such player, or osu! didn't answer. */
+export function renderSiteBanner() {
+  return new ImageResponse(<SiteBanner grain={GRAIN} site={SITE} />, {
+    ...BANNER_SIZE,
+    fonts: FONTS,
+  });
+}

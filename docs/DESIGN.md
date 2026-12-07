@@ -27,6 +27,8 @@ radius: '24px los tiles, 28px la carta del jugador, 18px las cifras, 999px los p
   cual llegaron y Prettier no los toca.
 - `src/app/globals.css`: los tokens, con su valor claro y oscuro, y las utilidades `tile`,
   `gradient-border`, `glass`, `text-gradient`, `bg-brand` y `bg-brand-bar`.
+- La carta como imagen (`/u/[usuario]/carta.png` y la Open Graph) usa los tokens del tema oscuro
+  copiados en `src/features/profile/card/palette.ts`, que una prueba mantiene iguales.
 - `docs/design/capturas/`: capturas locales de comparación (fuera de git), con
   `bun scripts/capture-design.ts`.
 

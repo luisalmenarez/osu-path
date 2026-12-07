@@ -126,8 +126,9 @@ se puede confirmar, no se publica.
 5. Ningún secreto, token ni dato personal aparece en el código, en los logs ni en los mensajes de
    error. El cliente recibe un mensaje útil, nunca un error interno ni una traza.
 6. Todo endpoint vive en la app de Hono (`src/api/app.ts`), declarado con `createRoute()` en un
-   router de `newRouter()`; el único Route Handler es `src/app/api/[[...route]]/route.ts`. Los
-   errores salen como Problem Details (RFC 9457) con el `requestId`, desde `app.onError`: un
+   router de `newRouter()`; el único Route Handler es `src/app/api/[[...route]]/route.ts`, salvo
+   los archivos de una página, como la carta en PNG y su imagen Open Graph (`docs/decisions.md`,
+   osu!path 010). Los errores salen como Problem Details (RFC 9457) con el `requestId`, desde `app.onError`: un
    handler lanza un `AppError`, nunca arma una respuesta de error a mano.
    Las descripciones y ejemplos del documento OpenAPI (`/api/openapi.json`) van con `.meta()` de
    Zod en el mismo esquema que valida, y cada error documentado usa `problem()`

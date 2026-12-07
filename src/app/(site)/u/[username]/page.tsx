@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
@@ -7,6 +8,23 @@ import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerParamSchema } from '@/features/profile/schema';
 import { MapLists, MapListsSkeleton } from '@/features/recommendations/components/MapLists';
 import { listsInput } from '@/features/recommendations/load-lists';
+import { formatPp } from '@/lib/format';
+
+/** The title and description the link shows when it is shared; the image is opengraph-image.tsx. */
+export async function generateMetadata({ params }: PageProps<'/u/[username]'>): Promise<Metadata> {
+  const query = playerParamSchema.safeParse((await params).username);
+  const result = query.success ? await getPlayerProfile(query.data) : null;
+  if (result?.status !== 'ok') return { title: 'Jugador' };
+  const { player, profile } = result;
+  const title = `${player.username} · ${profile.style.label}`;
+  const description = `${profile.style.label} con ${formatPp(player.pp)}. Su carta y los mapas para su estilo, para pulir y para robar pp en osu!path.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { card: 'summary_large_image' },
+  };
+}
 
 export default async function PlayerPage({ params }: PageProps<'/u/[username]'>) {
   const query = playerParamSchema.safeParse((await params).username);
