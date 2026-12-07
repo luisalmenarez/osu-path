@@ -194,6 +194,11 @@
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
+- **Sitio liviano en Brave** (ADR osu!path 028): solo el encabezado se desenfoca (sin el
+  `saturate` que hacía un destello rosado al pasar la pestaña activa debajo), las luces y el grano
+  son el fondo del `body`, y los glows de hover se pintan una vez. En /u/AlmeisZ con Brave, el
+  scroll sube de 66 a 113 fps y el peor cuadro baja de 408 a 55 ms. `?fx=` apaga efectos sueltos
+  para depurar (`docs/DESIGN.md`).
 - **"Descargar todos" sin un diálogo por mapa** (ADR osu!path 025):
   - Chromium pide la carpeta una vez y escribe cada `.osz` apenas llega; los demás bajan en
     segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).

@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 
 import { SITE } from '@/config/site';
 import { NONCE_HEADER } from '@/lib/content-security-policy';
+import { FX_SCRIPT } from '@/lib/debug-fx';
 import { env } from '@/lib/env';
 import { LANGUAGE_TAG } from '@/lib/i18n/locales';
 import { requestLocale } from '@/lib/i18n/request';
@@ -48,6 +49,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       suppressHydrationWarning
     >
       <body>
+        {/* ?fx=… turns effects off to find which one flickers on a given screen (docs/DESIGN.md). */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: FX_SCRIPT }} />
         <ThemeProvider
           nonce={nonce}
           attribute='class'

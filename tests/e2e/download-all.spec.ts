@@ -26,12 +26,12 @@ async function mirror(page: Page, broken?: number) {
 async function openWithPending(page: Page, pending: number) {
   await page.goto('/u/AlmeisZ');
   const panel = page.getByRole('tabpanel', { name: /^Para tu estilo/ });
-  const ids = await panel
-    .getByRole('list', { name: 'Para tu estilo' })
-    .locator('a[href*="/mapas/"]')
-    .evaluateAll((links) =>
-      links.map((link) => Number(/\/mapas\/(\d+)/.exec(link.getAttribute('href') ?? '')?.[1])),
-    );
+  const links = panel.getByRole('list', { name: 'Para tu estilo' }).locator('a[href*="/mapas/"]');
+  // The lists stream in after the profile: read them once they are there.
+  await expect(links.first()).toBeVisible();
+  const ids = await links.evaluateAll((links) =>
+    links.map((link) => Number(/\/mapas\/(\d+)/.exec(link.getAttribute('href') ?? '')?.[1])),
+  );
   await page.evaluate(
     (done) => localStorage.setItem('osu-path:downloaded', JSON.stringify(done)),
     ids.slice(pending),

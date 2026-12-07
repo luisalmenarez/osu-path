@@ -56,6 +56,7 @@
   --color-grade-d: var(--grade-d);
   --color-grade-ink: var(--grade-ink);
   --color-glass: var(--glass);
+  --color-header: var(--header);
   --color-glow-primary: var(--glow-primary);
   --color-glow-highlight: var(--glow-highlight);
   --color-ambient-primary: var(--ambient-primary);
@@ -170,6 +171,7 @@
   --grade-ink: #ffffff;
   --gradient-mid: #7b3fd0;
   --glass: rgba(255, 255, 255, 0.72);
+  --header: rgba(255, 255, 255, 0.88);
   --tile-shadow:
     inset 0 1px 0 #ffffff, 0 1px 2px rgba(40, 24, 70, 0.06),
     0 18px 40px -20px rgba(40, 24, 70, 0.22);
@@ -233,6 +235,7 @@
   --grade-ink: #140f1f;
   --gradient-mid: #a98bff;
   --glass: rgba(21, 18, 31, 0.62);
+  --header: rgba(21, 18, 31, 0.86);
   --tile-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
     0 18px 40px -18px rgba(0, 0, 0, 0.75);
@@ -241,6 +244,32 @@
   --ambient-primary: rgba(255, 94, 168, 0.2);
   --ambient-highlight: rgba(61, 214, 245, 0.13);
   --grain: 0.022;
+}
+
+/*
+ * The mockups' ambient lights, as they were: 900 px boxes at (-340, -380) and (right -380, 260)
+ * and an 800 px one at (10 %, 1100), each a circle to 62 % of its far corner. Under them, the grain
+ * shows through the background at --grain: a background image has no opacity of its own.
+ */
+:root {
+  --bg-lights:
+    radial-gradient(circle 636px at 110px 70px, var(--ambient-primary), transparent 62%),
+    radial-gradient(
+      circle 636px at calc(100% - 70px) 710px,
+      var(--ambient-highlight),
+      transparent 62%
+    ),
+    radial-gradient(
+      circle 566px at calc(10% + 400px) 1500px,
+      var(--ambient-primary),
+      transparent 62%
+    );
+  --bg-grain:
+    linear-gradient(
+      color-mix(in srgb, var(--background) calc(100% - var(--grain) * 100%), transparent),
+      color-mix(in srgb, var(--background) calc(100% - var(--grain) * 100%), transparent)
+    ),
+    url('../features/profile/card/grain.png');
 }
 
 /* Surfaces of the mockups: a tile, the gradient border of the player's card, glass and gradient text. */
@@ -256,13 +285,17 @@
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(140deg, var(--primary), var(--border) 45%, var(--highlight)) border-box;
 }
+/* Glass without blur: a blur recomputes what moves under it on every frame (osu!path 028). */
 @utility glass {
   background: var(--glass);
-  backdrop-filter: blur(18px) saturate(150%);
 }
-/* The card's noise tile (card/grain.png): an SVG feTurbulence over the page repainted on scroll. */
-@utility grain {
-  background: url('../features/profile/card/grain.png') 0 0 / 128px 128px repeat;
+/*
+ * The header, the only blurred surface. Denser than glass and without saturate: a pink button
+ * scrolling under it bloomed into a pink flash behind the logo.
+ */
+@utility glass-header {
+  background: var(--header);
+  backdrop-filter: blur(18px);
 }
 @utility text-gradient {
   /* Through violet: pink straight to cyan goes gray in the middle. */
@@ -281,8 +314,21 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /*
+   * The page's background, painted with the page: the ambient lights over the card's grain tile
+   * (osu!path 028). Fixed or full-screen layers would be composited again on every scroll.
+   */
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: var(--background);
+    background-image: var(--bg-lights), var(--bg-grain);
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      128px 128px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
   }
   html {
     @apply font-sans;
@@ -314,4 +360,37 @@
 [data-offscreen],
 [data-offscreen] * {
   animation-play-state: paused;
+}
+
+/*
+ * ?fx= turns effects off one by one to find the one that flickers on a given screen (src/lib/
+ * debug-fx.ts, docs/DESIGN.md). Outside the layers and !important: they must beat everything.
+ */
+html.fx-nograin {
+  --bg-grain: none, none;
+}
+html.fx-noambient {
+  --bg-lights: none, none, none;
+}
+.fx-noblur * {
+  backdrop-filter: none !important;
+}
+/* Without the blur, the header would show the text behind it: it takes the card's solid color. */
+.fx-noblur .glass-header {
+  background: var(--card) !important;
+}
+.fx-nosticky [class*='sticky'] {
+  position: relative !important;
+  top: auto !important;
+}
+.fx-noanim *,
+.fx-noanim *::before,
+.fx-noanim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.fx-no3d [data-fx~='3d'],
+.fx-no3d [data-fx~='3d'] * {
+  transform: none !important;
+  transform-style: flat !important;
 }
