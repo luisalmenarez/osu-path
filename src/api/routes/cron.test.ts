@@ -4,7 +4,8 @@ import { createApi, withCron } from '@/api/app';
 
 import { cronRoutes } from './cron';
 
-const SECRET = 'a-cron-secret-of-at-least-32-chars';
+// A placeholder of the length CRON_SECRET needs, plain so a secret scanner doesn't flag it.
+const SECRET = 'x'.repeat(32);
 
 function apiWithCron(ping: () => Promise<unknown>) {
   return createApi().route('/', cronRoutes(SECRET, ping));
