@@ -18,7 +18,8 @@ to the player's browser. It also shows their profile, the next skill to work on 
 players side by side (their skills, ranges and the maps from the other's top they haven't played),
 and shows where they stand against the players right above them in their country, with a goal
 rank and a simulator of how much a new play would add to their total pp. Its catalog (`/mapas`)
-holds every map it has measured, with filters and a page per map. The site
+holds every map it has measured, with filters and a page per map. "This is me" on a player's card
+keeps them in the header, one tap from their pages, with no account. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
@@ -47,6 +48,9 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
 - **Un catálogo para explorar** (`/mapas`): los mapas que osu!path ha medido, con filtros por
   estrellas con mods, BPM, duración, mods y habilidad, y una página por mapa con su radar y los
   tops donde aparece. "Para mi nivel" aplica tu rango cómodo.
+- **Tu perfil a mano, sin cuenta:** "Este soy yo" en tu carta te deja en el encabezado, con un
+  menú hacia tu perfil, tus cercanos y "Compararme con…". Cada página tiene sus migas de pan, y
+  las de un jugador comparten las pestañas Resumen, Cercanos y meta y Comparar.
 
 | Inicio                            | Listas                                     | En el celular                                                              | Carta                                      |
 | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------ |

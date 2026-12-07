@@ -182,6 +182,15 @@
     del jugador, en qué tops aparece y con cuánto pp, el botón de descarga y el link a osu!.
   - Las tarjetas de mapa de las listas llevan a esa página.
 
+- **Navegación** (ADR osu!path 026):
+  - "Este soy yo" en la carta guarda al jugador en una cookie (solo ID y nombre). El encabezado
+    muestra su avatar y un menú con Mi perfil, Cercanos y meta, Compararme con… y "Dejar de ser
+    este jugador". En su propia carta dice "Eres tú". "Para mi nivel" usa ese jugador si existe.
+  - Migas de pan en toda página que no sea el inicio, con `BreadcrumbList` para buscadores. En
+    el celular quedan como "‹ nivel anterior".
+  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador. Salen los botones
+    "Jugadores cercanos y meta", "Volver al perfil" y "Todos los mapas".
+
 ## Sigue
 
 - Las funcionalidades en curso en sus propias ramas.

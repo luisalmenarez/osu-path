@@ -10,6 +10,73 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 026 · Navegación: "mi perfil" en una cookie, migas de pan y pestañas del jugador (dic 2026)
+
+**Contexto.** Con perfil, cercanos, comparación y catálogo, el sitio ya es una app: cuesta saber
+dónde se está, volver un nivel y tener a mano el propio perfil. No hay cuentas (osu!path 015), y
+la página de cada jugador repetía botones sueltos ("Jugadores cercanos y meta", "Volver al
+perfil", "Todos los mapas").
+
+**Decisión.**
+
+- **"Mi perfil" sin cuentas:**
+  - "Este soy yo" en la carta del jugador guarda una cookie `osu-path-me` con `id:nombre` (un
+    año, `httpOnly`, `sameSite: lax`). Nada más: ni datos personales ni nada de osu!. Es una
+    preferencia, como el idioma: cualquiera puede decir que es cualquiera, y no abre nada que no
+    sea público.
+  - La escriben dos Server Actions (`features/me/actions.ts`): `rememberMe`, con el formulario
+    validado por Zod, y `forgetMe`. Al ser la acción de un `<form>`, Next devuelve la página ya
+    con el encabezado nuevo en la misma respuesta, y funciona sin JavaScript.
+  - Con "mi perfil", el encabezado muestra el avatar y el nombre (en el celular, solo el avatar).
+    Al tocarlo se abre un menú con Mi perfil, Cercanos y meta, Compararme con… y "Dejar de ser
+    este jugador". Es una divulgación (botón con `aria-expanded` y una `nav` de links), no un
+    `role="menu"`, porque son links de navegación. Se cierra con Escape (el foco vuelve al botón),
+    al tocar afuera o al elegir. En el celular ocupa el ancho de la pantalla debajo del
+    encabezado.
+  - En la carta del jugador guardado, el botón dice "Eres tú" y no hace nada. Salir se hace desde
+    el menú.
+  - Los links del menú usan el nombre guardado. Si el jugador se cambia el nombre, osu! todavía
+    lo encuentra por el viejo, y volver a tocar "Este soy yo" lo actualiza.
+  - **Unificada con "Para mi nivel"** (osu!path 024): `/mapas` usa "mi perfil" cuando existe, y
+    si no, el último jugador buscado (la cookie `osu-path-player` del proxy, que se queda para
+    quien no ha dicho quién es).
+  - El encabezado (`components/layouts`) lee la cookie y compone el menú del feature `me`, como
+    lo haría `app/`. La carta del perfil no importa de `me`: recibe el botón como `action`, y lo
+    compone la página.
+- **Migas de pan** en toda página que no sea el inicio (`components/layouts/site/Breadcrumbs.tsx`):
+  - Ejemplos: Inicio › AlmeisZ › Cercanos y meta; Inicio › Mapas › Monochrome Butterfly;
+    Inicio › Comparar › AlmeisZ vs SCT_WyZN. Desde la pestaña Comparar de un jugador:
+    Inicio › AlmeisZ › Comparar.
+  - Marcado accesible: `nav` con `aria-label` ("Migas de pan" o "Breadcrumb"), una lista
+    ordenada, y la página actual sin link y con `aria-current="page"`.
+  - Para buscadores, el mismo camino como `BreadcrumbList` de schema.org en JSON-LD, con
+    direcciones absolutas desde `SITE_URL` (`src/lib/breadcrumbs.ts`, con pruebas). El JSON se
+    escapa para que un nombre con `</script>` no cierre la etiqueta. Es un bloque de datos: el
+    navegador no lo ejecuta, y el CSP no se queja (lo vigila `csp-guard` en los E2E).
+  - En el celular queda solo "‹ [nivel anterior]", con área táctil de 44 px.
+  - Reemplazan a "Todos los mapas" de la página del mapa.
+- **Pestañas del jugador:** Resumen | Cercanos y meta | Comparar, en `/u/[usuario]`,
+  `/u/[usuario]/cercanos`, `/comparar?a=[usuario]` y `/comparar/[a]/[b]` (las del primero).
+  - Son links entre páginas, con `aria-current="page"` en la actual. No son `role="tab"`: no
+    cambian un panel dentro de la página. Usan el mismo control segmentado que el orden del
+    catálogo.
+  - "Comparar" abre el formulario de dos jugadores con el primero ya escrito. La página
+    `/comparar?a=…` muestra las pestañas de ese jugador.
+  - Reemplazan a "Jugadores cercanos y meta" de la carta (su lugar lo toma "Este soy yo") y a
+    "Volver al perfil" de cercanos. "Compararme con…" del perfil se queda: es un formulario, no un
+    botón suelto.
+- El avatar con inicial de respaldo pasa de `features/ladder` a `components/shared/Avatar.tsx`,
+  porque ahora también lo usa el encabezado.
+
+**Consecuencia.**
+
+- Siempre se sabe dónde se está y se vuelve un nivel con un toque, también en el celular.
+- "Mi perfil" vive en un solo navegador. En otro dispositivo hay que volver a decir quién se es.
+- Las páginas con encabezado leen una cookie más, pero ya se renderizaban por petición por el
+  nonce del CSP, así que no cambia la caché.
+- La página de carga del jugador trae su propio encabezado. Si se abre el menú mientras carga,
+  se cierra cuando llega la página.
+
 ## osu!path 024 · Explorar mapas: /mapas con filtros en la URL y una página por set (dic 2026)
 
 **Contexto.** Con el catálogo (osu!path 021) hay algo que recorrer sin buscar a un jugador. Hacen
