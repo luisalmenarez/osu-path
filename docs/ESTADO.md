@@ -128,6 +128,15 @@
     estimadas y se marcan con "~".
   - En celular, cada fila ocupa dos líneas.
 
+- **Comparar jugadores** (ADR osu!path 017):
+  - `/comparar/[a]/[b]` (y `/en/…`): las dos cartas enfrentadas, el radar con los dos polígonos,
+    la diferencia por eje en palabras, los rangos en la misma escala y "Mapas de [b] que tú no has
+    jugado".
+  - Se llega con "Compararme con…" en el perfil y con "Comparar" en el encabezado (`/comparar`).
+  - Imagen Open Graph con las dos cartas y "vs".
+  - Una comparación en frío: 35 llamadas y unos 7,7 s (`bun run osu:calls <a> --vs <b>`).
+  - SCT_WyZN entra al snapshot del modo mock (`bun run osu:snapshot --rival SCT_WyZN`).
+
 ## Después de abrir el repo
 
 - **Hacerlo público:**

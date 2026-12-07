@@ -13,7 +13,8 @@ osu!path reads the public profile of an osu! (standard) player and tells them wh
 - **Steal pp:** maps worth more than their #50 play, from the tops of the players right above them
   in their country ranking.
 
-It also shows their profile, the next skill to work on and a shareable player card. The site
+It also shows their profile, the next skill to work on and a shareable player card, and puts two
+players side by side: their skills, ranges and the maps from the other's top they haven't played. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
@@ -32,6 +33,8 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   - **Robar pp:** dan más que tu play #50, y salen del top de los jugadores justo encima de ti en
     el ranking de tu país.
 - **Tu carta de jugador**, para descargar o compartir.
+- **Compararte con otro jugador** (`/comparar/tú/otro`): las dos cartas enfrentadas, el radar de
+  los dos, en qué eje le ganas o le pierdes y los mapas de su top que tú no has jugado.
 
 | Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
 | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------ |
@@ -47,8 +50,8 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
    descarta los sets que ya jugaste y mide la dificultad con mods de los candidatos.
 
 Las reglas y sus números están en [`docs/decisions.md`](docs/decisions.md) (ADRs osu!path 001 a
-016). Un perfil nuevo pide unas 80 llamadas a la API de osu!, al ritmo de 60 por minuto que pide
-osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
+017). Un perfil nuevo pide unas 80 llamadas a la API de osu!, y una comparación nueva unas 35, al
+ritmo de 60 por minuto que pide osu!. Después queda en caché: el jugador 15 minutos, los atributos de los mapas 30 días.
 
 ### Correrlo en local
 
@@ -61,8 +64,8 @@ bun run osu:check <usuario>   # comprueba las credenciales de osu!
 bun run dev                   # http://localhost:3000
 ```
 
-Con `OSU_API_MOCK=true`, la app responde desde un snapshot de AlmeisZ, sin red ni credenciales
-reales. Así corren las pruebas de punta a punta. `bun run lint`, `typecheck`, `format:check`,
+Con `OSU_API_MOCK=true`, la app responde desde un snapshot de AlmeisZ (y de SCT_WyZN, para
+comparar), sin red ni credenciales reales. Así corren las pruebas de punta a punta. `bun run lint`, `typecheck`, `format:check`,
 `test` y `test:e2e` son lo mismo que corre el CI.
 
 #### Registrar una aplicación OAuth en osu!

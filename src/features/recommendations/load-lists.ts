@@ -7,6 +7,8 @@ import {
   type PlayerContext,
   polishList,
   ppToBeat,
+  rivalList,
+  type RivalPlay,
   shortlist,
   stealList,
   styleList,
@@ -107,6 +109,21 @@ export async function loadMapLists(
     polish: polishList(rated, player),
     steal: stealList(rated, player),
   };
+}
+
+/**
+ * The maps of another player's top (their profile's plays) that the player hasn't played, by how
+ * well they fit the player's ranges: only the player's most played maps are read on top of the
+ * two profiles (docs/decisions.md, osu!path 017).
+ */
+export async function loadRivalMaps(
+  api: OsuApi,
+  { userId, comfort }: Pick<ListsInput, 'userId' | 'comfort'>,
+  plays: RivalPlay[],
+) {
+  const [ownTop, played] = await Promise.all([api.getBestScores(userId), playedSets(api, userId)]);
+  for (const score of ownTop) played.add(score.beatmapset.id);
+  return { status: 'ok' as const, maps: rivalList(plays, played, comfort) };
 }
 
 export type MapListsResult = Awaited<ReturnType<typeof loadMapLists>>;

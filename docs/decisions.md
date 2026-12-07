@@ -10,6 +10,65 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 017 · Comparar dos jugadores: con los dos perfiles y los más jugados del primero (dic 2026)
+
+**Contexto.** Un jugador quiere ponerse al lado de otro que elige (un amigo, el que está arriba en
+su país) y ver en qué se diferencian y qué mapas de ese otro le faltan. "Robar pp" ya hace algo
+parecido, pero con los 15 jugadores de arriba del ranking y con unas 80 llamadas en frío.
+
+**Decisión.**
+
+- **Rutas:** `/comparar/[a]/[b]` y `/en/comparar/[a]/[b]`, con el mismo segmento en los dos idiomas
+  (el proxy la trata como página del sitio). `a` es "tú". `/comparar` es el formulario de los dos
+  jugadores (link "Comparar" del encabezado; en el celular, solo el icono) y el destino de todos
+  los formularios: con `?a=…&b=…` válidos redirige a `/comparar/a/b`. En el perfil, "Compararme
+  con…" manda al jugador como `a` en un campo oculto. Funciona sin JavaScript, como el buscador.
+- **Qué se muestra:**
+  - Las dos cartas enfrentadas (pp, puesto en su país, precisión y estilo), con "vs" en el medio y
+    un botón para ver la comparación al revés. Rosado para `a` y cian para `b` en toda la página.
+  - Un radar con los dos polígonos, con los mismos anillos y escalas del radar del perfil
+    (`radar.ts`). Las etiquetas solo nombran el eje; los valores van en la lista de al lado.
+  - La diferencia por eje en lenguaje simple (`axisGaps` en `profile/rules.ts`): aim y speed en
+    puntos de proporción, precisión en puntos con un decimal, BPM y stamina con el medio de cada
+    rango cómodo. La regla redondea igual que el texto, así que una diferencia que se lee 0 dice
+    "lo mismo". Devuelve claves y valores (`AxisGap` en `messages.ts`); el texto sale del
+    diccionario.
+  - Estrellas con mods, BPM efectivo y duración como dos barras sobre la escala de las tarjetas del
+    perfil (`SCALES`).
+  - "Mapas de [b] que tú no has jugado" (`rivalList` en `recommendations/rules.ts`): las plays del
+    top de `b` que lista su perfil (las 50 primeras, con estrellas con mods medidas o estimadas)
+    cuyo set no está entre los más jugados de `a` ni en su top. Se ordenan por el mismo ajuste de
+    "Para tu estilo" (distancia al medio de los tres rangos de `a`, las estrellas cuentan doble),
+    una por set, hasta 20. No se descarta ninguna por estar lejos: el orden ya lo dice. Usa la
+    misma tarjeta de mapa, con "#n en su top" y el pp de la play de `b`.
+- **Costo:** solo los dos perfiles (usuario, top y 10 atributos cada uno) y los más jugados de
+  `a`, con la caché y el limitador de siempre. Las plays de `b` sin atributos medidos usan la
+  estimación del perfil (osu!path 011) en vez de pedir atributos nuevos. Medido con
+  `bun run osu:calls AlmeisZ --vs SCT_WyZN`: **35 llamadas en frío** (1 token, 2 usuarios, 2
+  tops, 20 atributos y 10 páginas de más jugados), los perfiles en 5,5 s y todo en 7,7 s. Si
+  alguno de los dos ya tiene su perfil en caché, sus 12 llamadas no se repiten.
+- **Carga:** los dos perfiles van en paralelo y la página los muestra primero; la lista de mapas
+  llega después, dentro de Suspense, porque leer los más jugados es lo más lento.
+- **Estados:** si un jugador no existe, tiene menos de 10 scores u osu! no responde, se dice de
+  cuál y se muestra el formulario de nuevo. El mismo jugador dos veces (por nombre o por ID) dice
+  "Es el mismo jugador".
+- **Imagen Open Graph** (`opengraph-image.tsx` de la página, 1200 × 630): las dos cartas
+  enfrentadas con "vs", en el idioma de la página, con las piezas de la carta (`CardParts`). Si
+  falta un jugador, el banner del sitio. El `Pill` relleno acepta el tono cian.
+- **Modo mock:** SCT_WyZN entra al snapshot (`fixtures/rival.json`, con
+  `bun run osu:snapshot --rival SCT_WyZN`), sin más jugados. Así corren las E2E y las capturas.
+- **Dónde vive:** las partes de perfil contra perfil en `features/profile` y la lista de mapas en
+  `features/recommendations`; la página las compone en `app/`, sin que un feature importe al otro.
+
+**Consecuencia.**
+
+- Comparar cuesta menos de la mitad que un perfil nuevo con sus listas, y con un perfil ya visto
+  baja a unas 23 llamadas.
+- La lista de mapas solo mira las 50 primeras plays de `b`: más allá no hay estrellas sin pedir
+  atributos. Si se quiere el top 100, hay que estimar más plays en el perfil, no pedir más.
+- Los más jugados se leen hasta 10 páginas (1.000 mapas): un set jugado antes de eso puede salir
+  como "no jugado", igual que en las listas.
+
 ## osu!path 016 · Publicación en Vercel con Supabase; el limitador de osu! compartido en Postgres (dic 2026)
 
 **Contexto.** El sitio se publica en Vercel (plan Hobby), donde cada función puede correr en

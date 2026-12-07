@@ -83,13 +83,21 @@ export async function MapLists({
   );
 }
 
-/** While the lists are computed: the profile is already on screen. */
-export function MapListsSkeleton({ messages: { t } }: { messages: Messages }) {
+/** While the lists are computed: the profile is already on screen. The comparison's maps too. */
+export function MapListsSkeleton({
+  messages: { t },
+  title = t.lists.title,
+  text = t.lists.loading,
+}: {
+  messages: Messages;
+  title?: string;
+  text?: string;
+}) {
   return (
-    <section aria-busy aria-label={t.lists.title} className='flex flex-col gap-5'>
-      <h2 className='m-0 text-[30px] font-semibold'>{t.lists.title}</h2>
+    <section aria-busy aria-label={title} className='flex flex-col gap-5'>
+      <h2 className='m-0 text-[30px] font-semibold'>{title}</h2>
       <p role='status' className='m-0 text-muted-foreground'>
-        {t.lists.loading}
+        {text}
       </p>
       <div className='grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5'>
         {['first', 'second', 'third'].map((slot) => (
