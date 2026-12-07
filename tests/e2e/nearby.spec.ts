@@ -9,7 +9,10 @@ test('opens the nearby page on the realistic goal, switches to top 500 and simul
   page,
 }) => {
   await page.goto('/u/AlmeisZ');
-  await page.getByRole('link', { name: 'Jugadores cercanos y meta' }).click();
+  await page
+    .getByRole('navigation', { name: 'Secciones de AlmeisZ' })
+    .getByRole('link', { name: 'Cercanos y meta' })
+    .click();
   await expect(page).toHaveURL(/\/u\/AlmeisZ\/cercanos$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AlmeisZ' })).toBeVisible();
 
