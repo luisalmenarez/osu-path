@@ -6,6 +6,8 @@ const VALID = {
   DATABASE_URL: 'postgresql://app:app@localhost:5432/app',
   BETTER_AUTH_SECRET: 'a-secret-of-at-least-thirty-two-characters',
   BETTER_AUTH_URL: 'http://localhost:3000',
+  OSU_CLIENT_ID: '12345',
+  OSU_CLIENT_SECRET: 'an-osu-client-secret',
 };
 
 describe('parseEnv', () => {
@@ -29,6 +31,11 @@ describe('parseEnv', () => {
     expect(run).toThrow(/APP_TIMEZONE/);
     expect(run).toThrow(/BETTER_AUTH_SECRET/);
     expect(run).not.toThrow(/short-secret/);
+  });
+
+  it('requires the osu! credentials', () => {
+    const run = () => parseEnv({ ...VALID, OSU_CLIENT_ID: 'abc', OSU_CLIENT_SECRET: '' });
+    expect(run).toThrow(/OSU_CLIENT_ID[\s\S]*OSU_CLIENT_SECRET/);
   });
 
   it('refuses a database URL that is not Postgres', () => {

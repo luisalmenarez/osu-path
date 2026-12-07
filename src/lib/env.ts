@@ -70,6 +70,10 @@ const schema = z
     WEBHOOK_EXAMPLE_SECRET: optional(
       z.string().min(32, 'must be at least 32 characters (openssl rand -hex 32)'),
     ),
+    // The osu! OAuth application (osu! → Settings → OAuth), for the API client
+    // in src/features/osu-api.
+    OSU_CLIENT_ID: z.string().regex(/^\d+$/, 'must be the numeric client ID of the osu! OAuth app'),
+    OSU_CLIENT_SECRET: z.string().min(1, 'is required: the client secret of the osu! OAuth app'),
     // Sentry stays off until this is set (src/instrumentation.ts).
     SENTRY_DSN: optional(z.url()),
     SENTRY_ENVIRONMENT: optional(z.string().min(1)),

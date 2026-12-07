@@ -1,5 +1,7 @@
 # Local Postgres 17, the same major version as Supabase and as CI's service.
 # `bun run db:up` starts it and waits until it accepts connections.
+name: osu-path
+
 services:
   postgres:
     image: postgres:17
@@ -8,7 +10,8 @@ services:
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
     ports:
-      - '5432:5432'
+      # 5434 on the host: 5432 and 5433 belong to other local projects.
+      - '5434:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
