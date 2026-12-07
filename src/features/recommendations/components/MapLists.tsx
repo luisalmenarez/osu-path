@@ -73,6 +73,12 @@ export async function MapLists({
         tablist: t.lists.tablist,
         empty: t.lists.empty,
         copy: { copy: t.lists.copy, copied: t.lists.copied, failed: t.lists.copyFailed },
+        download: {
+          source: t.download.source,
+          phone: t.download.phone,
+          terminal: t.download.terminal,
+          terminalText: t.download.terminalText,
+        },
       }}
       lists={[
         tab('estilo', lists.style, () => undefined),

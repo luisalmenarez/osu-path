@@ -6,6 +6,14 @@
  * rendered per request, so the root layout reads it and every page is dynamic.
  */
 
+/** The mirrors' origins: each answers with CORS and redirects to the next one in its pair. */
+const MIRROR_ORIGINS = [
+  'https://osu.direct',
+  'https://storage.osu.direct',
+  'https://api.nerinyan.moe',
+  'https://dl.nerinyan.moe',
+];
+
 /** The request header where the proxy leaves the nonce for the root layout. */
 export const NONCE_HEADER = 'x-nonce';
 
@@ -51,7 +59,9 @@ export function contentSecurityPolicy({ nonce, dev, https, sentryOrigin }: Polic
     // osu! avatars and beatmap covers load straight from osu!, without Next's image optimizer.
     ['img-src', "'self'", 'data:', 'blob:', 'https://a.ppy.sh', 'https://assets.ppy.sh'],
     ['font-src', "'self'"],
-    ['connect-src', "'self'", ...(sentryOrigin ? [sentryOrigin] : [])],
+    // The .osz mirrors the browser downloads from, with the hosts they redirect to
+    // (src/features/recommendations/download.ts, docs/decisions.md osu!path 017).
+    ['connect-src', "'self'", ...MIRROR_ORIGINS, ...(sentryOrigin ? [sentryOrigin] : [])],
     ['frame-src', "'none'"],
     ['worker-src', "'self'"],
     ['manifest-src', "'self'"],

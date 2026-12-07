@@ -128,6 +128,14 @@
     estimadas y se marcan con "~".
   - En celular, cada fila ocupa dos líneas.
 
+- **Descarga desde el navegador** (ADR osu!path 017):
+  - **Descargar** en cada tarjeta y **Descargar todos (N)** en cada lista, con aviso de permiso,
+    progreso ("3 de 12") y cancelar. Directo de osu.direct (nerinyan de respaldo), validando "PK";
+    si fallan, enlace directo.
+  - Lo descargado queda con check (localStorage) y "Descargar todos" lo salta.
+  - El comando queda en "¿Usas la terminal?", debajo de la lista.
+  - Insignias de rango rellenas con su color (token `grade-ink`).
+
 ## Después de abrir el repo
 
 - **Hacerlo público:**

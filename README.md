@@ -13,7 +13,9 @@ osu!path reads the public profile of an osu! (standard) player and tells them wh
 - **Steal pp:** maps worth more than their #50 play, from the tops of the players right above them
   in their country ranking.
 
-It also shows their profile, the next skill to work on and a shareable player card. The site
+Every map, or a whole list, downloads as an `.osz` with one click, straight from community mirrors
+to the player's browser. It also shows their profile, the next skill to work on and a shareable
+player card. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
@@ -31,6 +33,7 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   - **Para pulir:** un poco por debajo de tu zona, pero con más de la habilidad que te falta.
   - **Robar pp:** dan más que tu play #50, y salen del top de los jugadores justo encima de ti en
     el ranking de tu país.
+- **Descarga con un clic:** cada mapa, o la lista entera, baja como `.osz` desde tu navegador.
 - **Tu carta de jugador**, para descargar o compartir.
 
 | Inicio                            | Listas                                     | En el celular                                                       | Carta                                      |
@@ -75,8 +78,22 @@ reales. Así corren las pruebas de punta a punta. `bun run lint`, `typecheck`, `
 
 ### Descargar los mapas de una lista
 
-Cada lista de la web tiene un botón **Copiar comando**. Ese comando, o una lista de sets a mano,
-baja los mapas como `.osz` para arrastrarlos a la ventana de osu!lazer:
+En la web, cada mapa tiene su botón **Descargar**, y cada lista, **Descargar todos (N)**: tu
+navegador baja los `.osz` uno tras otro, con el progreso a la vista y la opción de cancelar. Con
+doble clic al `.osz` se abre en osu!. El navegador recuerda lo que ya bajaste (lo marca con un
+check y "Descargar todos" lo salta). En el celular también se bajan, pero los `.osz` se importan en
+osu! de computador.
+
+> **Aviso:** los `.osz` vienen de **mirrors de la comunidad** (osu.direct y, de respaldo,
+> nerinyan), no de osu! ni de osu!path: la descarga va directo del mirror a tu navegador, sin pasar
+> por nuestro servidor. La descarga oficial pide iniciar sesión en osu!, y osu!path no maneja la
+> sesión de nadie: cada tarjeta abre la página del mapa en osu!, donde lo bajas con tu sesión. Los
+> mirrors pueden limitar o cortar las descargas.
+
+#### Con la terminal
+
+Debajo de cada lista, **¿Usas la terminal?** muestra su comando con **Copiar comando**. El script
+usa cuatro mirrors (catboy.best, nerinyan, osu.direct y beatconnect) y lleva su propio registro:
 
 ```sh
 bun run maps:download --user <usuario> --list estilo   # o pulir, o robar (style, polish, steal)
@@ -84,11 +101,7 @@ bun run maps:download 1234567 2345678                  # sets sueltos, por su ID
 bun run maps:download --user <usuario> --list pulir --out ~/osu   # otra carpeta
 ```
 
-> **Aviso:** los `.osz` vienen de **mirrors de terceros** (catboy.best, nerinyan, osu.direct y
-> beatconnect), no de osu!. La descarga oficial pide iniciar sesión en osu!, y osu!path no maneja
-> la sesión de nadie. Los mirrors no tienen relación con osu!path ni con osu!, y pueden limitar o
-> cortar las descargas. Lo que no se pudo bajar queda listado con su link a osu.ppy.sh, para
-> bajarlo a mano con tu sesión.
+Lo que no se pudo bajar queda listado con su link a osu.ppy.sh, para bajarlo a mano con tu sesión.
 
 - La lista se calcula con las mismas reglas de la web, así que pide las credenciales de osu! en
   `.env`. Antes de bajar, imprime la dificultad y los mods de cada mapa, porque un `.osz` trae todas
