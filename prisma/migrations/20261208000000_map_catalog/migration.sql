@@ -1,5 +1,5 @@
 -- The map catalog: what the site measured, by mods, and the players' tops it is in
--- (docs/decisions.md, osu!path 020). The seed comes in the next migration.
+-- (docs/decisions.md, osu!path 021). The seed comes in the next migration.
 -- CreateTable
 CREATE TABLE "catalog_maps" (
     "beatmap_id" INTEGER NOT NULL,

@@ -151,7 +151,7 @@
     llamada como mucho, con caché de un día.
   - Simulador con la ponderación de osu!: cuánto sube el pp total con una play, el puesto
     estimado, y el pp que tendría que valer una play (o tres) para llegar a la meta.
-- **Catálogo de mapas** (ADR osu!path 020):
+- **Catálogo de mapas** (ADR osu!path 021):
   - Cada perfil y sus listas guardan en Postgres los mapas que midieron, por combinación de mods:
     set, dificultad, título, artista, mapper, estrellas, aim, speed, BPM y duración efectivos, y
     los tops de jugadores que los tienen con su pp. Después de responder, sin llamadas extra a

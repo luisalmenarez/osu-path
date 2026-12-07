@@ -64,7 +64,7 @@ export async function loadProfile(api: OsuApi, query: string) {
     },
   }));
   const profile = buildProfile(ranked.map(({ play }) => play));
-  // The plays with attributes, for the map catalog (osu!path 020).
+  // The plays with attributes, for the map catalog (osu!path 021).
   const measured = catalogEntries(
     scores.flatMap((score, index) => {
       const found = attributes[index];
