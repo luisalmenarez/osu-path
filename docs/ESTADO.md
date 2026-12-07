@@ -55,6 +55,11 @@
   corriendo siempre), caché de Bun y del build de Next, y Dependabot agrupa también las de
   seguridad.
 
+- **Protección de `main` aplicada en GitHub** (ruleset `main`, desde `.github/rulesets/main.json`):
+  solo merge commit (squash y rebase apagados en el repo), `checks` obligatorio, sin force-push ni
+  borrado de `main`, sin aprobaciones obligatorias, sin excepciones y sin borrar ramas al mergear.
+  Un PR solo de docs se salta `checks` y se puede mergear igual.
+
 ## Sigue
 
 - **Carta para compartir** (`docs/design/mockups/carta.html`) y "Descargar mi carta".
@@ -67,5 +72,3 @@
 - Calibrar la regla del siguiente paso contra el promedio de aim/speed de los mapas del rango del
   jugador, no contra 50/50: casi todos los mapas tienen más aim que speed, así que hoy la regla tiende
   a pedir speed.
-- Aplicar la ruleset de `main` (`.github/rulesets/main.json`) y dejar solo merge commit en el repo:
-  hoy GitHub permite squash y rebase, y `checks` no es obligatorio.
