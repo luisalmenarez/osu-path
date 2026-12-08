@@ -3,6 +3,7 @@
 import { Check, ExternalLink, FileArchive, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 
+import { NewTabLink } from '@/components/shared/NewTabLink';
 import {
   buildZip,
   directLink,
@@ -91,15 +92,14 @@ export function DownloadAllResult({ result, list }: { result: Finished; list: st
             {result.failed.map((map) => (
               <li key={map.setId} className='flex flex-wrap items-center gap-x-2 text-sm'>
                 <span className='text-muted-foreground'>{map.title}</span>
-                <a
+                <NewTabLink
                   href={directLink(map.setId)}
-                  target='_blank'
-                  rel='noreferrer'
+                  newTab={t.site.newTab}
                   className='inline-flex min-h-6 items-center gap-1 font-bold text-highlight focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none'
                 >
                   <ExternalLink aria-hidden className='size-3.5' />
                   {t.download.direct} <span className='sr-only'>{map.title}</span>
-                </a>
+                </NewTabLink>
               </li>
             ))}
           </ul>

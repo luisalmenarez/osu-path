@@ -3,6 +3,7 @@
 import { Check, Download, ExternalLink, LoaderCircle } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 
+import { NewTabLink } from '@/components/shared/NewTabLink';
 import {
   directLink,
   downloadedSets,
@@ -51,10 +52,10 @@ export function DownloadButton({
 
   if (state === 'failed') {
     return (
-      <a href={directLink(setId)} target='_blank' rel='noreferrer' className={look}>
+      <NewTabLink href={directLink(setId)} newTab={t.site.newTab} className={look}>
         <ExternalLink aria-hidden className='size-4' />
         {t.download.direct} {map}
-      </a>
+      </NewTabLink>
     );
   }
   return (

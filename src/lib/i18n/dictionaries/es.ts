@@ -18,6 +18,7 @@ export const es = {
     language: 'Idioma',
     themeToLight: 'Cambiar a tema claro',
     themeToDark: 'Cambiar a tema oscuro',
+    newTab: '(se abre en una pestaña nueva)',
   },
   nav: {
     home: 'Inicio',

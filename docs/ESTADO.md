@@ -194,6 +194,14 @@
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
+- **Links externos en pestaña nueva:**
+  - "Ver en osu!" de la página de un mapa, también cuando el set no está en el catálogo.
+  - Las filas de mejores plays.
+  - Los enlaces directos de descarga.
+
+  Abren en pestaña nueva con `noopener noreferrer` y avisan a los lectores de pantalla. Una
+  prueba recorre seis páginas y falla si un link externo no cumple.
+
 - **Sin `backdrop-filter`** (ADR osu!path 029): `?fx=noblur` quitaba el parpadeo en Brave con
   monitores por DisplayLink, así que el sitio ya no desenfoca nada. El encabezado es casi opaco
   (97 %), pasa AA en los dos temas y el texto de abajo no se lee a través.

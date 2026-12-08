@@ -19,6 +19,7 @@ export const en: Dictionary = {
     language: 'Language',
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
+    newTab: '(opens in a new tab)',
   },
   nav: {
     home: 'Home',

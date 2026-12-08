@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { CoverArt } from '@/components/shared/CoverArt';
+import { NewTabLink } from '@/components/shared/NewTabLink';
 import { StateTile } from '@/components/shared/StateTile';
 import { mapPath, playerPath, ROUTES } from '@/config/routes';
 import { MapRadar } from '@/features/maps/components/MapRadar';
@@ -79,9 +80,14 @@ export default async function MapPage({
       <StateTile icon={MapPinOff} title={t.map.notFound.title}>
         {t.map.notFound.text}{' '}
         {id ? (
-          <a href={osuLink(id)} className='font-extrabold text-primary'>
+          <NewTabLink
+            href={osuLink(id)}
+            newTab={t.site.newTab}
+            className='inline-flex items-center gap-1 font-extrabold text-primary'
+          >
             {t.map.openInOsu}
-          </a>
+            <ExternalLink aria-hidden className='size-3.5' />
+          </NewTabLink>
         ) : null}
       </StateTile>,
     );
@@ -124,8 +130,9 @@ export default async function MapPage({
           </div>
           <div className='flex flex-wrap items-center gap-3'>
             <DownloadButton setId={m.setId} title={m.title} className='min-h-12 px-5 text-[15px]' />
-            <a
+            <NewTabLink
               href={osuLink(m.setId, m.beatmapId)}
+              newTab={t.site.newTab}
               className={cn(
                 'inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-[16px] font-extrabold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--glow-primary)]',
                 focus,
@@ -133,7 +140,7 @@ export default async function MapPage({
             >
               {t.map.openInOsu}
               <ExternalLink aria-hidden className='size-4' />
-            </a>
+            </NewTabLink>
           </div>
         </div>
       </section>
