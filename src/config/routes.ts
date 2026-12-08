@@ -27,6 +27,9 @@ export const comparePath = (first: string, second: string) =>
 /** A player's nearby players and goal, next to their page (the segment is the same in every language). */
 export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercanos`;
 
+/** A player's plays of the last 24 hours and "Para repetir" (osu!path 030). */
+export const playerRecentPath = (query: string) => `${playerPath(query)}/recientes`;
+
 /** A beatmap set's page in the catalog, opened on one difficulty and its mods ("" without). */
 export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>
   `${ROUTES.maps}/${setId}${beatmap ? `?b=${beatmap.id}&m=${beatmap.mods || 'NM'}` : ''}`;

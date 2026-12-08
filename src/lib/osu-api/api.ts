@@ -9,7 +9,12 @@ type Client = ReturnType<typeof createOsuClient>;
 
 export type OsuApi = Pick<
   Client,
-  'getUser' | 'getBestScores' | 'getMostPlayed' | 'getCountryRanking' | 'getBeatmapAttributes'
+  | 'getUser'
+  | 'getBestScores'
+  | 'getRecentScores'
+  | 'getMostPlayed'
+  | 'getCountryRanking'
+  | 'getBeatmapAttributes'
 > & {
   /** Another player's top: the app keeps it a day, a script asks every time. */
   getNearbyBestScores: Client['getBestScores'];

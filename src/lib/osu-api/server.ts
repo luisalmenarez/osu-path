@@ -45,6 +45,8 @@ const cached = {
   // The player's own data: fresh enough after a play, without asking osu! on every visit.
   user: forSeconds('user', 15 * MINUTE_SECONDS),
   ownBest: forSeconds('own-best', 15 * MINUTE_SECONDS),
+  // The plays of the last 24 hours: short, so a play shows up minutes after it ends (osu!path 030).
+  recent: forSeconds('recent', 5 * MINUTE_SECONDS),
   best: forDays('best', 1),
   mostPlayed: forDays('most-played', 1),
   ranking: forDays('ranking', 1),
@@ -66,6 +68,12 @@ export const osu: OsuApi = {
       cached.ownBest.keyParts,
       cached.ownBest.options,
     ),
+  ),
+  /** The plays of the last 24 hours, failed ones too: kept 5 minutes. */
+  getRecentScores: unstable_cache(
+    (userId: number) => client.getRecentScores(userId),
+    cached.recent.keyParts,
+    cached.recent.options,
   ),
   /** Another player's top, kept a day. */
   getNearbyBestScores: unstable_cache(

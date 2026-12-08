@@ -215,6 +215,11 @@
     segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).
   - Progreso con el tamaño ("Bajando 3 de 20 · 45 MB"), cancelar, y los que fallan listados con su
     enlace directo.
+- **Recientes y "Para repetir"** (ADR osu!path 030): pestaña Recientes en `/u/[usuario]/recientes`
+  con las plays de las últimas 24 horas, también las fallidas (caché de 5 minutos), un resumen de
+  la sesión (plays, pasadas, mejor pp y cuántas entraron al top) y "Para repetir": mapas pasados
+  con 0 a 2 misses pero con menos precisión que el top, o fallados después del 75 %, con una frase
+  del pp que sumarían. 4 llamadas en frío con el token.
 
 ## Sigue
 

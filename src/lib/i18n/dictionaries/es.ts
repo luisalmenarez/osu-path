@@ -1,5 +1,12 @@
 import type { Format } from '@/lib/format';
-import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type {
+  AxisGap,
+  ListSentence,
+  NextStep,
+  NumberRange,
+  PolishChip,
+  ReplayReason,
+} from '@/lib/i18n/messages';
 
 /*
  * Every text of the site in Spanish (es-CO), the default language. en.ts has the same keys
@@ -9,6 +16,8 @@ import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@
 
 const below = (band: NumberRange, f: Format) =>
   `Un poco por debajo de tu zona (${f.starsRange(band.low, band.high)} con mods)`;
+
+const missCount = (count: number) => (count === 1 ? '1 miss' : `${count} misses`);
 
 export const es = {
   site: {
@@ -26,6 +35,7 @@ export const es = {
     tabs: (name: string) => `Secciones de ${name}`,
     summary: 'Resumen',
     nearby: 'Cercanos y meta',
+    recent: 'Recientes',
     compare: 'Comparar',
   },
   me: {
@@ -362,6 +372,47 @@ export const es = {
     unavailable: {
       title: 'No pudimos leer el ranking',
       text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+    },
+  },
+  recent: {
+    title: (name: string) => `${name} · Recientes`,
+    description: (name: string) =>
+      `Las plays de ${name} en las últimas 24 horas, también las fallidas, y los mapas que vale la pena repetir.`,
+    loading: 'Leyendo tus plays recientes…',
+    session: 'Tu sesión',
+    window: 'Últimas 24 horas · se actualiza cada 5 minutos',
+    plays: 'Plays',
+    passes: 'Pasadas',
+    bestPp: 'Mejor pp',
+    intoTop: 'Entraron a tu top',
+    list: 'Tus plays recientes',
+    replay: 'Para repetir',
+    replayIntro:
+      'Mapas que casi fueron tuyos: pasados con 0 a 2 misses pero con menos precisión que tu top, o fallados ya cerca del final.',
+    replayEmpty: 'Nada para repetir: ninguna play reciente quedó a un paso.',
+    misses: missCount,
+    combo: (combo: string) => `${combo}x`,
+    failedAt: (share: string) => `Falló al ${share}`,
+    inTop: 'Entró a tu top',
+    reason: (reason: ReplayReason, f: Format) => {
+      if (reason.key === 'nearEnd') {
+        return `Fallaste al ${f.percent(reason.values.progress * 100)} del mapa: ya casi era tuyo`;
+      }
+      const { misses, accuracy, target, gain, pp } = reason.values;
+      const played = `${missCount(misses)} y ${f.percent(accuracy * 100, 2)}`;
+      const goal = f.percent(target * 100, 1);
+      if (gain != null && gain >= 1) return `${played}: con ${goal} ganarías unos ${f.pp(gain)}`;
+      if (pp != null) return `${played}: con ${goal} la play valdría unos ${f.pp(pp)}`;
+      return `${played}: tu top promedia ${goal}`;
+    },
+    empty: {
+      title: 'Sin plays en las últimas 24 horas',
+      text: (name: string) =>
+        `${name} no ha jugado osu!standard desde ayer. Después de una sesión, sus plays aparecen aquí en unos minutos.`,
+    },
+    unavailable: {
+      title: 'osu! no responde',
+      text: 'No pudimos leer las plays recientes. Intenta de nuevo en un momento.',
     },
   },
   compare: {
