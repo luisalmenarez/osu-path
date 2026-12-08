@@ -20,7 +20,7 @@ import { getPlayerProfile, type PlayerProfile } from '@/features/profile/profile
 import { topSummary } from '@/features/profile/rules';
 import { playerParamSchema } from '@/features/profile/schema';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 type Player = Extract<PlayerProfile, { status: 'ok' }>['player'];
 
@@ -38,10 +38,7 @@ export async function generateMetadata({
   return {
     title: t.ladder.title(player.username),
     description: t.ladder.description(player.username, f.country(player.countryCode)),
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
   };
 }
 

@@ -19,7 +19,7 @@ import { liveDay, withToday } from '@/features/progress/rules';
 import { MapLists, MapListsSkeleton } from '@/features/recommendations/components/MapLists';
 import { listsInput } from '@/features/recommendations/load-lists';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 type Player = Extract<Awaited<ReturnType<typeof getPlayerProfile>>, { status: 'ok' }>['player'];
 
@@ -58,10 +58,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
     openGraph: { title, description },
     twitter: { card: 'summary_large_image' },
   };

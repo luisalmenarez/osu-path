@@ -237,6 +237,11 @@
   perfil", en Postgres por ID de osu! (tabla `practice_maps`, con RLS) o en `localStorage` si no
   hay base de datos. Pestaña `/u/[usuario]/practica` con el estado de cada mapa (por jugar,
   jugando o dominado, calculado de recientes y top, o a mano), quitar y "Descargar todos".
+- **Buscadores** (ADR osu!path 035): sin `noindex`, `robots.txt` (todo menos la API y las
+  imágenes), `sitemap.xml` con el inicio, /mapas, los sets del catálogo y los jugadores seguidos
+  en español e inglés con `hreflang`, canonical y alternates en todas las páginas, título propio
+  del inicio, descripción propia de cada mapa e imagen Open Graph del sitio para el inicio y
+  /mapas.
 
 ## Sigue
 

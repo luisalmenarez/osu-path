@@ -15,7 +15,7 @@ import { RecentPlays } from '@/features/profile/components/RecentPlays';
 import { getRecentPlays } from '@/features/profile/recent-data';
 import { playerParamSchema } from '@/features/profile/schema';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 export async function generateMetadata({
   params,
@@ -30,10 +30,7 @@ export async function generateMetadata({
   return {
     title: t.recent.title(result.player.username),
     description: t.recent.description(result.player.username),
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
   };
 }
 

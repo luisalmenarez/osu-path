@@ -11,7 +11,7 @@ import { getPracticePage } from '@/features/practice/practice-data';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { playerParamSchema } from '@/features/profile/schema';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 import { PracticeSection } from './PracticeSection';
 
@@ -28,10 +28,7 @@ export async function generateMetadata({
   return {
     title: t.practice.title(result.player.username),
     description: t.practice.description(result.player.username),
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
   };
 }
 

@@ -22,6 +22,7 @@ const missCount = (count: number) => (count === 1 ? '1 miss' : `${count} misses`
 
 export const en: Dictionary = {
   site: {
+    homeTitle: 'osu!path · Which osu! maps to play next',
     description: 'osu! maps for your style, for polishing your weak spots and for stealing pp.',
     footer:
       'osu!path is an open-source community project. Data from the public osu! API. Not affiliated with osu! or ppy.',
@@ -256,6 +257,8 @@ export const en: Dictionary = {
   },
   map: {
     fallbackTitle: 'Map',
+    metaDescription: (title: string, artist: string, creator: string | null, count: number) =>
+      `${title} by ${artist}${creator ? `, mapped by ${creator}` : ''}: ${count === 1 ? '1 difficulty measured' : `${count} difficulties measured`} with stars with mods, BPM, aim, speed and the players who have it in their top.`,
     by: (artist: string) => `by ${artist}`,
     mappedBy: 'Mapped by',
     openInOsu: 'View on osu!',

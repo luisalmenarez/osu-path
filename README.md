@@ -153,7 +153,7 @@ Next.js 16 (App Router) con React 19, TypeScript, Tailwind 4 y Bun. Publicado en
 Supabase (Postgres) para el ritmo de llamadas que comparten las instancias, el catálogo de mapas,
 que crece con cada perfil que se abre, y el historial diario de los jugadores (una foto al día,
 que toma un cron de Vercel). Vitest y Playwright
-(con axe) en el CI. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
+(con axe) en el CI. Para los buscadores hay `sitemap.xml` y `robots.txt`. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ### Contribuir

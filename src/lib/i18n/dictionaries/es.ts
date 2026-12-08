@@ -21,6 +21,7 @@ const missCount = (count: number) => (count === 1 ? '1 miss' : `${count} misses`
 
 export const es = {
   site: {
+    homeTitle: 'osu!path · Qué mapas de osu! jugar después',
     description: 'Mapas de osu! para tu estilo, para pulir lo que te falta y para robar pp.',
     footer:
       'osu!path es un proyecto de código abierto de la comunidad. Datos de la API pública de osu!. No está afiliado a osu! ni a ppy.',
@@ -253,6 +254,8 @@ export const es = {
   },
   map: {
     fallbackTitle: 'Mapa',
+    metaDescription: (title: string, artist: string, creator: string | null, count: number) =>
+      `${title} de ${artist}${creator ? `, mapeado por ${creator}` : ''}: ${count === 1 ? '1 dificultad medida' : `${count} dificultades medidas`} con estrellas con mods, BPM, aim, speed y los jugadores que lo tienen en su top.`,
     by: (artist: string) => `de ${artist}`,
     mappedBy: 'Mapeado por',
     openInOsu: 'Ver en osu!',

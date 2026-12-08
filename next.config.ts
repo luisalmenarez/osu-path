@@ -21,8 +21,7 @@ const securityHeaders = [
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-  // A private app: nothing is indexed. A public site removes this for its pages.
-  { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+  // A public site: no X-Robots-Tag; src/app/robots.ts keeps crawlers off the API and the images.
 ];
 
 const nextConfig: NextConfig = {

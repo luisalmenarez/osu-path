@@ -17,7 +17,7 @@ import { practiceSlot } from '@/features/practice/components/practice-slot';
 import { getPracticeContext } from '@/features/practice/practice-data';
 import { DownloadButton } from '@/features/recommendations/components/DownloadButton';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 import { cn } from '@/lib/utils';
 
 const eyebrow =
@@ -45,7 +45,13 @@ export async function generateMetadata({
   const { t } = getDictionary(locale);
   const first = set?.status === 'ok' ? set.maps[0] : undefined;
   if (!first) return { title: t.map.fallbackTitle };
-  return { title: `${first.title} · ${first.artist}`, description: t.maps.description };
+  const versions = new Set(set?.status === 'ok' ? set.maps.map((m) => m.version) : []).size;
+  // ?b=&m= only opens a difficulty: the canonical is the set.
+  return {
+    title: `${first.title} · ${first.artist}`,
+    description: t.map.metaDescription(first.title, first.artist, first.creator, versions),
+    alternates: alternatesFor(locale, mapPath(first.setId)),
+  };
 }
 
 /** A beatmap set of the catalog (docs/decisions.md, osu!path 024). */
