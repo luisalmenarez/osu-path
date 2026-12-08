@@ -6,9 +6,13 @@ export const ROUTES = {
   maps: '/mapas',
 } as const;
 
-/** The site's own pages, in every language: the search, the players, the comparisons and the maps. */
+/**
+ * The site's own pages, in every language: the search, the players, the comparisons and the maps,
+ * and the site's Open Graph image (/opengraph-image-…/site), which the home page links in /es/….
+ */
 export const isSitePath = (path: string) =>
   path === ROUTES.search ||
+  path.startsWith('/opengraph-image') ||
   [ROUTES.player, ROUTES.compare, ROUTES.maps].some(
     (route) => path === route || path.startsWith(`${route}/`),
   );
