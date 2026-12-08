@@ -24,8 +24,10 @@ scripts de Bun el cliente simple.
   `bun run test:e2e`: lo mismo que corre el CI.
 - `bun run db:migrate`: crea y aplica una migración en local. `bun run db:check-rls`: revisa que
   toda tabla tenga RLS.
-- `bun run osu:calls <usuario>`, `osu:reference` y `osu:snapshot`: medir un perfil en frío,
-  recalcular la tabla del siguiente paso y regenerar el snapshot del modo mock.
+- `bun run osu:calls <usuario>`, `osu:reference` y `osu:snapshot`: medir un perfil en frío
+  (`--snapshot`: la foto diaria del cron), recalcular la tabla del siguiente paso y regenerar el
+  snapshot del modo mock. `bun run progress:seed <usuario>` imprime la semilla del historial como
+  migración.
 
 ## Dónde va cada cosa
 

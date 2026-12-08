@@ -6,7 +6,8 @@
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  * `--vs <other>` measures a comparison instead: both profiles and the first player's map list
  * against the other's top (/comparar/<username>/<other>). `--recent` measures the recent plays'
- * page (/u/<username>/recientes, osu!path 030) and prints "Para repetir".
+ * page (/u/<username>/recientes, osu!path 030) and prints "Para repetir". `--snapshot` measures
+ * the daily cron's snapshot of one tracked player (osu!path 031).
  */
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -21,11 +22,17 @@ import {
 import { getDictionary } from '../src/lib/i18n/dictionaries';
 import { plainApi } from '../src/lib/osu-api/api';
 import { createOsuClient } from '../src/lib/osu-api/client';
+import { loadSnapshot } from '../src/lib/player-snapshot';
 import { addToStore, attributesKey, type StoredAttributes } from './attribute-store';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string' }, vs: { type: 'string' }, recent: { type: 'boolean' } },
+  options: {
+    out: { type: 'string' },
+    vs: { type: 'string' },
+    recent: { type: 'boolean' },
+    snapshot: { type: 'boolean' },
+  },
 });
 const query = positionals[0]?.trim();
 const clientId = process.env['OSU_CLIENT_ID'];
@@ -82,6 +89,25 @@ const api = {
 };
 
 const countCalls = () => [...calls.values()].reduce((sum, n) => sum + n, 0);
+
+if (values.snapshot) {
+  // The cron knows the player's ID: the name is looked up first, and that call isn't counted.
+  const user = await client.getUser({ username: query });
+  if (!user) {
+    console.error(`No player ${query}`);
+    process.exit(1);
+  }
+  calls.clear();
+  const started = performance.now();
+  await loadSnapshot(api, user.id);
+  const ms = performance.now() - started;
+  console.log(
+    `Foto diaria de ${user.username}: ${countCalls() - (calls.get('token') ?? 0)} llamadas`,
+  );
+  for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
+  console.log(`En ${(ms / 1000).toFixed(1)} s`);
+  process.exit(0);
+}
 
 if (values.recent) {
   const started = performance.now();

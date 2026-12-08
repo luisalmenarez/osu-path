@@ -30,7 +30,11 @@ export const userSchema = player.extend({
     global_rank: int.nullish(),
     country_rank: int.nullish(),
     hit_accuracy: z.number(),
+    // Optional: the snapshots of the mock mode were recorded without them.
+    play_count: int.optional(),
   }),
+  /** The global rank of the last 90 days, oldest first; the history's seed reads it. */
+  rank_history: z.object({ data: z.array(int) }).nullish(),
 });
 
 /** The letter grade of a play: XH and SH are SS and S with HD (or FL), silver in the game. */

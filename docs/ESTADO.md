@@ -188,7 +188,8 @@
     este jugador". En su propia carta dice "Eres tú". "Para mi nivel" usa ese jugador si existe.
   - Migas de pan en toda página que no sea el inicio, con `BreadcrumbList` para buscadores. En
     el celular quedan como "‹ nivel anterior".
-  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador. Salen los botones
+  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador (después se suma
+    Progreso). Salen los botones
     "Jugadores cercanos y meta", "Volver al perfil" y "Todos los mapas".
 - **Sin parpadeo** (ADR osu!path 027): el grano pasa a la textura PNG de la carta en una capa fija,
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
@@ -220,6 +221,17 @@
   la sesión (plays, pasadas, mejor pp y cuántas entraron al top) y "Para repetir": mapas pasados
   con 0 a 2 misses pero con menos precisión que el top, o fallados después del 75 %, con una frase
   del pp que sumarían. 4 llamadas en frío con el token.
+- **Historial diario de los jugadores** (ADR osu!path 031):
+  - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
+    play) y `tracked_players` con los que marcan "Este soy yo".
+  - Cada visita a un perfil guarda la foto del día sin llamadas extra, y el cron diario la toma de
+    los seguidos: 2 llamadas por jugador.
+  - AlmeisZ arranca con 89 días de puesto global sembrados desde `rank_history`
+    (`bun run progress:seed`).
+- **Progreso** (ADR osu!path 032): pestaña `/u/[usuario]/progreso` con gráficas de pp y de
+  puesto (en el país o global, invertido) en SVG propio, rangos de 7 días, 30 días y todo, la
+  meta realista como línea, y las cifras de 7 y 30 días, el mejor día y la racha. Tabla para
+  lectores de pantalla y lectura con el teclado. En el Resumen, la tarjeta "Esta semana".
 
 ## Sigue
 

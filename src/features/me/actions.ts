@@ -3,7 +3,8 @@
 import { cookies } from 'next/headers';
 
 import { ME_COOKIE } from '@/config/routes';
-import { encodeMe, meSchema } from '@/lib/me';
+import { decodeMe, encodeMe, meSchema } from '@/lib/me';
+import { trackPlayer, untrackPlayer } from '@/lib/player-history';
 import { parseFormData } from '@/lib/validation';
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
@@ -11,7 +12,8 @@ const YEAR_SECONDS = 365 * 24 * 60 * 60;
 /**
  * "Este soy yo": keeps the player in this browser for a year. There are no accounts (osu!path
  * 015): it is a preference, like the language, so anyone may say they are anyone. The page
- * renders again with the new header.
+ * renders again with the new header. From then on the daily cron snapshots the player (osu!path
+ * 031).
  */
 export async function rememberMe(formData: FormData): Promise<void> {
   const input = parseFormData(formData, meSchema);
@@ -22,9 +24,16 @@ export async function rememberMe(formData: FormData): Promise<void> {
     sameSite: 'lax',
     httpOnly: true,
   });
+  trackPlayer(input.data);
 }
 
-/** "Dejar de ser este jugador": the header goes back to having no player. */
+/**
+ * "Dejar de ser este jugador": the header goes back to having no player, and the cron stops
+ * following the one the cookie named (their history stays).
+ */
 export async function forgetMe(): Promise<void> {
-  (await cookies()).delete(ME_COOKIE);
+  const jar = await cookies();
+  const me = decodeMe(jar.get(ME_COOKIE)?.value);
+  jar.delete(ME_COOKIE);
+  if (me) untrackPlayer(me.id);
 }

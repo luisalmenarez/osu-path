@@ -30,6 +30,8 @@ export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercano
 /** A player's plays of the last 24 hours and "Para repetir" (osu!path 030). */
 export const playerRecentPath = (query: string) => `${playerPath(query)}/recientes`;
 
+/** A player's daily progress, next to their page (the same segment in every language). */
+export const playerProgressPath = (query: string) => `${playerPath(query)}/progreso`;
 /** A player's practice list (osu!path 033). */
 export const playerPracticePath = (query: string) => `${playerPath(query)}/practica`;
 

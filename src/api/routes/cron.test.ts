@@ -7,25 +7,30 @@ import { cronRoutes } from './cron';
 // A placeholder of the length CRON_SECRET needs, plain so a secret scanner doesn't flag it.
 const SECRET = 'x'.repeat(32);
 
-function apiWithCron(ping: () => Promise<unknown>) {
-  return createApi().route('/', cronRoutes(SECRET, ping));
+const SNAPSHOTS = { snapshots: 2, pending: 1 };
+
+function apiWithCron(ping: () => Promise<unknown>, snapshot = vi.fn(async () => SNAPSHOTS)) {
+  return createApi().route('/', cronRoutes(SECRET, { ping, snapshot }));
 }
 
 describe('/api/cron/db-ping', () => {
-  it('pings the database only with the cron secret', async () => {
+  it('pings the database and takes the snapshots only with the cron secret', async () => {
     const ping = vi.fn(async () => [{ '?column?': 1 }]);
-    const api = apiWithCron(ping);
+    const snapshot = vi.fn(async () => SNAPSHOTS);
+    const api = apiWithCron(ping, snapshot);
     const call = (authorization?: string) =>
       api.request('/api/cron/db-ping', authorization ? { headers: { authorization } } : {});
 
     expect((await call()).status).toBe(401);
     expect((await call('Bearer not-the-secret')).status).toBe(401);
     expect(ping).not.toHaveBeenCalled();
+    expect(snapshot).not.toHaveBeenCalled();
 
     const ok = await call(`Bearer ${SECRET}`);
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ status: 'ok' });
+    expect(await ok.json()).toEqual({ status: 'ok', ...SNAPSHOTS });
     expect(ping).toHaveBeenCalledOnce();
+    expect(snapshot).toHaveBeenCalledOnce();
   });
 
   it("answers a 500 that leaks nothing when the database doesn't answer", async () => {

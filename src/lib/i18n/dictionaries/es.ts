@@ -36,6 +36,7 @@ export const es = {
     summary: 'Resumen',
     nearby: 'Cercanos y meta',
     recent: 'Recientes',
+    progress: 'Progreso',
     practice: 'Práctica',
     compare: 'Comparar',
   },
@@ -373,6 +374,54 @@ export const es = {
     unavailable: {
       title: 'No pudimos leer el ranking',
       text: 'osu! no respondió a tiempo. Intenta de nuevo en unos minutos.',
+    },
+  },
+  progress: {
+    title: (name: string) => `${name} · Progreso`,
+    description: (name: string) => `Cómo suben el pp y el puesto de ${name} en osu!, día a día.`,
+    heading: (name: string) => `El progreso de ${name}`,
+    intro: 'Una foto al día de su pp y su puesto en osu!.',
+    stats: 'Resumen del progreso',
+    week: 'Últimos 7 días',
+    month: 'Últimos 30 días',
+    bestDay: 'Mejor día',
+    streak: 'Racha',
+    places: (places: number, global: boolean, country: string, f: Format) =>
+      places === 0
+        ? `Mismo puesto ${global ? 'en el mundo' : `en ${country}`}`
+        : `${f.signed(places)} ${Math.abs(places) === 1 ? 'puesto' : 'puestos'} ${global ? 'en el mundo' : `en ${country}`}`,
+    noPp: 'Aún sin dos días de pp',
+    noChange: 'Aún sin dos días para comparar',
+    bestDayNone: 'Aún sin un día que sume pp',
+    streakDays: (days: number) => (days === 1 ? '1 día' : `${days} días`),
+    streakNote: 'Seguidos, con más pp que el día anterior',
+    filters: 'Qué mostrar',
+    range: { label: 'Rango', '7d': '7 días', '30d': '30 días', todo: 'Todo' },
+    scope: { label: 'Puesto', country: (country: string) => `En ${country}`, global: 'Global' },
+    ppChart: 'pp',
+    rankChart: (global: boolean, country: string) =>
+      global ? 'Puesto global' : `Puesto en ${country}`,
+    goal: 'Meta realista',
+    explore: (chart: string) => `${chart}: recorre los días con las flechas`,
+    table: (chart: string) => `${chart}, día a día`,
+    day: 'Día',
+    empty: 'Sin días en este rango.',
+    oneDay: 'Por ahora hay un solo día: la línea aparece mañana.',
+    seeded: (day: string) =>
+      `Hasta el ${day} solo hay puesto global: sale del historial de 90 días de osu!, que no guarda el pp ni el puesto en el país.`,
+    howItWorks: (name: string) =>
+      `Guardamos una foto de ${name} cada día que alguien abre su perfil. Si eres tú, marca "Este soy yo" en tu carta y la tomamos todos los días.`,
+    off: {
+      title: 'El historial no está disponible',
+      text: 'Este sitio corre sin base de datos, así que no guarda una foto de cada día.',
+    },
+    unavailable: {
+      title: 'No pudimos leer el historial',
+      text: 'La base de datos no respondió. Intenta de nuevo en unos minutos.',
+    },
+    card: {
+      title: 'Esta semana',
+      link: 'Ver progreso',
     },
   },
   recent: {

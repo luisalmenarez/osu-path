@@ -44,6 +44,16 @@ function createFormat(locale: Locale) {
   const regions = new Intl.DisplayNames([tag], { type: 'region' });
   const percent = (points: number, digits = 0) => `${number(points, digits)}${percentSign}`;
   const relative = new Intl.RelativeTimeFormat(tag, { numeric: 'auto' });
+  const shortDay = new Intl.DateTimeFormat(tag, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  /** "+12", "−3,5" (a true minus sign), "0": a change, with its sign. */
+  const signed = (value: number, digits = 0) => {
+    const text = number(Math.abs(value), digits);
+    return Number(text.replace(/\D/g, '')) === 0 ? text : `${value > 0 ? '+' : '−'}${text}`;
+  };
 
   return {
     locale,
@@ -62,6 +72,11 @@ function createFormat(locale: Locale) {
     starsRange: (low: number, high: number) => `${number(low, 2)}–${number(high, 2)}★`,
     /** "#971", or a dash without a rank. */
     rank: (value: number | null | undefined) => (value == null ? '—' : `#${number(value, 0)}`),
+    signed,
+    /** pp gained or lost, with a decimal: "+12,3 pp". */
+    ppChange: (value: number) => `${signed(value, 1)}${NBSP}pp`,
+    /** A calendar day (YYYY-MM-DD) short: "8 de dic" / "Dec 8". */
+    day: (day: string) => shortDay.format(new Date(`${day}T00:00:00Z`)),
     /** The country's name in this language ("CO" → "Colombia"), or the code without one. */
     country(code: string): string {
       try {

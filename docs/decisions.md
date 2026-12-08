@@ -10,6 +10,97 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 032 · Pestaña "Progreso": gráficas propias en SVG, cifras de 7 y 30 días y la meta como línea (dic 2026)
+
+**Contexto.** Con el historial diario (osu!path 031), el jugador tiene que ver cómo suben su pp y
+su puesto. Los días sembrados solo traen el puesto global.
+
+**Decisión.**
+
+- **`/u/[usuario]/progreso`** (y `/en/…`, el mismo segmento, como `cercanos`), con la pestaña
+  Resumen | Cercanos y meta | Recientes | Progreso | Comparar. Con cinco, en el celular la fila se desplaza de lado dentro de su píldora.
+- **Cifras** (`features/progress/rules.ts`, con pruebas):
+  - **Últimos 7 y 30 días:** pp ganado y puestos subidos, del primer al último día con dato dentro
+    de la ventana. Los puestos son los del país; si no hay dos días con puesto en el país, los del
+    mundo, y el texto lo dice ("en el mundo"). Sin dos días de pp, los puestos van primero.
+  - **Mejor día:** el que más pp sumó frente al día anterior. Un hueco en el historial no cuenta
+    como un solo día.
+  - **Racha:** días seguidos, hasta el último, con más pp que el anterior. Se rompe si el último
+    día es de antes de ayer.
+  - El día de hoy usa la lectura en vivo del perfil si su foto todavía no está guardada (se guarda
+    después de la respuesta).
+- **Dos gráficas, nunca una con dos escalas:** pp en rosado y puesto en cian, invertido (#1
+  arriba). El rango (7 días, 30 días por defecto, Todo) y el puesto (en el país o global) van en
+  una fila de links (`?rango=7d`, `?puesto=global`) que el servidor vuelve a dibujar, sin
+  JavaScript. Sin `?puesto`, el puesto es el del país, salvo que en el rango solo el global tenga
+  dos días (el historial sembrado).
+- **SVG propio, sin librería:** el trazo se estira con `preserveAspectRatio='none'` y
+  `vector-effect: non-scaling-stroke`, y los números, los puntos y la meta van en HTML encima para
+  que no se deformen. Los días van por fecha, así que un hueco se ve como hueco. Hay puntos hasta
+  31 días; con más, solo la línea y el último.
+- **Meta realista de "Cercanos y meta"** (osu!path 022) como línea discontinua: su pp en la
+  gráfica de pp y su puesto en la del país. Lee las mismas páginas del ranking, con caché de un
+  día. Mientras cargan, las gráficas se ven sin la línea (Suspense).
+- **Accesible:** cada gráfica es un `slider` con las flechas, Inicio y Fin, y dice el día y el
+  valor, igual que al pasar el mouse. Debajo va una tabla `sr-only` con todos los días y la meta.
+- **En el Resumen**, una tarjeta "Esta semana: +X pp · +Y puestos en el país" que lleva a
+  Progreso, debajo del bento. Sin base de datos no aparece.
+
+**Consecuencia.**
+
+- La página cuesta una consulta a Postgres y, si la meta no está en caché, las páginas del ranking
+  de "Cercanos y meta".
+- Mientras un jugador no tenga dos días de pp, las cifras de pp dicen "Aún sin…". Con la semilla
+  de AlmeisZ, la gráfica global tiene 90 días desde el primer día.
+
+## osu!path 031 · Historial diario de los jugadores: una foto por día en Postgres (dic 2026)
+
+**Contexto.** Para que un jugador vea cómo sube su pp y su puesto día a día hace falta guardar
+cada día lo que osu! dice de él: la API solo da el valor de hoy, más el puesto global de los
+últimos 90 días (`rank_history`). No hay historial de pp ni del puesto en el país.
+
+**Decisión.**
+
+- **Dos tablas** en el Postgres que ya está (osu!path 016 y 021), con RLS y sin políticas:
+  - `player_snapshots`: una fila por jugador y día (`@db.Date`, el día en `APP_TIMEZONE`) con
+    pp, puesto global, puesto en el país, precisión, cantidad de plays y su mejor play (pp y
+    beatmap). Toda cifra admite `null`: los días sembrados solo traen el puesto global.
+  - `tracked_players`: los jugadores que sigue el cron, solo con su ID de osu! y su nombre
+    público.
+- **La primera foto del día gana** (`ON CONFLICT DO NOTHING`): la del cron (7 a. m. en
+  Colombia) o la de la primera visita. Así el día no cambia según quién abra el perfil.
+- **Quién escribe** (`src/lib/player-history.ts`):
+  - **Cada visita a un perfil** guarda la foto del día si no existe, con `after()`, sin llamadas
+    extra: el perfil ya leyó el usuario y su top. Sin base, o si falla, la página es la misma y
+    queda un aviso en el log, como el catálogo.
+  - **"Este soy yo"** sigue al jugador (upsert con su ID y nombre) y **"Dejar de ser este
+    jugador"** deja de seguir al que nombraba la cookie. Su historial se queda.
+  - **El cron diario** (`/api/cron/db-ping`, osu!path 017) hace el ping y toma la foto de los
+    seguidos que todavía no la tienen hoy, de cinco en cinco por el limitador compartido. Un
+    jugador que osu! no responde queda pendiente para la siguiente corrida, y pasados 45 s deja el
+    resto para mañana (la respuesta dice `snapshots` y `pending`).
+- **Costo: 2 llamadas por jugador** (usuario y top), más un token por corrida. Medido con
+  `bun run osu:calls AlmeisZ --snapshot` contra la API real: 2 llamadas en 0,5 s. Con la ráfaga
+  de 80 del limitador caben 40 jugadores de una vez; después, uno cada 2 s.
+- **Semilla como migración** (`seed_almeisz_history`), como la del catálogo: la genera
+  `bun run progress:seed AlmeisZ` con su `rank_history`. **89 días** de puesto global (del 10 de
+  septiembre al 7 de diciembre de 2026); el de hoy lo pone la primera foto real. Los días
+  sembrados no inventan pp ni puesto en el país: osu! no los da, y estimarlos con la curva de hoy
+  haría bajar un pp que en realidad no bajó. La migración también sigue a AlmeisZ, que marcó
+  "Este soy yo" antes de que existiera el seguimiento.
+
+**Consecuencia.**
+
+- El historial empieza el día en que alguien abre el perfil o marca "Este soy yo"; antes solo
+  hay lo que dé la semilla.
+- Quien marcó "Este soy yo" antes de este cambio no queda seguido hasta que lo marque de nuevo
+  (salvo AlmeisZ, por la semilla).
+- Sin cuentas (osu!path 015), cualquiera puede seguir o dejar de seguir a cualquier jugador: si
+  dos navegadores dicen ser el mismo y uno lo deja, el cron deja de tomarle la foto (las visitas
+  la siguen tomando). Es un dato público y la consecuencia es una foto menos al día.
+- Un jugador seguido cuesta 2 llamadas al día; con cientos, el cron necesitaría más de una
+  corrida o un presupuesto mayor.
+
 ## osu!path 030 · Recientes y "Para repetir" en `/u/[usuario]/recientes` (dic 2026)
 
 **Contexto.** El sitio solo leía el top 100: no sabía qué jugó el jugador hoy, ni qué mapas casi
