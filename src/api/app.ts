@@ -8,6 +8,7 @@ import { newRouter } from '@/api/router';
 import { cronRoutes } from '@/api/routes/cron';
 import { healthRoutes } from '@/api/routes/health';
 import { env } from '@/lib/env';
+import { snapshotTracked } from '@/lib/player-history';
 import { getPrisma } from '@/lib/prisma';
 
 /*
@@ -31,7 +32,7 @@ export function createApi() {
 
 /**
  * osu!path has no external consumers yet (docs/decisions.md, osu!path 015): the liveness check,
- * and the daily cron that keeps the database awake when there are its secret and a database.
+ * and the daily cron that keeps the database awake and takes the tracked players' snapshots when there are its secret and a database.
  */
 export const api = withDocs(createApi(), { ui: env.NODE_ENV === 'development' }).route(
   '/',
@@ -47,7 +48,10 @@ export function withCron(
   if (secret && hasDatabase) {
     app.route(
       '/',
-      cronRoutes(secret, () => getPrisma().$queryRaw`SELECT 1`),
+      cronRoutes(secret, {
+        ping: () => getPrisma().$queryRaw`SELECT 1`,
+        snapshot: () => snapshotTracked(),
+      }),
     );
   }
 }

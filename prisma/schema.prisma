@@ -67,3 +67,36 @@ model CatalogTop {
   @@id([beatmapId, mods, userId])
   @@map("catalog_tops")
 }
+
+// ─── PLAYER HISTORY ─────────────────────────────────────────────────────────
+// One snapshot per player and day (docs/decisions.md, osu!path 031), the day in APP_TIMEZONE: the
+// first reading of that day wins. Written by src/lib/player-history.ts on a profile visit and by
+// the daily cron, read by /u/[usuario]/progreso. Every stat is nullable: the seeded days only
+// know the global rank (osu!'s rank_history).
+model PlayerSnapshot {
+  userId        Int      @map("user_id")
+  day           DateTime @db.Date
+  pp            Float?
+  globalRank    Int?     @map("global_rank")
+  countryRank   Int?     @map("country_rank")
+  accuracy      Float?
+  playCount     Int?     @map("play_count")
+  bestPp        Float?   @map("best_pp")
+  bestBeatmapId Int?     @map("best_beatmap_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@id([userId, day])
+  @@map("player_snapshots")
+}
+
+// The players the cron snapshots every day: the ones someone marked "Este soy yo" (osu!path 026),
+// with only their osu! ID and public name. "Dejar de ser este jugador" deletes the row.
+model TrackedPlayer {
+  userId    Int      @id @map("user_id")
+  username  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("tracked_players")
+}

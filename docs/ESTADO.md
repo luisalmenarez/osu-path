@@ -220,6 +220,13 @@
   la sesión (plays, pasadas, mejor pp y cuántas entraron al top) y "Para repetir": mapas pasados
   con 0 a 2 misses pero con menos precisión que el top, o fallados después del 75 %, con una frase
   del pp que sumarían. 4 llamadas en frío con el token.
+- **Historial diario de los jugadores** (ADR osu!path 031):
+  - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
+    play) y `tracked_players` con los que marcan "Este soy yo".
+  - Cada visita a un perfil guarda la foto del día sin llamadas extra, y el cron diario la toma de
+    los seguidos: 2 llamadas por jugador.
+  - AlmeisZ arranca con 89 días de puesto global sembrados desde `rank_history`
+    (`bun run progress:seed`).
 
 ## Sigue
 
