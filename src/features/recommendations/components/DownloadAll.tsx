@@ -116,8 +116,9 @@ export function DownloadAll({
             : null}
         </p>
       </div>
+      {/* On a phone the page says instead that .osz files are imported on a computer. */}
       {mode ? (
-        <p className='m-0 text-sm text-muted-foreground'>
+        <p className='m-0 text-sm text-muted-foreground max-sm:hidden'>
           {mode === 'folder' ? t.download.hintFolder : t.download.hintZip}
         </p>
       ) : null}

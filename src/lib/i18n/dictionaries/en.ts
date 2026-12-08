@@ -451,12 +451,11 @@ export const en: Dictionary = {
       if (reason.key === 'nearEnd') {
         return `You failed at ${f.percent(reason.values.progress * 100)} of the map: it was almost yours`;
       }
-      const { misses, accuracy, target, gain, pp } = reason.values;
+      const { misses, accuracy, target, current, pp } = reason.values;
       const played = `${missCount(misses)} and ${f.percent(accuracy * 100, 2)}`;
       const goal = f.percent(target * 100, 1);
-      if (gain != null && gain >= 1) return `${played}: at ${goal} you\'d gain about ${f.pp(gain)}`;
-      if (pp != null) return `${played}: at ${goal} the play would be worth about ${f.pp(pp)}`;
-      return `${played}: your top averages ${goal}`;
+      if (current == null || pp == null) return `${played}: at ${goal} it would match your top`;
+      return `${played}: at ${goal} it would go from ${f.integer(current)} to ${f.pp(pp)}`;
     },
     empty: {
       title: 'No plays in the last 24 hours',

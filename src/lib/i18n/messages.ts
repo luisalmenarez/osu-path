@@ -60,12 +60,12 @@ export type AxisGap = {
 export type ReplayReason =
   | {
       key: 'accuracy';
-      /** gain: what the total would gain at target; pp: what the play would be worth (null: unranked). */
+      /** current: what the play is worth; pp: what it would be worth at target (both null: unranked). */
       values: {
         misses: number;
         accuracy: number;
         target: number;
-        gain: number | null;
+        current: number | null;
         pp: number | null;
       };
     }

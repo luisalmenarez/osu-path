@@ -134,7 +134,7 @@ describe('worthReplaying', () => {
   });
   it('says nothing about pp on an unranked map', () => {
     const [found] = worthReplaying([play(1, { pp: null })], [], 0.98);
-    expect(found!.reason).toMatchObject({ values: { gain: null, pp: null } });
+    expect(found!.reason).toMatchObject({ values: { current: null, pp: null } });
   });
   it('adds fails near the end of maps never passed, after the passes', () => {
     const found = worthReplaying(
@@ -164,7 +164,8 @@ describe('worthReplaying', () => {
     const [sixSeven] = found;
     expect(sixSeven!.reason).toMatchObject({ key: 'accuracy', values: { misses: 0 } });
     if (sixSeven!.reason.key !== 'accuracy') throw new Error('accuracy expected');
-    expect(sixSeven!.reason.values.gain).toBeGreaterThan(1);
+    const { current, pp } = sixSeven!.reason.values;
+    expect(pp! - current!).toBeGreaterThan(1);
   });
 });
 

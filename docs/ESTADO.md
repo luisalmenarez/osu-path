@@ -240,6 +240,10 @@
 
 - **Visitas con Vercel Web Analytics** (ADR osu!path 034): activado en el proyecto de Vercel y en
   el layout. Páginas vistas sin cookies de rastreo; el CSP no cambia.
+- **Pulido de Recientes y Práctica:** las frases de "Para repetir" tienen una sola forma ("0 misses
+  y 94,37 %: con 97,7 % pasaría de 98 a 102 pp"; sin pp, "igualaría tu top"), ordenadas igual que
+  antes por lo que sumarían al total. En el celular, "Descargar todos" muestra el aviso de que los
+  .osz se importan en osu! de computador y no "Elige una carpeta…", en Práctica y en las listas.
 
 ## Sigue
 
