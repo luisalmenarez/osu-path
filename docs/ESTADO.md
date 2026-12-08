@@ -244,6 +244,10 @@
   en español e inglés con `hreflang`, canonical y alternates en todas las páginas, título propio
   del inicio, descripción propia de cada mapa e imagen Open Graph del sitio para el inicio y
   /mapas.
+- **Pulido de Recientes y Práctica:** las frases de "Para repetir" tienen una sola forma ("0 misses
+  y 94,37 %: con 97,7 % pasaría de 98 a 102 pp"; sin pp, "igualaría tu top"), ordenadas igual que
+  antes por lo que sumarían al total. En el celular, "Descargar todos" muestra el aviso de que los
+  .osz se importan en osu! de computador y no "Elige una carpeta…", en Práctica y en las listas.
 
 ## Sigue
 

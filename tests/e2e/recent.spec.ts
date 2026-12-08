@@ -28,9 +28,11 @@ test('opens the recent plays from the tabs, with the session, "Para repetir" and
   await expect(replay).toHaveCount(2);
   await expect(replay.first()).toContainText('Six Seven');
   await expect(replay.first()).toContainText(
-    /0 misses y 94,37\s%: con 97,7\s% ganarías unos \d+\spp/,
+    /0 misses y 94,37\s%: con 97,7\s% pasaría de \d+ a \d+\spp/,
   );
-  await expect(replay.nth(1)).toContainText(/1 miss y 92,30\s%: con 97,7\s% la play valdría/);
+  await expect(replay.nth(1)).toContainText(
+    /1 miss y 92,30\s%: con 97,7\s% pasaría de \d+ a \d+\spp/,
+  );
 
   // Every play, failed ones with an F and how far they got.
   const rows = page.getByRole('list', { name: 'Tus plays recientes' }).getByRole('listitem');

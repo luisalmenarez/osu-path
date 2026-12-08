@@ -76,6 +76,16 @@ test('saves maps from "Para repetir" and the lists, works out their status and c
   await expect(page.getByText('1 por jugar')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Descargar todos \(\d\)$/ })).toBeVisible();
 
+  // On a phone, the phone notice instead of the folder hint.
+  const hint = page.getByText('Elige una carpeta, por ejemplo la de Songs de osu!.');
+  const phone = page.getByText('En el celular se descargan, pero los .osz se importan en osu!');
+  await expect(hint).toBeVisible();
+  await expect(phone).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(phone).toBeVisible();
+  await expect(hint).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   // By hand, and it stays after a reload.
   const saved = page.waitForResponse((response) => response.request().method() === 'POST');
   await status.selectOption('MASTERED');

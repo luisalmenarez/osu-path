@@ -43,6 +43,7 @@ export function PracticeSection({
     <div className='flex flex-col gap-4'>
       {stored ? null : <p className='m-0 text-sm text-muted-foreground'>{t.practice.local}</p>}
       <DownloadAll maps={[...maps]} list={t.practice.downloadName} />
+      <p className='m-0 text-sm text-muted-foreground sm:hidden'>{t.download.phone}</p>
       <PracticeList
         label={t.practice.list(player.username)}
         maps={maps}

@@ -126,7 +126,7 @@ export function worthReplaying(
         misses: clean.statistics.miss,
         accuracy: clean.accuracy,
         target: topAccuracy,
-        gain,
+        current: pp == null ? null : clean.pp,
         pp,
       };
       found.push({ score: clean, reason: { key: 'accuracy', values }, order: 1 + (gain ?? 0) });

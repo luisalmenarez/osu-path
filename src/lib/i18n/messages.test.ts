@@ -142,3 +142,24 @@ describe('comparison gaps', () => {
     );
   });
 });
+
+describe('"Para repetir"', () => {
+  const values = { misses: 0, accuracy: 0.9437, target: 0.977, current: 98.4, pp: 101.6 };
+  const reason = { key: 'accuracy', values } as const;
+
+  it('says the same thing in one shape: the pp now and at the top accuracy', () => {
+    expect(es.t.recent.reason(reason, es.f)).toBe(
+      '0 misses y 94,37 %: con 97,7 % pasaría de 98 a 102 pp',
+    );
+    expect(en.t.recent.reason(reason, en.f)).toBe(
+      '0 misses and 94.37%: at 97.7% it would go from 98 to 102 pp',
+    );
+  });
+
+  it('on an unranked map, without pp', () => {
+    const unranked = { key: 'accuracy', values: { ...values, current: null, pp: null } } as const;
+    expect(es.t.recent.reason(unranked, es.f)).toBe(
+      '0 misses y 94,37 %: con 97,7 % igualaría tu top',
+    );
+  });
+});

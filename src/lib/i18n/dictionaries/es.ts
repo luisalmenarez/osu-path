@@ -451,12 +451,11 @@ export const es = {
       if (reason.key === 'nearEnd') {
         return `Fallaste al ${f.percent(reason.values.progress * 100)} del mapa: ya casi era tuyo`;
       }
-      const { misses, accuracy, target, gain, pp } = reason.values;
+      const { misses, accuracy, target, current, pp } = reason.values;
       const played = `${missCount(misses)} y ${f.percent(accuracy * 100, 2)}`;
       const goal = f.percent(target * 100, 1);
-      if (gain != null && gain >= 1) return `${played}: con ${goal} ganarías unos ${f.pp(gain)}`;
-      if (pp != null) return `${played}: con ${goal} la play valdría unos ${f.pp(pp)}`;
-      return `${played}: tu top promedia ${goal}`;
+      if (current == null || pp == null) return `${played}: con ${goal} igualaría tu top`;
+      return `${played}: con ${goal} pasaría de ${f.integer(current)} a ${f.pp(pp)}`;
     },
     empty: {
       title: 'Sin plays en las últimas 24 horas',
