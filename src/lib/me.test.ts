@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeMe, encodeMe } from './rules';
+import { decodeMe, encodeMe } from './me';
 
 describe('the "mi perfil" cookie', () => {
   it('keeps the ID and the name, and reads them back', () => {

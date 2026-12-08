@@ -1,7 +1,7 @@
 import { BadgeCheck, UserRoundCheck } from 'lucide-react';
 
 import { rememberMe } from '@/features/me/actions';
-import type { Me } from '@/features/me/schema';
+import type { Me } from '@/lib/me';
 
 /**
  * On a player's card: "Este soy yo" keeps them as this browser's player (osu!path 026). On the

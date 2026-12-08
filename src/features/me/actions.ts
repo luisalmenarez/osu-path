@@ -3,10 +3,8 @@
 import { cookies } from 'next/headers';
 
 import { ME_COOKIE } from '@/config/routes';
+import { encodeMe, meSchema } from '@/lib/me';
 import { parseFormData } from '@/lib/validation';
-
-import { encodeMe } from './rules';
-import { meSchema } from './schema';
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
