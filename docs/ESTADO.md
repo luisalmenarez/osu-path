@@ -237,18 +237,33 @@
   perfil", en Postgres por ID de osu! (tabla `practice_maps`, con RLS) o en `localStorage` si no
   hay base de datos. Pestaña `/u/[usuario]/practica` con el estado de cada mapa (por jugar,
   jugando o dominado, calculado de recientes y top, o a mano), quitar y "Descargar todos".
+- **Visitas con Vercel Web Analytics** (ADR osu!path 034): activado en el proyecto de Vercel y en
+  el layout. Páginas vistas sin cookies de rastreo; el CSP no cambia.
 - **Buscadores** (ADR osu!path 035): sin `noindex`, `robots.txt` (todo menos la API y las
   imágenes), `sitemap.xml` con el inicio, /mapas, los sets del catálogo y los jugadores seguidos
   en español e inglés con `hreflang`, canonical y alternates en todas las páginas, título propio
   del inicio, descripción propia de cada mapa e imagen Open Graph del sitio para el inicio y
   /mapas.
 
+
 ## Sigue
 
 - Las funcionalidades en curso en sus propias ramas.
-- **Ideas para después:** dominio propio, Sentry (`SENTRY_DSN`), más jugadores medidos para la
+- **Ideas para después:** dominio propio, más jugadores medidos para la
   tabla del siguiente paso (`bun run osu:reference`) y otros modos de osu!.
 
 ## Pendiente
 
-Nada pendiente por ahora.
+- **Sentry** (ADR osu!path 034). El código ya está listo y dormido; falta la cuenta:
+  1. Aceptar los términos de Sentry en
+     <https://vercel.com/luis-almenarezs-projects/~/integrations/accept-terms/sentry?source=cli>.
+  2. `vercel integration add sentry --plan am3_f -m name=osu-path -m region=us
+-m platform=javascript-nextjs -n osu-path -e production --no-env-pull` (plan Developer,
+     gratis), desde una carpeta enlazada al proyecto `osu-path`.
+  3. `vercel env ls production`: si la integración dejó el DSN solo como `NEXT_PUBLIC_SENTRY_DSN`,
+     crear `SENTRY_DSN` con el mismo valor (`vercel env add SENTRY_DSN production`, pegándolo sin
+     imprimirlo). La app lee `SENTRY_DSN` (`src/lib/env.ts`) y `next.config.ts` lo pasa al
+     navegador. `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` suben los source maps.
+  4. Redesplegar producción, lanzar un error de prueba (por ejemplo, un `throw` temporal en una
+     ruta), verlo en Sentry y quitar la prueba. Revisar que el CSP no reporte violaciones: el
+     origen de Sentry entra solo desde el DSN (`src/proxy.ts`).

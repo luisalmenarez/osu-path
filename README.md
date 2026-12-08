@@ -23,6 +23,8 @@ keeps them in the header, one tap from their pages, with no account. The site
 speaks Spanish and English. It uses the public osu! API and is not affiliated with osu! or ppy.
 To run it locally you only need osu! OAuth credentials: see
 [Correrlo en local](#correrlo-en-local). The code and its comments are in English; the docs, in Spanish.
+Visits are counted with Vercel Web Analytics: pages viewed, country, browser and referrer, with
+no tracking cookies.
 
 ## En español
 
@@ -153,7 +155,8 @@ Next.js 16 (App Router) con React 19, TypeScript, Tailwind 4 y Bun. Publicado en
 Supabase (Postgres) para el ritmo de llamadas que comparten las instancias, el catálogo de mapas,
 que crece con cada perfil que se abre, y el historial diario de los jugadores (una foto al día,
 que toma un cron de Vercel). Vitest y Playwright
-(con axe) en el CI. Para los buscadores hay `sitemap.xml` y `robots.txt`. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
+(con axe) en el CI. Las visitas se miden con Vercel Web Analytics: páginas vistas, país, navegador
+y de dónde llega la visita, sin cookies de rastreo. Para los buscadores hay `sitemap.xml` y `robots.txt`. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ### Contribuir

@@ -1,5 +1,6 @@
 import './globals.css';
 
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Fredoka, Geist_Mono, Nunito } from 'next/font/google';
 import { headers } from 'next/headers';
@@ -62,6 +63,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           {children}
         </ThemeProvider>
+        {/* Page views without cookies (README). Vercel serves the script, so it counts only there. */}
+        <Analytics />
       </body>
     </html>
   );
