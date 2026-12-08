@@ -24,6 +24,23 @@ test('sitemap.xml lists the pages in both languages with hreflang', async ({ req
   expect(locs).toEqual(expect.arrayContaining(['/mapas/770300', '/en/mapas/770300']));
   expect(xml).toMatch(/hreflang="en" href="https?:\/\/[^"]+\/en\/mapas"/);
   expect(xml).toMatch(/hreflang="x-default" href="https?:\/\/[^"]+\/mapas"/);
+  expect(locs.some((loc) => loc?.includes('/comparar'))).toBe(false);
+});
+
+// The comparisons are noindex (osu!path 036); the profiles stay indexable.
+test('the comparisons are noindex, the profiles are not', async ({ page }) => {
+  const robots = () => page.locator('meta[name="robots"]').getAttribute('content');
+  for (const url of [
+    '/comparar',
+    '/en/comparar',
+    '/comparar/AlmeisZ/SCT_WyZN',
+    '/en/comparar/AlmeisZ/no-existe-este-jugador',
+  ]) {
+    await page.goto(url);
+    expect(await robots()).toBe('noindex, follow');
+  }
+  await page.goto('/u/AlmeisZ');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
 const PAGES = [

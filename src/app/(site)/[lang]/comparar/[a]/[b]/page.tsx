@@ -38,6 +38,9 @@ async function loadPlayers(a: string, b: string) {
   return Promise.all([load(a), load(b)]);
 }
 
+// Search engines skip the comparisons (osu!path 036); the profiles stay indexed.
+const robots = { index: false, follow: true };
+
 const localeOf = (lang: string): Locale => (isLocale(lang) ? lang : DEFAULT_LOCALE);
 
 export async function generateMetadata({
@@ -48,7 +51,7 @@ export async function generateMetadata({
   const { t } = getDictionary(locale);
   const [first, second] = await loadPlayers(a, b);
   if (first.result.status !== 'ok' || second.result.status !== 'ok') {
-    return { title: t.compare.fallbackTitle };
+    return { title: t.compare.fallbackTitle, robots };
   }
   const names = [first.result.player.username, second.result.player.username] as const;
   const title = t.compare.title(...names);
@@ -58,6 +61,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: alternatesFor(locale, path),
+    robots,
     openGraph: { title, description },
     twitter: { card: 'summary_large_image' },
   };
