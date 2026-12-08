@@ -37,6 +37,7 @@ export const en: Dictionary = {
     summary: 'Summary',
     nearby: 'Nearby and goal',
     recent: 'Recent',
+    practice: 'Practice',
     compare: 'Compare',
   },
   me: {
@@ -416,6 +417,40 @@ export const en: Dictionary = {
     unavailable: {
       title: "osu! isn't answering",
       text: "We couldn't read the recent plays. Try again in a moment.",
+    },
+  },
+  practice: {
+    add: 'Practice',
+    saved: 'Practicing',
+    map: (title: string, version: string) => `${title} [${version}]`,
+    needMe: 'To save maps to your practice list, first say who you are.',
+    findMe: 'Find your profile and tap "This is me" on its card',
+    title: (name: string) => `${name} · Practice`,
+    description: (name: string) =>
+      `The maps ${name} saved to practice, with their status: to play, playing or mastered.`,
+    loading: 'Reading the practice list…',
+    intro:
+      'The maps you saved with "Practice", with their difficulty and mods. The status comes from your recent plays and your top: playing if you tried it in the last 24 hours, mastered with an A or better at your top\'s accuracy. You can change it by hand.',
+    list: (name: string) => `${name}'s practice list`,
+    statuses: { TO_PLAY: 'To play', PLAYING: 'Playing', MASTERED: 'Mastered' },
+    auto: (status: string) => `Automatic: ${status}`,
+    status: (map: string) => `Status of ${map}`,
+    remove: (map: string) => `Remove ${map} from the list`,
+    count: (count: number, status: string) => `${count} ${status.toLowerCase()}`,
+    local: "The database isn't available: this list lives only in this browser.",
+    downloadName: 'practice',
+    empty: {
+      title: 'Your list is empty',
+      text: 'Tap "Practice" on any map (your lists, the catalog or "Worth replaying") and it shows up here.',
+    },
+    emptyOther: {
+      title: 'No maps to practice',
+      text: (name: string) => `${name} hasn\'t saved any maps to practice yet.`,
+    },
+    elsewhere: {
+      title: 'This list lives in another browser',
+      text: (name: string) =>
+        `Without a database, ${name}\'s list is kept only in the browser where they said "This is me".`,
     },
   },
   compare: {

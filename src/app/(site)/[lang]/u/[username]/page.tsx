@@ -7,6 +7,8 @@ import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { playerPath } from '@/config/routes';
 import { ThisIsMe } from '@/features/me/components/ThisIsMe';
 import { getMe } from '@/features/me/me-data';
+import { practiceSlot } from '@/features/practice/components/practice-slot';
+import { getPracticeContext } from '@/features/practice/practice-data';
 import { PlayerProfileView } from '@/features/profile/components/PlayerProfileView';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { getPlayerProfile } from '@/features/profile/profile-data';
@@ -48,9 +50,10 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const messages = getDictionary(locale);
   const query = playerParamSchema.safeParse(username);
-  const [result, me] = await Promise.all([
+  const [result, me, practiceContext] = await Promise.all([
     query.success ? getPlayerProfile(query.data) : { status: 'not-found' as const },
     getMe(),
+    getPracticeContext(),
   ]);
   // The name osu! gives once the player is found; what was typed until then.
   const name =
@@ -60,6 +63,14 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
         ? query.data
         : username;
   const { t } = messages;
+  const thisIsMe =
+    result.status === 'ok' ? (
+      <ThisIsMe
+        player={{ id: result.player.id, name: result.player.username }}
+        me={me}
+        labels={{ thisIsMe: t.me.thisIsMe, itsYou: t.me.itsYou }}
+      />
+    ) : null;
   return (
     <>
       <SiteHeader locale={locale} path={playerPath(query.success ? query.data : username)}>
@@ -75,19 +86,7 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
             <PlayerTabs locale={locale} name={name} current='summary' />
           ) : null}
         </div>
-        <PlayerProfileView
-          result={result}
-          messages={messages}
-          cardAction={
-            result.status === 'ok' ? (
-              <ThisIsMe
-                player={{ id: result.player.id, name: result.player.username }}
-                me={me}
-                labels={{ thisIsMe: t.me.thisIsMe, itsYou: t.me.itsYou }}
-              />
-            ) : null
-          }
-        />
+        <PlayerProfileView result={result} messages={messages} cardAction={thisIsMe} />
         {/* The profile first; the lists take longer and stream in after it. */}
         {result.status === 'ok' ? (
           <Suspense fallback={<MapListsSkeleton messages={messages} />}>
@@ -95,6 +94,7 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
               username={result.player.username}
               input={listsInput(result.player, result.profile)}
               messages={messages}
+              practice={practiceSlot(practiceContext, { claim: thisIsMe })}
             />
           </Suspense>
         ) : null}

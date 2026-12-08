@@ -36,6 +36,7 @@ export const es = {
     summary: 'Resumen',
     nearby: 'Cercanos y meta',
     recent: 'Recientes',
+    practice: 'Práctica',
     compare: 'Comparar',
   },
   me: {
@@ -413,6 +414,40 @@ export const es = {
     unavailable: {
       title: 'osu! no responde',
       text: 'No pudimos leer las plays recientes. Intenta de nuevo en un momento.',
+    },
+  },
+  practice: {
+    add: 'Practicar',
+    saved: 'En práctica',
+    map: (title: string, version: string) => `${title} [${version}]`,
+    needMe: 'Para guardar mapas en tu lista de práctica, primero di quién eres.',
+    findMe: 'Busca tu perfil y toca "Este soy yo" en su carta',
+    title: (name: string) => `${name} · Práctica`,
+    description: (name: string) =>
+      `Los mapas que ${name} guardó para practicar, con su estado: por jugar, jugando o dominado.`,
+    loading: 'Leyendo la lista de práctica…',
+    intro:
+      'Los mapas que guardaste con "Practicar", con su dificultad y mods. El estado sale de tus plays recientes y tu top: jugando si lo intentaste en las últimas 24 horas, dominado con un A o mejor a la precisión de tu top. Puedes cambiarlo a mano.',
+    list: (name: string) => `Lista de práctica de ${name}`,
+    statuses: { TO_PLAY: 'Por jugar', PLAYING: 'Jugando', MASTERED: 'Dominado' },
+    auto: (status: string) => `Automático: ${status}`,
+    status: (map: string) => `Estado de ${map}`,
+    remove: (map: string) => `Quitar ${map} de la lista`,
+    count: (count: number, status: string) => `${count} ${status.toLowerCase()}`,
+    local: 'La base de datos no está disponible: esta lista vive solo en este navegador.',
+    downloadName: 'practica',
+    empty: {
+      title: 'Tu lista está vacía',
+      text: 'Toca "Practicar" en cualquier mapa (tus listas, el catálogo o "Para repetir") y aparece aquí.',
+    },
+    emptyOther: {
+      title: 'Sin mapas para practicar',
+      text: (name: string) => `${name} aún no ha guardado mapas para practicar.`,
+    },
+    elsewhere: {
+      title: 'Esta lista vive en otro navegador',
+      text: (name: string) =>
+        `Sin base de datos, la lista de ${name} se guarda solo en el navegador donde dijo "Este soy yo".`,
     },
   },
   compare: {

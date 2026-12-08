@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { CoverArt } from '@/components/shared/CoverArt';
 
@@ -21,6 +22,8 @@ export type MapCardData = {
   pp: string;
   /** A second chip, by list: the skill it asks ("Speed 41 %") or how many tops have it. */
   chip?: string;
+  /** The page's control for this map, on the cover: "Practicar" (osu!path 033). */
+  practice?: ReactNode;
 };
 
 const chipClass =
@@ -69,6 +72,7 @@ export function MapCard({
           </div>
         </div>
       </Link>
+      {map.practice ? <div className='absolute top-[94px] left-3'>{map.practice}</div> : null}
       {downloadable ? (
         <DownloadButton
           setId={map.setId}

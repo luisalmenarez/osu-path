@@ -5,6 +5,8 @@ import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
 import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { comparePath, ROUTES } from '@/config/routes';
+import { practiceSlot } from '@/features/practice/components/practice-slot';
+import { getPracticeContext } from '@/features/practice/practice-data';
 import { CompareSearch } from '@/features/profile/components/CompareSearch';
 import { CompareState } from '@/features/profile/components/CompareState';
 import { CompareView } from '@/features/profile/components/CompareView';
@@ -62,7 +64,7 @@ export default async function ComparePage({ params }: PageProps<'/[lang]/compara
   const { lang, a, b } = await params;
   const locale = localeOf(lang);
   const messages = getDictionary(locale);
-  const players = await loadPlayers(a, b);
+  const [players, practiceContext] = await Promise.all([loadPlayers(a, b), getPracticeContext()]);
   const [first, second] = players;
   const [one, two] = [first.result, second.result];
   // The names osu! gives once found; what was typed until then.
@@ -120,6 +122,7 @@ export default async function ComparePage({ params }: PageProps<'/[lang]/compara
                 rival={two.player.username}
                 plays={two.topPlays}
                 messages={messages}
+                practice={practiceSlot(practiceContext)}
               />
             </Suspense>
           </>

@@ -25,6 +25,8 @@ import {
   SORTS,
 } from '@/features/maps/schema';
 import { getMe } from '@/features/me/me-data';
+import { practiceSlot } from '@/features/practice/components/practice-slot';
+import { getPracticeContext } from '@/features/practice/practice-data';
 import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerQuerySchema } from '@/features/profile/schema';
 import { MapCard } from '@/features/recommendations/components/MapCard';
@@ -98,7 +100,8 @@ export default async function MapsPage({ params, searchParams }: PageProps<'/[la
   const messages = getDictionary(locale);
   const { t, f } = messages;
   const filters = parseFilters(await searchParams);
-  const catalog = await getCatalog();
+  const [catalog, practiceContext] = await Promise.all([getCatalog(), getPracticeContext()]);
+  const practice = practiceSlot(practiceContext);
   const base = localePath(locale, ROUTES.maps);
   const values = formValues(filters);
   const active = Object.keys(values).filter((key) => key !== 'orden').length;
@@ -115,6 +118,7 @@ export default async function MapsPage({ params, searchParams }: PageProps<'/[la
     stars: t.lists.withMods(f.stars(m.stars)),
     pp: m.pp === null ? '' : f.pp(m.pp),
     chip: m.tops > 0 ? t.lists.holders(m.tops) : undefined,
+    practice: practice(m),
   });
 
   return (

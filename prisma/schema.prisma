@@ -12,7 +12,8 @@ datasource db {
 }
 
 // osu!path has no users (docs/decisions.md, osu!path 015). Postgres holds what the server
-// instances share: the pace of the calls to osu! (osu!path 016) and the map catalog (021).
+// instances share: the pace of the calls to osu! (osu!path 016), the map catalog (021) and the
+// practice lists (033).
 
 // ─── OSU! API PACE ──────────────────────────────────────────────────────────
 // One row per bucket ("osu-api"): the tokens left (negative while calls wait in line for their
@@ -66,4 +67,31 @@ model CatalogTop {
 
   @@id([beatmapId, mods, userId])
   @@map("catalog_tops")
+}
+
+// ─── PRACTICE LIST ──────────────────────────────────────────────────────────
+// The maps a player saved with "Practicar" (docs/decisions.md, osu!path 033), by their osu! ID:
+// "mi perfil" (the osu-path-me cookie) says who adds them, and the list is theirs on any device
+// that says the same. `mods` is canonical, like the catalog's. `status` is set by hand; null
+// means the site works it out from the player's recent plays and top.
+enum PracticeStatus {
+  TO_PLAY
+  PLAYING
+  MASTERED
+}
+
+model PracticeMap {
+  userId    Int             @map("user_id")
+  beatmapId Int             @map("beatmap_id")
+  mods      String
+  setId     Int             @map("set_id")
+  title     String
+  artist    String
+  version   String
+  status    PracticeStatus?
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@id([userId, beatmapId, mods])
+  @@map("practice_maps")
 }

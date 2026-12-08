@@ -13,6 +13,8 @@ import { MapRadar } from '@/features/maps/components/MapRadar';
 import { getMapSet } from '@/features/maps/maps-data';
 import { mapAxes, modList, setDifficulties } from '@/features/maps/rules';
 import { selectionSchema, setParamSchema } from '@/features/maps/schema';
+import { practiceSlot } from '@/features/practice/components/practice-slot';
+import { getPracticeContext } from '@/features/practice/practice-data';
 import { DownloadButton } from '@/features/recommendations/components/DownloadButton';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
@@ -98,6 +100,7 @@ export default async function MapPage({
     selectionSchema.parse(await searchParams),
   );
   const m = selected!;
+  const practice = practiceSlot(await getPracticeContext(), { large: true });
   const axes = mapAxes(m);
   const [aim = '', speed = ''] = f.shares([axes.aim, axes.speed]);
   const radarValues = { aim, speed, bpm: f.integer(m.bpm), length: f.duration(m.length) };
@@ -129,6 +132,7 @@ export default async function MapPage({
             ) : null}
           </div>
           <div className='flex flex-wrap items-center gap-3'>
+            {practice(m)}
             <DownloadButton setId={m.setId} title={m.title} className='min-h-12 px-5 text-[15px]' />
             <NewTabLink
               href={osuLink(m.setId, m.beatmapId)}

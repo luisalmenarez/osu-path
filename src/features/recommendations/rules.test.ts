@@ -362,6 +362,7 @@ describe('rivalList', () => {
     beatmapId: id,
     setId: set,
     title: `Song ${id}`,
+    artist: 'Artist',
     version: 'Insane',
     mods: ['DT'],
     stars: 5.05,

@@ -16,6 +16,8 @@ const PAGES = [
   ['nearby', '/en/u/AlmeisZ/cercanos'],
   ['recientes', '/u/AlmeisZ/recientes'],
   ['recent', '/en/u/AlmeisZ/recientes'],
+  ['practica', '/u/AlmeisZ/practica'],
+  ['practice', '/en/u/AlmeisZ/practica'],
   ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
   ['mapas', '/mapas'],
   ['mapa', '/mapas/770300'],
@@ -34,7 +36,8 @@ for (const [name, path] of PAGES) {
       await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
-      if (/\/(cercanos|recientes)$/.test(path))
+      if (path.endsWith('/practica')) await expect(page.getByRole('heading').first()).toBeVisible();
+      else if (/\/(cercanos|recientes)$/.test(path))
         await expect(page.getByRole('listitem').first()).toBeVisible();
       else if (path.includes('/u/')) await expect(page.getByRole('tab').first()).toBeVisible();
       // The comparison's maps stream in after the cards.

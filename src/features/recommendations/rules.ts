@@ -370,6 +370,7 @@ export type RivalPlay = {
   beatmapId: number;
   setId: number;
   title: string;
+  artist: string;
   version: string;
   mods: string[];
   stars: number;

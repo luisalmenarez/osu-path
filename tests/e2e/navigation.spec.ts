@@ -139,6 +139,7 @@ test.describe('in English', () => {
       'Summary',
       'Nearby and goal',
       'Recent',
+      'Practice',
       'Compare',
     ]);
 
