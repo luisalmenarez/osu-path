@@ -133,6 +133,11 @@ Sin mockup; sale de las mismas piezas (osu!path 026):
   leer lo de atrás), con íconos rosados y la salida en `muted-foreground` bajo una línea.
 - **"Este soy yo" / "Eres tú":** píldora con borde cian, en el lugar donde estaba el link a
   cercanos.
+- **Links externos** (osu!, los mirrors de descarga): van con `NewTabLink`
+  (`components/shared`). Abren en una pestaña nueva con `rel="noopener noreferrer"` y avisan a
+  los lectores de pantalla "(se abre en una pestaña nueva)". Llevan el ícono `ExternalLink` donde
+  son un botón o un texto suelto, pero no en las filas de mejores plays, que son la fila entera.
+  Los links internos abren en la misma pestaña. `tests/e2e/external-links.spec.ts` lo revisa.
 
 Sin tokens nuevos.
 

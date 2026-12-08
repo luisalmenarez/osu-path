@@ -1,4 +1,5 @@
 import { CoverArt } from '@/components/shared/CoverArt';
+import { NewTabLink } from '@/components/shared/NewTabLink';
 import type { PlayerProfile } from '@/features/profile/profile-data';
 import { TOP_PLAYS_FIRST } from '@/features/profile/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
@@ -54,10 +55,9 @@ function Row({
   const accuracy = f.percent(play.accuracy * 100, 2);
   return (
     <li>
-      <a
+      <NewTabLink
         href={`https://osu.ppy.sh/beatmapsets/${play.setId}#osu/${play.beatmapId}`}
-        target='_blank'
-        rel='noreferrer'
+        newTab={t.site.newTab}
         className={`group ${ROW_GRID} rounded-stat border border-border bg-card px-3 py-2.5 text-foreground no-underline relative shadow-[var(--tile-shadow)] after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_var(--primary),0_12px_36px_-18px_var(--glow-primary)] after:transition-opacity after:duration-200 hover:after:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none lg:px-4`}
       >
         <span className='text-gradient font-heading text-xl font-bold [grid-area:rank] lg:text-2xl'>
@@ -109,7 +109,7 @@ function Row({
           <Mods mods={play.mods} />
           <span className='font-extrabold text-highlight'>{accuracy}</span>
         </span>
-      </a>
+      </NewTabLink>
     </li>
   );
 }
