@@ -47,7 +47,7 @@ type Snapshots = { snapshots: number; pending: number };
 /**
  * The daily cron that keeps Supabase awake (docs/decisions.md, osu!path 017): a free project
  * pauses after a week without activity, and then the site's shared limiter and the deploy's
- * migrations fail. It also takes the tracked players' snapshot of the day (osu!path 030). Mounted
+ * migrations fail. It also takes the tracked players' snapshot of the day (osu!path 031). Mounted
  * only with its secret and a database.
  */
 export function cronRoutes(secret: string, { ping, snapshot }: Daily) {

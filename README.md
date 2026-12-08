@@ -45,6 +45,9 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   país con su estilo y un mini radar, cuánto pp te falta para tu próxima meta (la realista, que
   alcanzas con 3 plays como tu mejor, o top 500, top 250…)
   y un simulador: "si haces una play de X pp, tu pp total sube Y y quedarías cerca del puesto Z".
+- **Recientes y "Para repetir"** (`/u/<usuario>/recientes`): tus plays de las últimas 24 horas,
+  también las fallidas, un resumen de la sesión y los mapas que casi fueron tuyos (pocos misses
+  pero menos precisión que tu top, o un fail cerca del final), con cuánto pp sumarías.
 - **Tu progreso día a día** (`/u/<usuario>/progreso`): gráficas de tu pp y tu puesto (en tu país
   o global) en 7 días, 30 días o todo, con tu meta realista como línea, y lo que subiste en 7 y 30
   días, tu mejor día y tu racha. osu!path guarda una foto al día de quien marca "Este soy yo".
@@ -53,7 +56,8 @@ le dice qué jugar después. Escribe tu usuario (o pega el link de tu perfil) y 
   tops donde aparece. "Para mi nivel" aplica tu rango cómodo.
 - **Tu perfil a mano, sin cuenta:** "Este soy yo" en tu carta te deja en el encabezado, con un
   menú hacia tu perfil, tus cercanos y "Compararme con…". Cada página tiene sus migas de pan, y
-  las de un jugador comparten las pestañas Resumen, Progreso, Cercanos y meta y Comparar.
+  las de un jugador comparten las pestañas Resumen, Cercanos y meta, Recientes, Progreso y
+  Comparar.
 
 | Inicio                            | Listas                                     | En el celular                                                              | Carta                                      |
 | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------ |

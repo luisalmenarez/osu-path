@@ -137,8 +137,9 @@ test.describe('in English', () => {
     const pages = page.getByRole('navigation', { name: "AlmeisZ's pages" });
     await expect(pages.getByRole('link')).toHaveText([
       'Summary',
-      'Progress',
       'Nearby and goal',
+      'Recent',
+      'Progress',
       'Compare',
     ]);
 

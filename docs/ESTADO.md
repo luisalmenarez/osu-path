@@ -195,17 +195,6 @@
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
-- **Progreso** (ADR osu!path 031): pestaña `/u/[usuario]/progreso` con gráficas de pp y de
-  puesto (en el país o global, invertido) en SVG propio, rangos de 7 días, 30 días y todo, la
-  meta realista como línea, y las cifras de 7 y 30 días, el mejor día y la racha. Tabla para
-  lectores de pantalla y lectura con el teclado. En el Resumen, la tarjeta "Esta semana".
-- **Historial diario de los jugadores** (ADR osu!path 030):
-  - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
-    play) y `tracked_players` con los que marcan "Este soy yo".
-  - Cada visita a un perfil guarda la foto del día sin llamadas extra, y el cron diario la toma de
-    los seguidos: 2 llamadas por jugador.
-  - AlmeisZ arranca con 89 días de puesto global sembrados desde `rank_history`
-    (`bun run progress:seed`).
 - **Links externos en pestaña nueva:**
   - "Ver en osu!" de la página de un mapa, también cuando el set no está en el catálogo.
   - Las filas de mejores plays.
@@ -227,6 +216,22 @@
     segundo plano y guardan un `.zip` (fflate, sin recomprimir; en partes de 500 MB).
   - Progreso con el tamaño ("Bajando 3 de 20 · 45 MB"), cancelar, y los que fallan listados con su
     enlace directo.
+- **Recientes y "Para repetir"** (ADR osu!path 030): pestaña Recientes en `/u/[usuario]/recientes`
+  con las plays de las últimas 24 horas, también las fallidas (caché de 5 minutos), un resumen de
+  la sesión (plays, pasadas, mejor pp y cuántas entraron al top) y "Para repetir": mapas pasados
+  con 0 a 2 misses pero con menos precisión que el top, o fallados después del 75 %, con una frase
+  del pp que sumarían. 4 llamadas en frío con el token.
+- **Historial diario de los jugadores** (ADR osu!path 031):
+  - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
+    play) y `tracked_players` con los que marcan "Este soy yo".
+  - Cada visita a un perfil guarda la foto del día sin llamadas extra, y el cron diario la toma de
+    los seguidos: 2 llamadas por jugador.
+  - AlmeisZ arranca con 89 días de puesto global sembrados desde `rank_history`
+    (`bun run progress:seed`).
+- **Progreso** (ADR osu!path 032): pestaña `/u/[usuario]/progreso` con gráficas de pp y de
+  puesto (en el país o global, invertido) en SVG propio, rangos de 7 días, 30 días y todo, la
+  meta realista como línea, y las cifras de 7 y 30 días, el mejor día y la racha. Tabla para
+  lectores de pantalla y lectura con el teclado. En el Resumen, la tarjeta "Esta semana".
 
 ## Sigue
 

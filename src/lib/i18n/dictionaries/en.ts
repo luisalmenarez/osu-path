@@ -1,5 +1,12 @@
 import type { Format } from '@/lib/format';
-import type { AxisGap, ListSentence, NextStep, NumberRange, PolishChip } from '@/lib/i18n/messages';
+import type {
+  AxisGap,
+  ListSentence,
+  NextStep,
+  NumberRange,
+  PolishChip,
+  ReplayReason,
+} from '@/lib/i18n/messages';
 
 import type { Dictionary } from './es';
 
@@ -10,6 +17,8 @@ import type { Dictionary } from './es';
 
 const below = (band: NumberRange, f: Format) =>
   `A bit below your zone (${f.starsRange(band.low, band.high)} with mods)`;
+
+const missCount = (count: number) => (count === 1 ? '1 miss' : `${count} misses`);
 
 export const en: Dictionary = {
   site: {
@@ -26,8 +35,9 @@ export const en: Dictionary = {
     breadcrumb: 'Breadcrumb',
     tabs: (name: string) => `${name}'s pages`,
     summary: 'Summary',
-    progress: 'Progress',
     nearby: 'Nearby and goal',
+    recent: 'Recent',
+    progress: 'Progress',
     compare: 'Compare',
   },
   me: {
@@ -414,6 +424,47 @@ export const en: Dictionary = {
     card: {
       title: 'This week',
       link: 'See progress',
+    },
+  },
+  recent: {
+    title: (name: string) => `${name} · Recent`,
+    description: (name: string) =>
+      `${name}'s plays of the last 24 hours, failed ones too, and the maps worth replaying.`,
+    loading: 'Reading your recent plays…',
+    session: 'Your session',
+    window: 'Last 24 hours · refreshed every 5 minutes',
+    plays: 'Plays',
+    passes: 'Passes',
+    bestPp: 'Best pp',
+    intoTop: 'Made your top',
+    list: 'Your recent plays',
+    replay: 'Worth replaying',
+    replayIntro:
+      "Maps that were almost yours: passed with 0 to 2 misses but below your top's accuracy, or failed near the end.",
+    replayEmpty: 'Nothing to replay: no recent play came within a step.',
+    misses: missCount,
+    combo: (combo: string) => `${combo}x`,
+    failedAt: (share: string) => `Failed at ${share}`,
+    inTop: 'Made your top',
+    reason: (reason: ReplayReason, f: Format) => {
+      if (reason.key === 'nearEnd') {
+        return `You failed at ${f.percent(reason.values.progress * 100)} of the map: it was almost yours`;
+      }
+      const { misses, accuracy, target, gain, pp } = reason.values;
+      const played = `${missCount(misses)} and ${f.percent(accuracy * 100, 2)}`;
+      const goal = f.percent(target * 100, 1);
+      if (gain != null && gain >= 1) return `${played}: at ${goal} you\'d gain about ${f.pp(gain)}`;
+      if (pp != null) return `${played}: at ${goal} the play would be worth about ${f.pp(pp)}`;
+      return `${played}: your top averages ${goal}`;
+    },
+    empty: {
+      title: 'No plays in the last 24 hours',
+      text: (name: string) =>
+        `${name} hasn\'t played osu!standard since yesterday. After a session, their plays show up here within minutes.`,
+    },
+    unavailable: {
+      title: "osu! isn't answering",
+      text: "We couldn't read the recent plays. Try again in a moment.",
     },
   },
   compare: {

@@ -3,7 +3,7 @@ import type { OsuApi } from '@/lib/osu-api/api';
 import type { OsuScore, OsuUser } from '@/lib/osu-api/client';
 
 /*
- * A player's snapshot of the day (docs/decisions.md, osu!path 030): what the profile already reads
+ * A player's snapshot of the day (docs/decisions.md, osu!path 031): what the profile already reads
  * from osu!, in the shape of a player_snapshots row. Without Next, so scripts measure it too.
  */
 

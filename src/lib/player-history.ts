@@ -11,7 +11,7 @@ import { loadSnapshot, type Snapshot } from '@/lib/player-snapshot';
 import { getPrisma } from '@/lib/prisma';
 
 /*
- * The players' daily history (docs/decisions.md, osu!path 030): one snapshot per player and day,
+ * The players' daily history (docs/decisions.md, osu!path 031): one snapshot per player and day,
  * the first of the day wins. A profile visit keeps its own after the response, with no extra
  * call; the daily cron takes the tracked players' ("Este soy yo"). Without a database, or if it
  * fails, the page is the same: nothing is kept and a warning is logged.

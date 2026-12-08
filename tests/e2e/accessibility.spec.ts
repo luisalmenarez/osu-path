@@ -14,6 +14,8 @@ const PAGES = [
   ['player', '/en/u/AlmeisZ'],
   ['cercanos', '/u/AlmeisZ/cercanos'],
   ['nearby', '/en/u/AlmeisZ/cercanos'],
+  ['recientes', '/u/AlmeisZ/recientes'],
+  ['recent', '/en/u/AlmeisZ/recientes'],
   ['progreso', '/u/AlmeisZ/progreso'],
   ['progress', '/en/u/AlmeisZ/progreso'],
   ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
@@ -34,7 +36,7 @@ for (const [name, path] of PAGES) {
       await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
-      if (path.endsWith('/cercanos'))
+      if (/\/(cercanos|recientes)$/.test(path))
         await expect(page.getByRole('listitem').first()).toBeVisible();
       else if (path.endsWith('/progreso'))
         await expect(page.getByRole('slider').first()).toBeVisible();

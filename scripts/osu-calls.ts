@@ -5,13 +5,15 @@
  * it measures goes to scripts/data/map-attributes.json, for `bun run osu:reference`. Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
  * `--vs <other>` measures a comparison instead: both profiles and the first player's map list
- * against the other's top (/comparar/<username>/<other>). `--snapshot` measures the daily
- * cron's snapshot of one tracked player instead (docs/decisions.md, osu!path 030).
+ * against the other's top (/comparar/<username>/<other>). `--recent` measures the recent plays'
+ * page (/u/<username>/recientes, osu!path 030) and prints "Para repetir". `--snapshot` measures
+ * the daily cron's snapshot of one tracked player (osu!path 031).
  */
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { loadProfile } from '../src/features/profile/load-profile';
+import { loadRecent } from '../src/features/profile/load-recent';
 import {
   listsInput,
   loadMapLists,
@@ -28,6 +30,7 @@ const { values, positionals } = parseArgs({
   options: {
     out: { type: 'string' },
     vs: { type: 'string' },
+    recent: { type: 'boolean' },
     snapshot: { type: 'boolean' },
   },
 });
@@ -45,6 +48,7 @@ const KINDS: [string, RegExp][] = [
   ['token', /\/oauth\/token/],
   ['usuario', /\/users\/[^/]+\/osu$/],
   ['tops', /\/scores\/best/],
+  ['recientes', /\/scores\/recent/],
   ['más jugados', /\/most_played/],
   ['ranking del país', /\/rankings\//],
   ['atributos', /\/attributes$/],
@@ -102,6 +106,30 @@ if (values.snapshot) {
   );
   for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
   console.log(`En ${(ms / 1000).toFixed(1)} s`);
+  process.exit(0);
+}
+
+if (values.recent) {
+  const started = performance.now();
+  const recent = await loadRecent(api, query);
+  if (recent.status !== 'ok') {
+    console.error(`No recent plays for ${query}: ${recent.status}`);
+    process.exit(1);
+  }
+  const { t, f } = getDictionary('es');
+  console.log(`${recent.player.username} (recientes): ${countCalls()} llamadas en frío`);
+  for (const [kind, count] of calls) console.log(`  ${kind}: ${count}`);
+  console.log(`En ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  const { plays, passes, bestPp, intoTop } = recent.summary;
+  console.log(
+    `Sesión: ${plays} plays, ${passes} pasadas, mejor ${bestPp ?? '—'} pp, ${intoTop} al top`,
+  );
+  console.log('Para repetir:');
+  for (const { play, reason } of recent.replay) {
+    console.log(
+      `  ${play.title} [${play.version}] ${play.mods.join('') || 'NM'}: ${t.recent.reason(reason, f)}`,
+    );
+  }
   process.exit(0);
 }
 

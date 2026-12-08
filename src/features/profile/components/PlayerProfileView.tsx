@@ -118,7 +118,7 @@ export function PlayerProfileView({
   messages: Messages;
   /** The card's own button ("Este soy yo"), composed by the page. */
   cardAction?: ReactNode;
-  /** "Esta semana" under the bento, composed by the page (osu!path 031). */
+  /** "Esta semana" under the bento, composed by the page (osu!path 032). */
   progress?: ReactNode;
 }) {
   const { t, f, locale } = messages;

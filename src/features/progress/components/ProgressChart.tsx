@@ -20,7 +20,7 @@ const DOTS_UP_TO = 31;
 /**
  * One measure over time, drawn in SVG with the site's tokens: pp, or a rank upside down (#1 on
  * top). The plot stretches to its box; the labels are HTML over it, so they never stretch. The
- * goal is a dashed line. A table under it has every day for screen readers (osu!path 031).
+ * goal is a dashed line. A table under it has every day for screen readers (osu!path 032).
  */
 export function ProgressChart({
   id,

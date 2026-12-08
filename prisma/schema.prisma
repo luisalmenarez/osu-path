@@ -69,7 +69,7 @@ model CatalogTop {
 }
 
 // ─── PLAYER HISTORY ─────────────────────────────────────────────────────────
-// One snapshot per player and day (docs/decisions.md, osu!path 030), the day in APP_TIMEZONE: the
+// One snapshot per player and day (docs/decisions.md, osu!path 031), the day in APP_TIMEZONE: the
 // first reading of that day wins. Written by src/lib/player-history.ts on a profile visit and by
 // the daily cron, read by /u/[usuario]/progreso. Every stat is nullable: the seeded days only
 // know the global rank (osu!'s rank_history).

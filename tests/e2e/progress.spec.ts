@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/csp-guard';
 
-// A player's progress (docs/decisions.md, osu!path 030 and 031). The osu! API answers from the
+// A player's progress (docs/decisions.md, osu!path 031 and 032). The osu! API answers from the
 // AlmeisZ snapshot (OSU_API_MOCK in playwright.config.ts); the database has the seed migration's
 // 89 days of AlmeisZ's global rank, and the profile visit keeps today's snapshot.
 

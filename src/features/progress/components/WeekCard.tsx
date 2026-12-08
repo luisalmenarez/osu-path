@@ -6,7 +6,7 @@ import type { Messages } from '@/lib/i18n/dictionaries';
 
 /**
  * On the player's summary: "Esta semana: +X pp, +Y puestos", leading to their progress
- * (osu!path 031). Whatever the week doesn't have yet is left out.
+ * (osu!path 032). Whatever the week doesn't have yet is left out.
  */
 export function WeekCard({
   history,

@@ -1,5 +1,6 @@
 import fixture from './fixtures/almeisz.json';
 import nearby from './fixtures/almeisz-nearby.json';
+import recent from './fixtures/almeisz-recent.json';
 import rival from './fixtures/rival.json';
 
 /*
@@ -8,7 +9,8 @@ import rival from './fixtures/rival.json';
  * the current rules by `bun run osu:snapshot` (almeisz-nearby.json): the page of the Colombian
  * ranking right above them, those players' tops, their most played maps and the attributes the
  * lists ask for. SCT_WyZN is the second player of the comparisons (rival.json, `--rival`), with
- * no most played maps. Any other player doesn't exist, and a beatmap with mods outside the
+ * no most played maps. AlmeisZ's plays of a day are almeisz-recent.json (`--recent`); SCT_WyZN
+ * has none. Any other player doesn't exist, and a beatmap with mods outside the
  * snapshot has no attributes.
  */
 
@@ -41,6 +43,8 @@ export const mockFetch: typeof fetch = async (input, init) => {
   if (path === `/users/${fixture.user.id}/beatmapsets/most_played`)
     return json(nearby.mostPlayed.slice(query('offset'), query('offset') + query('limit')));
   if (path === `/users/${rival.user.id}/beatmapsets/most_played`) return json([]);
+  if (path === `/users/${fixture.user.id}/scores/recent`) return json(recent.scores);
+  if (path === `/users/${rival.user.id}/scores/recent`) return json([]);
   const top = /^\/users\/(\d+)\/scores\/best$/.exec(path)?.[1];
   if (top && tops[top]) return json(tops[top]);
   const beatmap = /^\/beatmaps\/(\d+)\/attributes$/.exec(path)?.[1];

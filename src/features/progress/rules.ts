@@ -1,7 +1,7 @@
 import { addLocalDays, localDaysBetween } from '@/lib/dates';
 
 /*
- * A player's progress from their daily snapshots (docs/decisions.md, osu!path 031). Days are
+ * A player's progress from their daily snapshots (docs/decisions.md, osu!path 032). Days are
  * YYYY-MM-DD in APP_TIMEZONE, oldest first, one per day; a stat osu! didn't give that day is
  * null (the seeded days only know the global rank).
  */

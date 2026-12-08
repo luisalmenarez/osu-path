@@ -10,15 +10,15 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
-## osu!path 031 · Pestaña "Progreso": gráficas propias en SVG, cifras de 7 y 30 días y la meta como línea (dic 2026)
+## osu!path 032 · Pestaña "Progreso": gráficas propias en SVG, cifras de 7 y 30 días y la meta como línea (dic 2026)
 
-**Contexto.** Con el historial diario (osu!path 030), el jugador tiene que ver cómo suben su pp y
+**Contexto.** Con el historial diario (osu!path 031), el jugador tiene que ver cómo suben su pp y
 su puesto. Los días sembrados solo traen el puesto global.
 
 **Decisión.**
 
 - **`/u/[usuario]/progreso`** (y `/en/…`, el mismo segmento, como `cercanos`), con la pestaña
-  Resumen | Progreso | Cercanos y meta | Comparar.
+  Resumen | Cercanos y meta | Recientes | Progreso | Comparar. Con cinco, en el celular la fila se desplaza de lado dentro de su píldora.
 - **Cifras** (`features/progress/rules.ts`, con pruebas):
   - **Últimos 7 y 30 días:** pp ganado y puestos subidos, del primer al último día con dato dentro
     de la ventana. Los puestos son los del país; si no hay dos días con puesto en el país, los del
@@ -53,7 +53,7 @@ su puesto. Los días sembrados solo traen el puesto global.
 - Mientras un jugador no tenga dos días de pp, las cifras de pp dicen "Aún sin…". Con la semilla
   de AlmeisZ, la gráfica global tiene 90 días desde el primer día.
 
-## osu!path 030 · Historial diario de los jugadores: una foto por día en Postgres (dic 2026)
+## osu!path 031 · Historial diario de los jugadores: una foto por día en Postgres (dic 2026)
 
 **Contexto.** Para que un jugador vea cómo sube su pp y su puesto día a día hace falta guardar
 cada día lo que osu! dice de él: la API solo da el valor de hoy, más el puesto global de los
@@ -100,6 +100,61 @@ cada día lo que osu! dice de él: la API solo da el valor de hoy, más el puest
   la siguen tomando). Es un dato público y la consecuencia es una foto menos al día.
 - Un jugador seguido cuesta 2 llamadas al día; con cientos, el cron necesitaría más de una
   corrida o un presupuesto mayor.
+
+## osu!path 030 · Recientes y "Para repetir" en `/u/[usuario]/recientes` (dic 2026)
+
+**Contexto.** El sitio solo leía el top 100: no sabía qué jugó el jugador hoy, ni qué mapas casi
+fueron suyos. La API de osu! da las plays de las últimas 24 horas, también las fallidas
+(`/users/{id}/scores/recent?include_fails=1`).
+
+**Decisión.**
+
+- **Pestaña nueva** Recientes, entre Cercanos y meta y Comparar (osu!path 026), en
+  `/u/[usuario]/recientes`. Vive en `features/profile` (`recent.ts`, `load-recent.ts`,
+  `recent-data.ts`), porque comparte las filas y el rango de "Tus mejores plays".
+- **Llamadas:** usuario, top y recientes, nada más; en frío son 4 con el token
+  (`bun run osu:calls AlmeisZ --recent`, 0,9 s). No pide atributos: las filas muestran la
+  dificultad por su nombre, no estrellas. Las recientes se guardan 5 minutos; el usuario y el top,
+  15, como en el perfil, y se comparten con él.
+- **Las 24 horas las decide osu!**: la API ya devuelve solo ese día, así que no se filtra por fecha
+  aquí (y el snapshot del modo mock sirve sin importar la fecha).
+- **Filas** como las de "Tus mejores plays": rango (F para las fallidas, con "Falló al 62 %"),
+  portada, título, dificultad, mods, precisión, misses, combo, pp si lo tiene y hace cuánto. Llevan
+  a osu! en una pestaña nueva.
+- **Resumen de la sesión:** plays, pasadas, mejor pp y cuántas entraron al top. Una play entró si
+  está en el top por su ID o, como el top se guarda más tiempo que las recientes, si es una pasada
+  con pp que supera la del jugador en ese mapa, o la última del top cuando no hay play en ese mapa.
+- **"Para repetir"** (`worthReplaying`), un mapa por dificultad y mods, hasta 5:
+  - pasado con 0 a 2 misses y con precisión por debajo de la del top (la `hit_accuracy` de osu!,
+    el promedio ponderado del top); se elige la pasada más precisa;
+  - o fallado después del 75 % de sus objetos y nunca pasado en el día. El avance sale de
+    `statistics` (great + ok + meh + miss) sobre `maximum_statistics.great`, que es el total de
+    objetos del mapa aunque la play falle;
+  - fuera, el mapa ya pasado con la precisión del top;
+  - primero los que más pp sumarían, después los fallos que llegaron más lejos.
+- **La frase del porqué**, desde las reglas como clave y valores (`ReplayReason`):
+  - "0 misses y 94,37 %: con 97,7 % ganarías unos 4 pp" cuando el total ganaría 1 pp o más;
+  - "…la play valdría unos 104 pp" cuando la play vale más pero casi no mueve el total (queda al
+    fondo del top);
+  - "…tu top promedia 97,7 %" en un mapa sin pp (loved, graveyard);
+  - "Fallaste al 80 % del mapa: ya casi era tuyo".
+- **Estimación del pp con otra precisión:** pp × (precisión del top ÷ precisión de la play)⁷,
+  con los mismos misses. Es una aproximación de la fórmula de osu! en mapas de 3 a 5★ (aim casi
+  lineal con la precisión, speed a la ~3, la parte de precisión a la 24 sobre los círculos) y se
+  queda corta por encima de ~96 %: "unos X pp" no promete de más. Pedir los atributos del mapa
+  para la fórmula completa costaría una llamada por mapa. Lo que gana el total sale de
+  `weightedPp`, que pasa de `features/ladder` a `src/lib/pp.ts` porque ahora lo usan dos
+  features: la play nueva reemplaza la del mismo mapa si vale más, como en osu!.
+- **Modo mock:** `fixtures/almeisz-recent.json` con 20 plays reales de AlmeisZ
+  (`bun run osu:snapshot --recent`); SCT_WyZN no tiene recientes.
+
+**Consecuencia.**
+
+- El jugador ve su sesión y qué mapas repetir sin salir del sitio, a 3 llamadas de la API.
+- La estimación del pp es aproximada: con la API real, AlmeisZ en "Six Seven" DT (98,6 pp a
+  94,37 %) llega a unos 126 pp a 97,7 %, y suma unos 4 pp al total.
+- La página de otro jugador también dice "Tu sesión", como "Tus mejores plays" en el perfil.
+- Una play de hace menos de 5 minutos puede no aparecer todavía.
 
 ## osu!path 029 · Sin `backdrop-filter`: el encabezado pasa a ser casi opaco; reemplaza en parte a 028 (dic 2026)
 
