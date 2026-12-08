@@ -154,7 +154,8 @@ Sin mockup; sale de las mismas piezas (osu!path 030):
   top" en cian bajo el pp.
 - **Pestañas del jugador:** en el celular bajan a 13 px y 8 px de relleno; desde `sm` quedan como
   antes. Con cinco (llega Progreso, osu!path 032), a 390 px la última asoma y la fila se desplaza
-  de lado dentro de su píldora, sin desbordar la página.
+  de lado dentro de su píldora, sin desbordar la página. Con seis (llega Práctica, osu!path 033),
+  en el celular pasan a dos filas (14 px, 12 px de relleno, esquinas de 24 px).
 
 ## Progreso
 

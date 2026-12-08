@@ -40,7 +40,9 @@ export function PlayerTabs({
   return (
     <nav
       aria-label={t.nav.tabs(name)}
-      className='glass flex max-w-full self-start overflow-x-auto rounded-full border border-border p-1'
+      // Six tabs don't fit a phone in one row, and scrolling could hide the current one: they wrap
+      // into two rows there (osu!path 033).
+      className='glass flex max-w-full flex-wrap self-start rounded-[24px] border border-border p-1 sm:flex-nowrap sm:overflow-x-auto sm:rounded-full'
     >
       {tabs.map((tab) => (
         <Link
@@ -48,7 +50,7 @@ export function PlayerTabs({
           href={localePath(locale, tab.href)}
           aria-current={tab.key === current ? 'page' : undefined}
           className={cn(
-            'inline-flex min-h-11 shrink-0 items-center rounded-full px-2 text-[13px] font-extrabold whitespace-nowrap no-underline focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:px-5 sm:text-[15px]',
+            'inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-extrabold whitespace-nowrap no-underline focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:px-5 sm:text-[15px]',
             tab.key === current
               ? 'bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_var(--glow-primary)]'
               : 'text-muted-foreground hover:text-foreground',

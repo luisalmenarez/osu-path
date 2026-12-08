@@ -39,8 +39,9 @@ tiene login (osu!path 015) y "mi perfil" es una cookie (osu!path 026).
   - El estado manual gana; "Automático" lo devuelve al calculado. La lista se ordena jugando, por
     jugar, dominado.
 - **`/u/[usuario]/practica`** (y `/en/…`) como pestaña: Resumen | Cercanos y meta | Recientes |
-  Progreso | Práctica | Comparar; con seis, en el celular la fila sigue desplazándose de lado
-  dentro de su píldora (osu!path 032). Conteo por estado, una fila por mapa con su portada, el estado
+  Progreso | Práctica | Comparar. Con seis, en el celular la fila desplazable de osu!path 032
+  dejaba la pestaña actual fuera de la vista: ahí pasan a dos filas, en una píldora de esquinas
+  de 24 px, con 14 px de texto y 12 px de relleno; desde `sm`, una fila como antes. Conteo por estado, una fila por mapa con su portada, el estado
   (un `select` si es tu lista, una etiqueta si es de otro) y quitar. "Descargar todos" es el de
   las listas (osu!path 025).
 - Las cookies de "mi perfil" pasan de `features/me` a `src/lib/me.ts`, porque las lee también
