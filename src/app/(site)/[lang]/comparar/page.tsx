@@ -20,6 +20,8 @@ export async function generateMetadata({
     title: t.compare.fallbackTitle,
     description: t.compare.form.intro,
     alternates: alternatesFor(locale, ROUTES.compare),
+    // Search engines skip the comparisons (osu!path 036); the profiles stay indexed.
+    robots: { index: false, follow: true },
   };
 }
 

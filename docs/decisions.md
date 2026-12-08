@@ -10,6 +10,20 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 036 · Las comparaciones no se indexan (dic 2026)
+
+**Contexto.** La 035 dejó las comparaciones fuera del sitemap, pero se podían indexar si alguien
+las enlazaba. Hay una por cada par de jugadores: muchas páginas casi iguales que compiten con los
+perfiles.
+
+**Decisión.** `/comparar` y `/comparar/[a]/[b]`, en los dos idiomas, llevan
+`<meta name="robots" content="noindex, follow">` (también cuando un jugador no existe) y siguen
+fuera del sitemap. Los links salen seguidos: el buscador llega a los perfiles desde ahí. Los
+perfiles no cambian y siguen indexables. Prueba en `tests/e2e/seo.spec.ts`.
+
+**Consecuencia.** Una comparación compartida conserva su vista previa (Open Graph), pero no sale
+en los buscadores; quien busque a un jugador llega a su perfil.
+
 ## osu!path 035 · Buscadores: sitemap, robots, canonical y hreflang en las dos lenguas (dic 2026)
 
 **Contexto.** El sitio venía de la plantilla con `X-Robots-Tag: noindex, nofollow` en toda

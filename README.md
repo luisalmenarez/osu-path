@@ -156,7 +156,7 @@ Supabase (Postgres) para el ritmo de llamadas que comparten las instancias, el c
 que crece con cada perfil que se abre, y el historial diario de los jugadores (una foto al día,
 que toma un cron de Vercel). Vitest y Playwright
 (con axe) en el CI. Las visitas se miden con Vercel Web Analytics: páginas vistas, país, navegador
-y de dónde llega la visita, sin cookies de rastreo. Para los buscadores hay `sitemap.xml` y `robots.txt`. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
+y de dónde llega la visita, sin cookies de rastreo. Para los buscadores hay `sitemap.xml` y `robots.txt`; las comparaciones llevan `noindex`. El estado está en [`docs/ESTADO.md`](docs/ESTADO.md); el diseño, en
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ### Contribuir
