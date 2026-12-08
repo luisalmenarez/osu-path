@@ -26,6 +26,7 @@ export const en: Dictionary = {
     breadcrumb: 'Breadcrumb',
     tabs: (name: string) => `${name}'s pages`,
     summary: 'Summary',
+    progress: 'Progress',
     nearby: 'Nearby and goal',
     compare: 'Compare',
   },
@@ -365,6 +366,54 @@ export const en: Dictionary = {
     unavailable: {
       title: "We couldn't read the ranking",
       text: "osu! didn't answer in time. Try again in a few minutes.",
+    },
+  },
+  progress: {
+    title: (name: string) => `${name} · Progress`,
+    description: (name: string) => `How ${name}'s pp and rank in osu! go up, day by day.`,
+    heading: (name: string) => `${name}'s progress`,
+    intro: 'A daily snapshot of their pp and rank in osu!.',
+    stats: 'Progress at a glance',
+    week: 'Last 7 days',
+    month: 'Last 30 days',
+    bestDay: 'Best day',
+    streak: 'Streak',
+    places: (places: number, global: boolean, country: string, f: Format) =>
+      places === 0
+        ? `Same rank ${global ? 'worldwide' : `in ${country}`}`
+        : `${f.signed(places)} ${Math.abs(places) === 1 ? 'rank' : 'ranks'} ${global ? 'worldwide' : `in ${country}`}`,
+    noPp: 'No two days of pp yet',
+    noChange: 'No two days to compare yet',
+    bestDayNone: 'No day with pp gained yet',
+    streakDays: (days: number) => (days === 1 ? '1 day' : `${days} days`),
+    streakNote: 'In a row, each with more pp than the day before',
+    filters: 'What to show',
+    range: { label: 'Range', '7d': '7 days', '30d': '30 days', todo: 'All' },
+    scope: { label: 'Rank', country: (country: string) => `In ${country}`, global: 'Global' },
+    ppChart: 'pp',
+    rankChart: (global: boolean, country: string) =>
+      global ? 'Global rank' : `Rank in ${country}`,
+    goal: 'Realistic goal',
+    explore: (chart: string) => `${chart}: go through the days with the arrow keys`,
+    table: (chart: string) => `${chart}, day by day`,
+    day: 'Day',
+    empty: 'No days in this range.',
+    oneDay: "There's a single day for now: the line shows up tomorrow.",
+    seeded: (day: string) =>
+      `Up to ${day} there's only the global rank: it comes from osu!'s 90-day history, which keeps neither pp nor country rank.`,
+    howItWorks: (name: string) =>
+      `We keep a snapshot of ${name} every day someone opens their profile. If it's you, tap "This is me" on your card and we'll take it every day.`,
+    off: {
+      title: 'The history is not available',
+      text: 'This site runs without a database, so it keeps no daily snapshots.',
+    },
+    unavailable: {
+      title: "We couldn't read the history",
+      text: "The database didn't answer. Try again in a few minutes.",
+    },
+    card: {
+      title: 'This week',
+      link: 'See progress',
     },
   },
   compare: {

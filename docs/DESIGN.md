@@ -141,6 +141,26 @@ Sin mockup; sale de las mismas piezas (osu!path 026):
 
 Sin tokens nuevos.
 
+## Progreso
+
+Sin mockup; sale de las mismas piezas (osu!path 031):
+
+- **Cifras:** cuatro tiles en fila desde 1001 px (dos desde 640 px y una en el celular), con el
+  título en versalitas suaves, el pp ganado en rosado de 30 px y los puestos en texto suave. Sin
+  dos días de pp, los puestos van en cian como cifra principal. La racha va en cian.
+- **Filtros:** encima de las dos gráficas, el rango y el puesto como controles segmentados de
+  vidrio, iguales a las pestañas del jugador.
+- **Gráficas:** un tile por medida, con el valor de hoy arriba a la derecha (pp en rosado con
+  glow, puesto en cian). Trazo de 2,5 px con un degradado del mismo color al 28 % hacia
+  transparente, rejilla en `border` y números en `muted-foreground` con cifras tabulares. Los
+  puntos llevan un aro de `card` de 2 px. La meta es una línea discontinua en `foreground` al
+  55 %, con su etiqueta en una píldora `muted`. Al pasar el mouse o con el teclado, una línea
+  vertical y una lectura en `popover`.
+- **"Esta semana"** en el Resumen: un tile bajo, a lo ancho, con el ícono de tendencia en un
+  círculo `muted` y "Ver progreso" en rosado.
+
+Sin tokens nuevos.
+
 ## Movimiento
 
 Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece

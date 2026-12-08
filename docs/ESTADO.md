@@ -188,12 +188,17 @@
     este jugador". En su propia carta dice "Eres tú". "Para mi nivel" usa ese jugador si existe.
   - Migas de pan en toda página que no sea el inicio, con `BreadcrumbList` para buscadores. En
     el celular quedan como "‹ nivel anterior".
-  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador. Salen los botones
+  - Pestañas Resumen | Cercanos y meta | Comparar en las páginas de un jugador (después se suma
+    Progreso). Salen los botones
     "Jugadores cercanos y meta", "Volver al perfil" y "Todos los mapas".
 - **Sin parpadeo** (ADR osu!path 027): el grano pasa a la textura PNG de la carta en una capa fija,
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
+- **Progreso** (ADR osu!path 031): pestaña `/u/[usuario]/progreso` con gráficas de pp y de
+  puesto (en el país o global, invertido) en SVG propio, rangos de 7 días, 30 días y todo, la
+  meta realista como línea, y las cifras de 7 y 30 días, el mejor día y la racha. Tabla para
+  lectores de pantalla y lectura con el teclado. En el Resumen, la tarjeta "Esta semana".
 - **Historial diario de los jugadores** (ADR osu!path 030):
   - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
     play) y `tracked_players` con los que marcan "Este soy yo".

@@ -35,6 +35,20 @@ describe('formatFor', () => {
     ]).toEqual(['4,5\u00a0MB', '45\u00a0MB', '1.234\u00a0MB']);
   });
 
+  it('writes a change with its sign, and zero without one', () => {
+    expect([es.signed(1250), en.signed(-3.46, 1), es.signed(0), es.signed(-0.04, 1)]).toEqual([
+      '+1.250',
+      '−3.5',
+      '0',
+      '0,0',
+    ]);
+    expect([es.ppChange(12.34), en.ppChange(-2)]).toEqual(['+12,3\u00a0pp', '−2.0\u00a0pp']);
+  });
+
+  it('writes a calendar day short, whatever the zone', () => {
+    expect([es.day('2026-12-08'), en.day('2026-12-08')]).toEqual(['8 de dic', 'Dec 8']);
+  });
+
   it('writes a rank with its sign, or a dash without one', () => {
     expect([es.rank(290872), en.rank(290872), es.rank(null)]).toEqual([
       '#290.872',
