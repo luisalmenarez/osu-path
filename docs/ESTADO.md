@@ -245,7 +245,6 @@
   del inicio, descripción propia de cada mapa e imagen Open Graph del sitio para el inicio y
   /mapas.
 
-
 ## Sigue
 
 - Las funcionalidades en curso en sus propias ramas.
