@@ -10,6 +10,49 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 032 · Pestaña "Progreso": gráficas propias en SVG, cifras de 7 y 30 días y la meta como línea (dic 2026)
+
+**Contexto.** Con el historial diario (osu!path 031), el jugador tiene que ver cómo suben su pp y
+su puesto. Los días sembrados solo traen el puesto global.
+
+**Decisión.**
+
+- **`/u/[usuario]/progreso`** (y `/en/…`, el mismo segmento, como `cercanos`), con la pestaña
+  Resumen | Cercanos y meta | Recientes | Progreso | Comparar. Con cinco, en el celular la fila se desplaza de lado dentro de su píldora.
+- **Cifras** (`features/progress/rules.ts`, con pruebas):
+  - **Últimos 7 y 30 días:** pp ganado y puestos subidos, del primer al último día con dato dentro
+    de la ventana. Los puestos son los del país; si no hay dos días con puesto en el país, los del
+    mundo, y el texto lo dice ("en el mundo"). Sin dos días de pp, los puestos van primero.
+  - **Mejor día:** el que más pp sumó frente al día anterior. Un hueco en el historial no cuenta
+    como un solo día.
+  - **Racha:** días seguidos, hasta el último, con más pp que el anterior. Se rompe si el último
+    día es de antes de ayer.
+  - El día de hoy usa la lectura en vivo del perfil si su foto todavía no está guardada (se guarda
+    después de la respuesta).
+- **Dos gráficas, nunca una con dos escalas:** pp en rosado y puesto en cian, invertido (#1
+  arriba). El rango (7 días, 30 días por defecto, Todo) y el puesto (en el país o global) van en
+  una fila de links (`?rango=7d`, `?puesto=global`) que el servidor vuelve a dibujar, sin
+  JavaScript. Sin `?puesto`, el puesto es el del país, salvo que en el rango solo el global tenga
+  dos días (el historial sembrado).
+- **SVG propio, sin librería:** el trazo se estira con `preserveAspectRatio='none'` y
+  `vector-effect: non-scaling-stroke`, y los números, los puntos y la meta van en HTML encima para
+  que no se deformen. Los días van por fecha, así que un hueco se ve como hueco. Hay puntos hasta
+  31 días; con más, solo la línea y el último.
+- **Meta realista de "Cercanos y meta"** (osu!path 022) como línea discontinua: su pp en la
+  gráfica de pp y su puesto en la del país. Lee las mismas páginas del ranking, con caché de un
+  día. Mientras cargan, las gráficas se ven sin la línea (Suspense).
+- **Accesible:** cada gráfica es un `slider` con las flechas, Inicio y Fin, y dice el día y el
+  valor, igual que al pasar el mouse. Debajo va una tabla `sr-only` con todos los días y la meta.
+- **En el Resumen**, una tarjeta "Esta semana: +X pp · +Y puestos en el país" que lleva a
+  Progreso, debajo del bento. Sin base de datos no aparece.
+
+**Consecuencia.**
+
+- La página cuesta una consulta a Postgres y, si la meta no está en caché, las páginas del ranking
+  de "Cercanos y meta".
+- Mientras un jugador no tenga dos días de pp, las cifras de pp dicen "Aún sin…". Con la semilla
+  de AlmeisZ, la gráfica global tiene 90 días desde el primer día.
+
 ## osu!path 031 · Historial diario de los jugadores: una foto por día en Postgres (dic 2026)
 
 **Contexto.** Para que un jugador vea cómo sube su pp y su puesto día a día hace falta guardar

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/csp-guard';
 
-// The home, a player's page, a comparison, the map catalog and a map's page in both themes and
+// The home, a player's page and their progress, a comparison, the map catalog and a map's page in both themes and
 // languages, checked with axe against WCAG 2.2 A and AA. The osu! API answers from the AlmeisZ and
 // SCT_WyZN snapshots (OSU_API_MOCK in playwright.config.ts).
 const PAGES = [
@@ -16,6 +16,8 @@ const PAGES = [
   ['nearby', '/en/u/AlmeisZ/cercanos'],
   ['recientes', '/u/AlmeisZ/recientes'],
   ['recent', '/en/u/AlmeisZ/recientes'],
+  ['progreso', '/u/AlmeisZ/progreso'],
+  ['progress', '/en/u/AlmeisZ/progreso'],
   ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
   ['mapas', '/mapas'],
   ['mapa', '/mapas/770300'],
@@ -36,6 +38,8 @@ for (const [name, path] of PAGES) {
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
       if (/\/(cercanos|recientes)$/.test(path))
         await expect(page.getByRole('listitem').first()).toBeVisible();
+      else if (path.endsWith('/progreso'))
+        await expect(page.getByRole('slider').first()).toBeVisible();
       else if (path.includes('/u/')) await expect(page.getByRole('tab').first()).toBeVisible();
       // The comparison's maps stream in after the cards.
       if (path.includes('/comparar/')) await expect(page.locator('[aria-busy]')).toHaveCount(0);

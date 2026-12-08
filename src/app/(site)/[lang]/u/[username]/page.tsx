@@ -4,17 +4,39 @@ import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/layouts/site/Breadcrumbs';
 import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
-import { playerPath } from '@/config/routes';
+import { playerPath, playerProgressPath } from '@/config/routes';
 import { ThisIsMe } from '@/features/me/components/ThisIsMe';
 import { getMe } from '@/features/me/me-data';
 import { PlayerProfileView } from '@/features/profile/components/PlayerProfileView';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { getPlayerProfile } from '@/features/profile/profile-data';
 import { playerParamSchema } from '@/features/profile/schema';
+import { WeekCard } from '@/features/progress/components/WeekCard';
+import { getHistory, progressToday } from '@/features/progress/progress-data';
+import { liveDay, withToday } from '@/features/progress/rules';
 import { MapLists, MapListsSkeleton } from '@/features/recommendations/components/MapLists';
 import { listsInput } from '@/features/recommendations/load-lists';
-import { getDictionary } from '@/lib/i18n/dictionaries';
+import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
 import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+
+type Player = Extract<Awaited<ReturnType<typeof getPlayerProfile>>, { status: 'ok' }>['player'];
+
+/** "Esta semana: +X pp, +Y puestos", leading to the progress; nothing without a history. */
+async function Week({ player, messages }: { player: Player; messages: Messages }) {
+  const history = await getHistory(player.id);
+  if (history.status !== 'ok') return null;
+  const today = progressToday();
+  const days = withToday(history.days, liveDay(today, player));
+  return (
+    <WeekCard
+      history={days}
+      today={today}
+      country={messages.f.country(player.countryCode)}
+      href={localePath(messages.locale, playerProgressPath(player.username))}
+      messages={messages}
+    />
+  );
+}
 
 /** The title and description the link shows when it is shared; the image is opengraph-image.tsx. */
 export async function generateMetadata({
@@ -85,6 +107,13 @@ export default async function PlayerPage({ params }: PageProps<'/[lang]/u/[usern
                 me={me}
                 labels={{ thisIsMe: t.me.thisIsMe, itsYou: t.me.itsYou }}
               />
+            ) : null
+          }
+          progress={
+            result.status === 'ok' ? (
+              <Suspense fallback={null}>
+                <Week player={result.player} messages={messages} />
+              </Suspense>
             ) : null
           }
         />

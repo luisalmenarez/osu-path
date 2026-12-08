@@ -30,6 +30,9 @@ export const playerNearbyPath = (query: string) => `${playerPath(query)}/cercano
 /** A player's plays of the last 24 hours and "Para repetir" (osu!path 030). */
 export const playerRecentPath = (query: string) => `${playerPath(query)}/recientes`;
 
+/** A player's daily progress, next to their page (the same segment in every language). */
+export const playerProgressPath = (query: string) => `${playerPath(query)}/progreso`;
+
 /** A beatmap set's page in the catalog, opened on one difficulty and its mods ("" without). */
 export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>
   `${ROUTES.maps}/${setId}${beatmap ? `?b=${beatmap.id}&m=${beatmap.mods || 'NM'}` : ''}`;

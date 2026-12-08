@@ -1,9 +1,10 @@
 /*
  * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page, their
- * nearby players, their recent plays, AlmeisZ vs SCT_WyZN, the map catalog and a map's page at 1440 and 390 px, dark
+ * nearby players, their recent plays and their progress, AlmeisZ vs SCT_WyZN, the map catalog and a map's page at 1440 and 390 px, dark
  * and light, and in English (dark), plus the comparison's Open Graph image. "mi-perfil" is AlmeisZ's
- * page with "mi perfil" saved and its menu open (osu!path 026). The catalog pages
- * need the database with its seed (bun run db:deploy). Run against the app with the osu! snapshot:
+ * page with "mi perfil" saved and its menu open (osu!path 026). The catalog and progress pages
+ * need the database with its seed (bun run db:deploy); "progreso-demo" is SCT_WyZN's, whose
+ * history only exists in a database where a few weeks of it were kept. Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000] [only captures whose name has this]
  * It fails on console errors and on a page wider than the viewport.
@@ -44,7 +45,9 @@ async function shot(
   await page.goto(base + path, { waitUntil: 'load' });
   const ready = /\/(cercanos|recientes)$/.test(path)
     ? page.getByRole('listitem')
-    : page.getByRole('tab');
+    : path.endsWith('/progreso')
+      ? page.getByRole('slider')
+      : page.getByRole('tab');
   if (path.includes('/u/')) await ready.first().waitFor({ timeout: 60_000 });
   if (path.includes('/comparar/')) {
     await page.locator('section[aria-busy]').waitFor({ state: 'detached', timeout: 60_000 });
@@ -77,6 +80,8 @@ for (const width of [1440, 390]) {
     await shot(`mi-perfil-${suffix}`, '/u/AlmeisZ', width, theme, 'es-CO', true);
     await shot(`cercanos-${suffix}`, '/u/AlmeisZ/cercanos', width, theme);
     await shot(`recientes-${suffix}`, '/u/AlmeisZ/recientes', width, theme);
+    await shot(`progreso-${suffix}`, '/u/AlmeisZ/progreso', width, theme);
+    await shot(`progreso-demo-${suffix}`, '/u/SCT_WyZN/progreso', width, theme);
     await shot(`comparar-${suffix}`, COMPARE, width, theme);
     await shot(`mapas-${suffix}`, '/mapas', width, theme);
     await shot(`mapa-${suffix}`, '/mapas/770300', width, theme);
@@ -86,6 +91,7 @@ for (const width of [1440, 390]) {
   await shot(`mi-perfil-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US', true);
   await shot(`cercanos-en-oscuro-${width}`, '/en/u/AlmeisZ/cercanos', width, 'dark', 'en-US');
   await shot(`recientes-en-oscuro-${width}`, '/en/u/AlmeisZ/recientes', width, 'dark', 'en-US');
+  await shot(`progreso-en-oscuro-${width}`, '/en/u/AlmeisZ/progreso', width, 'dark', 'en-US');
   await shot(`comparar-en-oscuro-${width}`, `/en${COMPARE}`, width, 'dark', 'en-US');
 }
 // The link's preview: the image the page's og:image points to.

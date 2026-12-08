@@ -1,15 +1,21 @@
 import Link from 'next/link';
 
-import { compareFromPath, playerNearbyPath, playerPath, playerRecentPath } from '@/config/routes';
+import {
+  compareFromPath,
+  playerNearbyPath,
+  playerPath,
+  playerProgressPath,
+  playerRecentPath,
+} from '@/config/routes';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { type Locale, localePath } from '@/lib/i18n/locales';
 import { cn } from '@/lib/utils';
 
-export type PlayerTab = 'summary' | 'nearby' | 'recent' | 'compare';
+export type PlayerTab = 'summary' | 'nearby' | 'recent' | 'progress' | 'compare';
 
 /**
- * A player's pages, one click apart: Resumen | Cercanos y meta | Recientes | Comparar
- * (docs/decisions.md, osu!path 026 and 030). Links between pages, not ARIA tabs: the current one is aria-current.
+ * A player's pages, one click apart: Resumen | Cercanos y meta | Recientes | Progreso | Comparar
+ * (docs/decisions.md, osu!path 026, 030 and 032). Links between pages, not ARIA tabs: the current one is aria-current.
  */
 export function PlayerTabs({
   locale,
@@ -25,6 +31,7 @@ export function PlayerTabs({
     { key: 'summary', label: t.nav.summary, href: playerPath(name) },
     { key: 'nearby', label: t.nav.nearby, href: playerNearbyPath(name) },
     { key: 'recent', label: t.nav.recent, href: playerRecentPath(name) },
+    { key: 'progress', label: t.nav.progress, href: playerProgressPath(name) },
     { key: 'compare', label: t.nav.compare, href: compareFromPath(name) },
   ];
   return (

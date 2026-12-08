@@ -112,11 +112,14 @@ export function PlayerProfileView({
   result,
   messages,
   cardAction,
+  progress,
 }: {
   result: PlayerProfile;
   messages: Messages;
   /** The card's own button ("Este soy yo"), composed by the page. */
   cardAction?: ReactNode;
+  /** "Esta semana" under the bento, composed by the page (osu!path 032). */
+  progress?: ReactNode;
 }) {
   const { t, f, locale } = messages;
   if (result.status === 'not-found') {
@@ -197,6 +200,7 @@ export function PlayerProfileView({
           </div>
         </div>
       </section>
+      {progress}
       <CompareSearch first={player.username} messages={messages} />
       <TopPlays plays={result.topPlays} now={result.readAt} messages={messages} />
     </>
