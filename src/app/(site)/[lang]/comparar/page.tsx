@@ -8,14 +8,19 @@ import { compareFromPath, comparePath, playerPath, ROUTES } from '@/config/route
 import { CompareSearch } from '@/features/profile/components/CompareSearch';
 import { playerQuerySchema } from '@/features/profile/schema';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[lang]/comparar'>): Promise<Metadata> {
   const { lang } = await params;
-  const { t } = getDictionary(isLocale(lang) ? lang : DEFAULT_LOCALE);
-  return { title: t.compare.fallbackTitle, description: t.compare.form.intro };
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const { t } = getDictionary(locale);
+  return {
+    title: t.compare.fallbackTitle,
+    description: t.compare.form.intro,
+    alternates: alternatesFor(locale, ROUTES.compare),
+  };
 }
 
 /**

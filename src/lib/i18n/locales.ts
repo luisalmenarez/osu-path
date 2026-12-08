@@ -50,3 +50,17 @@ export function negotiateLocale(acceptLanguage: string | null): Locale {
     .sort((a, b) => b.weight - a.weight || a.index - b.index);
   return asked.map(({ language }) => language).find(isLocale) ?? DEFAULT_LOCALE;
 }
+
+/**
+ * A page's canonical and its hreflang alternates (metadata `alternates`, the sitemap): one URL per
+ * language, and x-default for the rest, in Spanish, the address without a prefix.
+ */
+export function alternatesFor(locale: Locale, path: string) {
+  return {
+    canonical: localePath(locale, path),
+    languages: {
+      ...Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
+      'x-default': path,
+    },
+  };
+}

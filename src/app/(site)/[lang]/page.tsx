@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
@@ -7,7 +8,7 @@ import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { SkillsRadar } from '@/features/profile/components/SkillsRadar';
 import { MapCard } from '@/features/recommendations/components/MapCard';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
-import { isLocale, localePath } from '@/lib/i18n/locales';
+import { alternatesFor, isLocale, localePath } from '@/lib/i18n/locales';
 
 /** Profiles to try, by name only: the chips never call the API. */
 const EXAMPLES = ['AlmeisZ', 'SCT_WyZN', 'WakaWakaEP'];
@@ -130,6 +131,15 @@ function Preview({ t, f, locale }: Messages) {
       </div>
     </PauseOffscreen>
   );
+}
+
+export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return {
+    title: { absolute: getDictionary(lang).t.site.homeTitle },
+    alternates: alternatesFor(lang, ROUTES.search),
+  };
 }
 
 /** The home page (docs/design/mockups/inicio.html): the search, examples and how it works. */

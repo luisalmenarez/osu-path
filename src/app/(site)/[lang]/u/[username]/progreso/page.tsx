@@ -29,7 +29,7 @@ import {
 } from '@/features/progress/rules';
 import { rangeParamSchema, rankScopeParamSchema } from '@/features/progress/schema';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, localePath, LOCALES } from '@/lib/i18n/locales';
+import { alternatesFor, DEFAULT_LOCALE, isLocale, localePath } from '@/lib/i18n/locales';
 
 type Player = Extract<PlayerProfile, { status: 'ok' }>['player'];
 
@@ -49,10 +49,7 @@ export async function generateMetadata({
   return {
     title: t.progress.title(name),
     description: t.progress.description(name),
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
   };
 }
 

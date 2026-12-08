@@ -10,6 +10,42 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 035 · Buscadores: sitemap, robots, canonical y hreflang en las dos lenguas (dic 2026)
+
+**Contexto.** El sitio venía de la plantilla con `X-Robots-Tag: noindex, nofollow` en toda
+respuesta: ningún buscador lo indexaba. Algunas páginas ya tenían canonical y alternates, otras no
+(inicio, /mapas, la página de cada mapa y /comparar), y el inicio y /mapas no tenían imagen para
+compartir.
+
+**Decisión.**
+
+- **Sin `X-Robots-Tag`.** `src/app/robots.ts` deja pasar todo menos `/api/`, la carta en PNG
+  (`/*/carta.png`) y las imágenes Open Graph (`/*opengraph-image`). Los bots de vista previa
+  (Twitterbot, facebookexternalhit, LinkedInBot, Slackbot y Discordbot) respetan robots.txt, así
+  que tienen su propio grupo con las imágenes permitidas: si no, un link compartido perdería su
+  imagen.
+- **`/sitemap.xml`** (`src/app/sitemap.ts`, armado en `src/lib/sitemap.ts`, con pruebas): el
+  inicio, /mapas, los jugadores seguidos (los que marcaron "Este soy yo", tabla
+  `tracked_players`) y cada set del catálogo, cada uno en español y en inglés con sus `hreflang`
+  (`es`, `en` y `x-default`, que es el español sin prefijo). Los sets van del más reciente al
+  más viejo, con su `lastmod`. Se corta en 50.000 URLs, el límite de Google por sitemap: con dos
+  idiomas, 25.000 páginas; se pierden los sets más viejos. Se rehace como mucho cada hora. Sin
+  base de datos, solo el inicio y /mapas.
+- **Canonical y alternates** desde un solo lugar, `alternatesFor(locale, path)`
+  (`src/lib/i18n/locales.ts`), en todas las páginas del sitio. Los filtros de /mapas (`?mods=…`)
+  y la dificultad de un mapa (`?b=&m=`) no cambian el canonical: apuntan a /mapas y al set.
+- **Títulos y descripciones propios:** el inicio tiene título propio ("osu!path · Qué mapas de
+  osu! jugar después") y cada mapa una descripción con su título, artista, mapper y número de
+  dificultades.
+- **Imagen Open Graph del sitio** en `[lang]/opengraph-image.tsx` (el banner del sitio, en el
+  idioma de la página): la heredan el inicio, /mapas y toda página sin imagen propia. El proxy
+  trata `/opengraph-image…` como página del sitio para que la versión en español (`/es/…`)
+  llegue a su ruta.
+
+**Consecuencia.** Los perfiles que nadie marcó y las comparaciones se pueden indexar si alguien
+los enlaza, pero no están en el sitemap. Pasadas las 25.000 páginas hará falta un índice de
+sitemaps (`generateSitemaps`).
+
 ## osu!path 034 · Visitas con Vercel Web Analytics, sin cookies; Sentry queda pendiente (dic 2026)
 
 **Contexto.** El sitio se abre a más gente y hace falta saber qué páginas se visitan, sin cookies

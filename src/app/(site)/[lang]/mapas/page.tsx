@@ -32,18 +32,24 @@ import { playerQuerySchema } from '@/features/profile/schema';
 import { MapCard } from '@/features/recommendations/components/MapCard';
 import { duration } from '@/lib/format';
 import { getDictionary, type Messages } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, type Locale, localePath, LOCALES } from '@/lib/i18n/locales';
+import {
+  alternatesFor,
+  DEFAULT_LOCALE,
+  isLocale,
+  type Locale,
+  localePath,
+} from '@/lib/i18n/locales';
 import { cn } from '@/lib/utils';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/mapas'>): Promise<Metadata> {
   const { lang } = await params;
-  const { t } = getDictionary(isLocale(lang) ? lang : DEFAULT_LOCALE);
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const { t } = getDictionary(locale);
+  // Filters change the list, not the page: every /mapas?… points at /mapas.
   return {
     title: t.maps.title,
     description: t.maps.description,
-    alternates: {
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, ROUTES.maps)])),
-    },
+    alternates: alternatesFor(locale, ROUTES.maps),
   };
 }
 

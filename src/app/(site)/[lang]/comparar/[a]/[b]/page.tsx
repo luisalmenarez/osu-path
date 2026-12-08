@@ -16,7 +16,13 @@ import { playerParamSchema } from '@/features/profile/schema';
 import { MapListsSkeleton } from '@/features/recommendations/components/MapLists';
 import { RivalMaps } from '@/features/recommendations/components/RivalMaps';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { DEFAULT_LOCALE, isLocale, type Locale, localePath, LOCALES } from '@/lib/i18n/locales';
+import {
+  alternatesFor,
+  DEFAULT_LOCALE,
+  isLocale,
+  type Locale,
+  localePath,
+} from '@/lib/i18n/locales';
 
 /** Both players from the address, each with their profile (cached: the metadata asks too). */
 async function loadPlayers(a: string, b: string) {
@@ -51,10 +57,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      canonical: localePath(locale, path),
-      languages: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])),
-    },
+    alternates: alternatesFor(locale, path),
     openGraph: { title, description },
     twitter: { card: 'summary_large_image' },
   };
