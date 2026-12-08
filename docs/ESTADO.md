@@ -194,6 +194,13 @@
   y los anillos de aproximación (logo, inicio, puesto y comparación) se animan en la GPU y se pausan
   fuera de pantalla. En /u/AlmeisZ, el scroll sube de 83 a 124 fps y la página deja de repintar
   en reposo.
+- **Historial diario de los jugadores** (ADR osu!path 030):
+  - Tabla `player_snapshots` con una foto por jugador y día (pp, puestos, precisión, plays y mejor
+    play) y `tracked_players` con los que marcan "Este soy yo".
+  - Cada visita a un perfil guarda la foto del día sin llamadas extra, y el cron diario la toma de
+    los seguidos: 2 llamadas por jugador.
+  - AlmeisZ arranca con 89 días de puesto global sembrados desde `rank_history`
+    (`bun run progress:seed`).
 - **Links externos en pestaña nueva:**
   - "Ver en osu!" de la página de un mapa, también cuando el set no está en el catálogo.
   - Las filas de mejores plays.

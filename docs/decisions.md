@@ -10,6 +10,54 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 030 · Historial diario de los jugadores: una foto por día en Postgres (dic 2026)
+
+**Contexto.** Para que un jugador vea cómo sube su pp y su puesto día a día hace falta guardar
+cada día lo que osu! dice de él: la API solo da el valor de hoy, más el puesto global de los
+últimos 90 días (`rank_history`). No hay historial de pp ni del puesto en el país.
+
+**Decisión.**
+
+- **Dos tablas** en el Postgres que ya está (osu!path 016 y 021), con RLS y sin políticas:
+  - `player_snapshots`: una fila por jugador y día (`@db.Date`, el día en `APP_TIMEZONE`) con
+    pp, puesto global, puesto en el país, precisión, cantidad de plays y su mejor play (pp y
+    beatmap). Toda cifra admite `null`: los días sembrados solo traen el puesto global.
+  - `tracked_players`: los jugadores que sigue el cron, solo con su ID de osu! y su nombre
+    público.
+- **La primera foto del día gana** (`ON CONFLICT DO NOTHING`): la del cron (7 a. m. en
+  Colombia) o la de la primera visita. Así el día no cambia según quién abra el perfil.
+- **Quién escribe** (`src/lib/player-history.ts`):
+  - **Cada visita a un perfil** guarda la foto del día si no existe, con `after()`, sin llamadas
+    extra: el perfil ya leyó el usuario y su top. Sin base, o si falla, la página es la misma y
+    queda un aviso en el log, como el catálogo.
+  - **"Este soy yo"** sigue al jugador (upsert con su ID y nombre) y **"Dejar de ser este
+    jugador"** deja de seguir al que nombraba la cookie. Su historial se queda.
+  - **El cron diario** (`/api/cron/db-ping`, osu!path 017) hace el ping y toma la foto de los
+    seguidos que todavía no la tienen hoy, de cinco en cinco por el limitador compartido. Un
+    jugador que osu! no responde queda pendiente para la siguiente corrida, y pasados 45 s deja el
+    resto para mañana (la respuesta dice `snapshots` y `pending`).
+- **Costo: 2 llamadas por jugador** (usuario y top), más un token por corrida. Medido con
+  `bun run osu:calls AlmeisZ --snapshot` contra la API real: 2 llamadas en 0,5 s. Con la ráfaga
+  de 80 del limitador caben 40 jugadores de una vez; después, uno cada 2 s.
+- **Semilla como migración** (`seed_almeisz_history`), como la del catálogo: la genera
+  `bun run progress:seed AlmeisZ` con su `rank_history`. **89 días** de puesto global (del 10 de
+  septiembre al 7 de diciembre de 2026); el de hoy lo pone la primera foto real. Los días
+  sembrados no inventan pp ni puesto en el país: osu! no los da, y estimarlos con la curva de hoy
+  haría bajar un pp que en realidad no bajó. La migración también sigue a AlmeisZ, que marcó
+  "Este soy yo" antes de que existiera el seguimiento.
+
+**Consecuencia.**
+
+- El historial empieza el día en que alguien abre el perfil o marca "Este soy yo"; antes solo
+  hay lo que dé la semilla.
+- Quien marcó "Este soy yo" antes de este cambio no queda seguido hasta que lo marque de nuevo
+  (salvo AlmeisZ, por la semilla).
+- Sin cuentas (osu!path 015), cualquiera puede seguir o dejar de seguir a cualquier jugador: si
+  dos navegadores dicen ser el mismo y uno lo deja, el cron deja de tomarle la foto (las visitas
+  la siguen tomando). Es un dato público y la consecuencia es una foto menos al día.
+- Un jugador seguido cuesta 2 llamadas al día; con cientos, el cron necesitaría más de una
+  corrida o un presupuesto mayor.
+
 ## osu!path 029 · Sin `backdrop-filter`: el encabezado pasa a ser casi opaco; reemplaza en parte a 028 (dic 2026)
 
 **Contexto.** Con 028 el encabezado era la única superficie desenfocada. En el equipo de quien

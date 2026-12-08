@@ -6,6 +6,8 @@ import { logger } from '@/lib/logger';
 import { keepInCatalog } from '@/lib/map-catalog';
 import { isUnavailable } from '@/lib/osu-api/api';
 import { osu } from '@/lib/osu-api/server';
+import { keepTodaySnapshot } from '@/lib/player-history';
+import { snapshotOf } from '@/lib/player-snapshot';
 
 import { loadProfile } from './load-profile';
 
@@ -19,6 +21,9 @@ export const getPlayerProfile = cache(async (query: string) => {
     if (result.status !== 'ok') return result;
     const { measured, ...profile } = result;
     keepInCatalog(measured);
+    // Today's snapshot for the player's progress (osu!path 030), from what was just read.
+    const [best] = profile.topPlays;
+    keepTodaySnapshot(snapshotOf(profile.player.id, profile.player, best));
     return profile;
   } catch (error) {
     if (!isUnavailable(error)) throw error;
