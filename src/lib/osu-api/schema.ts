@@ -70,5 +70,16 @@ export const attributesSchema = z.object({
   }),
 });
 
+/** A play of the last 24 hours, failed ones too: its misses, combo and how far it got. */
+const hits = z.number().int().nonnegative().default(0);
+export const recentScoreSchema = scoreSchema.extend({
+  rank: z.enum(GRADES),
+  passed: z.boolean(),
+  max_combo: int,
+  statistics: z.object({ great: hits, ok: hits, meh: hits, miss: hits }),
+  // Its great is every hit object of the map, failed or not.
+  maximum_statistics: z.object({ great: hits }),
+});
+
 /** Beatmaps by ID (GET /beatmaps, up to 50), with their set: the catalog's seed reads them. */
 export const beatmapsSchema = z.object({ beatmaps: z.array(beatmap.extend({ beatmapset })) });

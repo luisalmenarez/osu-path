@@ -55,3 +55,18 @@ export type AxisGap = {
   /** Points of share (aim, speed), points of accuracy, BPM or seconds; null without data. */
   diff: number | null;
 };
+
+/** Why a map of the last 24 hours is worth replaying (features/profile/recent.ts). */
+export type ReplayReason =
+  | {
+      key: 'accuracy';
+      /** gain: what the total would gain at target; pp: what the play would be worth (null: unranked). */
+      values: {
+        misses: number;
+        accuracy: number;
+        target: number;
+        gain: number | null;
+        pp: number | null;
+      };
+    }
+  | { key: 'nearEnd'; values: { progress: number } };

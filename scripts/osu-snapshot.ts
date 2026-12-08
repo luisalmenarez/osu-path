@@ -6,7 +6,8 @@
  * pages of the nearby page's goals: the realistic one and the next round rank (osu!path 019 and
  * 022). Needs
  * OSU_CLIENT_ID and OSU_CLIENT_SECRET in .env (Bun loads it); they are never printed.
- * `--rival SCT_WyZN` records only the comparisons' second player (fixtures/rival.json).
+ * `--rival SCT_WyZN` records only the comparisons' second player (fixtures/rival.json), and
+ * `--recent` only AlmeisZ's plays of the last 24 hours (fixtures/almeisz-recent.json, osu!path 030).
  */
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -43,6 +44,7 @@ const recorded = {
 const api: OsuApi = {
   getUser: mock.getUser,
   getBestScores: mock.getBestScores,
+  getRecentScores: mock.getRecentScores,
   async getCountryRanking(country, page) {
     const result = await live.getCountryRanking(country, page);
     recorded.ranking[page ?? 1] = {
@@ -69,7 +71,19 @@ const api: OsuApi = {
 };
 
 // --rival <name>: only the second player of the comparisons, to rival.json (profile and its attributes).
-const { values } = parseArgs({ options: { rival: { type: 'string' } } });
+const { values } = parseArgs({
+  options: { rival: { type: 'string' }, recent: { type: 'boolean' } },
+});
+if (values.recent) {
+  // The schema keeps only the fields the app reads.
+  const scores = await live.getRecentScores(fixture.user.id);
+  await writeFile(
+    new URL('../src/lib/osu-api/fixtures/almeisz-recent.json', import.meta.url),
+    `${JSON.stringify({ capturedAt: new Date().toISOString(), scores })}\n`,
+  );
+  console.log(`Recent: ${scores.length} plays`);
+  process.exit(0);
+}
 if (values.rival) {
   const rival = {
     user: null as unknown,

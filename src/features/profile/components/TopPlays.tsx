@@ -15,7 +15,7 @@ const muted = 'text-[13px] text-muted-foreground';
 const ROW_GRID =
   'grid items-center gap-x-3 gap-y-1.5 grid-cols-[auto_auto_minmax(0,1fr)_auto] [grid-template-areas:"rank_grade_title_pp"_"meta_meta_meta_meta"] lg:gap-x-4 lg:grid-cols-[2.75rem_2.75rem_7.5rem_minmax(0,1fr)_auto_6.5rem_7.5rem] lg:[grid-template-areas:"rank_grade_thumb_title_mods_acc_pp"]';
 
-function Mods({ mods }: { mods: string[] }) {
+export function Mods({ mods }: { mods: string[] }) {
   return (
     <span className='flex flex-wrap gap-1'>
       {(mods.length > 0 ? mods : ['NM']).map((mod) => (

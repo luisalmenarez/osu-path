@@ -141,6 +141,20 @@ Sin mockup; sale de las mismas piezas (osu!path 026):
 
 Sin tokens nuevos.
 
+## Recientes (`/u/[usuario]/recientes`)
+
+Sin mockup; sale de las mismas piezas (osu!path 030):
+
+- **Tu sesión:** un tile con cuatro cifras en recuadros `muted`, la etiqueta en mayúsculas
+  pequeñas y el número en Fredoka rosado; dos por fila en el celular.
+- **Para repetir:** tarjetas `tile` con la portada arriba (y el rango encima), título, dificultad,
+  mods y la frase del porqué en cian. Una, dos o tres columnas según el ancho.
+- **Plays recientes:** las filas de "Tus mejores plays" sin el puesto. La F usa el color de la D.
+  Las fallidas dicen "Falló al N %" junto a la hora, y las que entraron al top llevan "Entró a tu
+  top" en cian bajo el pp.
+- **Pestañas del jugador:** con cuatro, en el celular bajan a 13 px y 8 px de relleno para caber
+  en 390 px sin desplazarse; desde `sm` quedan como antes.
+
 ## Movimiento
 
 Entrada escalonada (`animate-rise`), barras que se llenan (`animate-fill`), radar que crece
