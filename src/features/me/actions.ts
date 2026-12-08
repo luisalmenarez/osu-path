@@ -15,7 +15,7 @@ const YEAR_SECONDS = 365 * 24 * 60 * 60;
  * "Este soy yo": keeps the player in this browser for a year. There are no accounts (osu!path
  * 015): it is a preference, like the language, so anyone may say they are anyone. The page
  * renders again with the new header. From then on the daily cron snapshots the player (osu!path
- * 030).
+ * 031).
  */
 export async function rememberMe(formData: FormData): Promise<void> {
   const input = parseFormData(formData, meSchema);

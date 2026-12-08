@@ -1,3 +1,5 @@
+import { weightedPp } from '@/lib/pp';
+
 /*
  * Where a player stands in their country and what their next goal takes (docs/decisions.md,
  * osu!path 019). Pure functions: the loader reads osu!, these decide.
@@ -15,9 +17,6 @@ export const REALISTIC_READS = 3;
 export const OUT_OF_REACH = 2;
 /** The most plays "plays like your best" counts before giving up. */
 const MAX_LIKE_BEST = 100;
-/** Plays the total weighs: the top the API gives. */
-const TOP_SIZE = 100;
-const WEIGHT = 0.95;
 
 /**
  * The next round rank above `countryRank`, or null for the country's #1 or a player without rank:
@@ -46,14 +45,6 @@ export const goalSlot = (rank: number, pageSize = 50) => ({
   page: Math.ceil(rank / pageSize),
   index: (rank - 1) % pageSize,
 });
-
-/** The weighted pp of a top: each play's pp times 0.95^position, best first, only the best 100. */
-export function weightedPp(pps: readonly number[]): number {
-  return [...pps]
-    .sort((a, b) => b - a)
-    .slice(0, TOP_SIZE)
-    .reduce((sum, pp, index) => sum + pp * WEIGHT ** index, 0);
-}
 
 /**
  * The total pp gained by adding `plays` to the top `pps`: the new weighted pp minus the old, as

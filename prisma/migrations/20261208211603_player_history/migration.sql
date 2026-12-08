@@ -1,4 +1,4 @@
--- The players' daily history and who the cron follows (docs/decisions.md, osu!path 030).
+-- The players' daily history and who the cron follows (docs/decisions.md, osu!path 031).
 -- AlmeisZ's seed comes in the next migration.
 -- CreateTable
 CREATE TABLE "player_snapshots" (

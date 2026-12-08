@@ -135,7 +135,12 @@ test.describe('in English', () => {
     await expect(crumbs.getByRole('link')).toHaveText(['Home', 'AlmeisZ']);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Nearby and goal');
     const pages = page.getByRole('navigation', { name: "AlmeisZ's pages" });
-    await expect(pages.getByRole('link')).toHaveText(['Summary', 'Nearby and goal', 'Compare']);
+    await expect(pages.getByRole('link')).toHaveText([
+      'Summary',
+      'Nearby and goal',
+      'Recent',
+      'Compare',
+    ]);
 
     await pages.getByRole('link', { name: 'Summary' }).click();
     await page.getByRole('button', { name: 'This is me' }).click();

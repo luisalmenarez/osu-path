@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '@/lib/osu-api/fixtures/almeisz.json';
+import { weightedPp } from '@/lib/pp';
 
 import {
   defaultGoal,
@@ -17,7 +18,6 @@ import {
   realisticRank,
   realisticTarget,
   validGoal,
-  weightedPp,
 } from './rules';
 
 const TOP = fixture.scores.map((score) => score.pp ?? 0);

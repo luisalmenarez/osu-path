@@ -22,6 +22,7 @@ export const RATE_LIMIT = { limit: 60, windowMs: 60_000, burst: 80 };
 
 export type OsuUser = z.infer<typeof schema.userSchema>;
 export type OsuScore = z.infer<typeof schema.scoreSchema>;
+export type OsuRecentScore = z.infer<typeof schema.recentScoreSchema>;
 export type OsuAttributes = z.infer<typeof schema.attributesSchema>['attributes'];
 
 export class OsuApiError extends Error {
@@ -120,6 +121,13 @@ export function createOsuClient(options: {
     /** The player's top 100 scores in osu! (standard), best first. */
     getBestScores(userId: number) {
       return api(schema.scoreSchema.array(), `/users/${userId}/scores/best?mode=osu&limit=100`);
+    },
+    /** The player's plays of the last 24 hours in osu! (standard), failed ones too, newest first. */
+    getRecentScores(userId: number) {
+      return api(
+        schema.recentScoreSchema.array(),
+        `/users/${userId}/scores/recent?mode=osu&include_fails=1&limit=${PAGE_SIZE}`,
+      );
     },
     /** One page (from 0) of the player's most played beatmaps, 100 per page. */
     getMostPlayed(userId: number, page = 0) {

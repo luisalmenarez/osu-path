@@ -21,7 +21,7 @@ export const getPlayerProfile = cache(async (query: string) => {
     if (result.status !== 'ok') return result;
     const { measured, ...profile } = result;
     keepInCatalog(measured);
-    // Today's snapshot for the player's progress (osu!path 030), from what was just read.
+    // Today's snapshot for the player's progress (osu!path 031), from what was just read.
     const [best] = profile.topPlays;
     keepTodaySnapshot(snapshotOf(profile.player.id, profile.player, best));
     return profile;
