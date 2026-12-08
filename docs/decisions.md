@@ -10,6 +10,29 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 034 · Visitas con Vercel Web Analytics, sin cookies; Sentry queda pendiente (dic 2026)
+
+**Contexto.** El sitio se abre a más gente y hace falta saber qué páginas se visitan, sin cookies
+de rastreo ni datos personales. Sentry ya viene en la plantilla, apagado hasta que haya
+`SENTRY_DSN`, pero crearlo desde el Marketplace de Vercel pide aceptar términos en el navegador.
+
+**Decisión.**
+
+- **Vercel Web Analytics** (`@vercel/analytics`, `<Analytics />` en `src/app/layout.tsx`),
+  activado en el proyecto de Vercel. Cuenta páginas vistas, país, navegador, sistema y de dónde
+  llega la visita. No usa cookies ni guarda la IP: identifica una visita con un hash del día que
+  se descarta a las 24 horas.
+- El script y los envíos son del mismo origen (`/_vercel/insights/*`), así que el
+  Content-Security-Policy no cambia: el script lo inserta Next con su nonce y `'strict-dynamic'`
+  lo deja cargar. Fuera de Vercel (local, CI) el script no existe y no cuenta nada.
+- La URL se manda completa: los parámetros del sitio son filtros de `/mapas` y usuarios públicos
+  de osu!, no datos personales.
+- **Sentry queda pendiente** en `docs/ESTADO.md`, con los pasos exactos. El código no cambia: sigue
+  dormido sin `SENTRY_DSN` y ya no manda datos personales (`src/config/sentry.ts`).
+
+**Consecuencia.** Las visitas se ven en la pestaña Analytics de Vercel (plan Hobby: 50.000 eventos
+al mes). Una dependencia nueva, de Vercel, sin dependencias propias ni scripts de instalación.
+
 ## osu!path 033 · Lista de práctica: "Practicar" en cada mapa, guardada por ID de osu! (dic 2026)
 
 **Contexto.** Un jugador quiere guardar los mapas que va a practicar (de sus listas, del catálogo
