@@ -32,6 +32,8 @@ export const playerRecentPath = (query: string) => `${playerPath(query)}/recient
 
 /** A player's daily progress, next to their page (the same segment in every language). */
 export const playerProgressPath = (query: string) => `${playerPath(query)}/progreso`;
+/** A player's practice list (osu!path 033). */
+export const playerPracticePath = (query: string) => `${playerPath(query)}/practica`;
 
 /** A beatmap set's page in the catalog, opened on one difficulty and its mods ("" without). */
 export const mapPath = (setId: number, beatmap?: { id: number; mods: string }) =>

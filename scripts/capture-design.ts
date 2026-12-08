@@ -2,9 +2,11 @@
  * The design's screenshots (docs/design/capturas/, out of git): home, AlmeisZ's page, their
  * nearby players, their recent plays and their progress, AlmeisZ vs SCT_WyZN, the map catalog and a map's page at 1440 and 390 px, dark
  * and light, and in English (dark), plus the comparison's Open Graph image. "mi-perfil" is AlmeisZ's
- * page with "mi perfil" saved and its menu open (osu!path 026). The catalog and progress pages
- * need the database with its seed (bun run db:deploy); "progreso-demo" is SCT_WyZN's, whose
- * history only exists in a database where a few weeks of it were kept. Run against the app with the osu! snapshot:
+ * page with "mi perfil" saved and its menu open (osu!path 026); "practica" is their practice list
+ * with "mi perfil" saved: fill it first (Practicar on a few maps) or it shows the empty state. The
+ * catalog, progress and practice pages need the database with its seed (bun run db:deploy);
+ * "progreso-demo" is SCT_WyZN's, whose history only exists in a database where a few weeks of it
+ * were kept. Run against the app with the osu! snapshot:
  *   OSU_API_MOCK=true bun run dev   (or a production build)
  *   bun scripts/capture-design.ts [http://localhost:3000] [only captures whose name has this]
  * It fails on console errors and on a page wider than the viewport.
@@ -43,7 +45,7 @@ async function shot(
     if (m.type() === 'error') problems.push(`${name}: ${m.text().slice(0, 200)}`);
   });
   await page.goto(base + path, { waitUntil: 'load' });
-  const ready = /\/(cercanos|recientes)$/.test(path)
+  const ready = /\/(cercanos|recientes|practica)$/.test(path)
     ? page.getByRole('listitem')
     : path.endsWith('/progreso')
       ? page.getByRole('slider')
@@ -61,7 +63,9 @@ async function shot(
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState('networkidle');
-  if (me) await page.getByRole('banner').getByRole('button', { name: 'AlmeisZ' }).click();
+  // The menu open on the profile; the practice list shows the page itself.
+  if (me && !path.endsWith('/practica'))
+    await page.getByRole('banner').getByRole('button', { name: 'AlmeisZ' }).click();
   await page.waitForTimeout(1_500);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -82,6 +86,7 @@ for (const width of [1440, 390]) {
     await shot(`recientes-${suffix}`, '/u/AlmeisZ/recientes', width, theme);
     await shot(`progreso-${suffix}`, '/u/AlmeisZ/progreso', width, theme);
     await shot(`progreso-demo-${suffix}`, '/u/SCT_WyZN/progreso', width, theme);
+    await shot(`practica-${suffix}`, '/u/AlmeisZ/practica', width, theme, 'es-CO', true);
     await shot(`comparar-${suffix}`, COMPARE, width, theme);
     await shot(`mapas-${suffix}`, '/mapas', width, theme);
     await shot(`mapa-${suffix}`, '/mapas/770300', width, theme);
@@ -90,6 +95,7 @@ for (const width of [1440, 390]) {
   await shot(`jugador-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US');
   await shot(`mi-perfil-en-oscuro-${width}`, '/en/u/AlmeisZ', width, 'dark', 'en-US', true);
   await shot(`cercanos-en-oscuro-${width}`, '/en/u/AlmeisZ/cercanos', width, 'dark', 'en-US');
+  await shot(`practica-en-oscuro-${width}`, '/en/u/AlmeisZ/practica', width, 'dark', 'en-US', true);
   await shot(`recientes-en-oscuro-${width}`, '/en/u/AlmeisZ/recientes', width, 'dark', 'en-US');
   await shot(`progreso-en-oscuro-${width}`, '/en/u/AlmeisZ/progreso', width, 'dark', 'en-US');
   await shot(`comparar-en-oscuro-${width}`, `/en${COMPARE}`, width, 'dark', 'en-US');

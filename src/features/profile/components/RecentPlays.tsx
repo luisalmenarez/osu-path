@@ -6,6 +6,8 @@ import { StateTile } from '@/components/shared/StateTile';
 import type { RecentPlay, ReplayMap } from '@/features/profile/recent';
 import type { RecentPlays as Result } from '@/features/profile/recent-data';
 import type { Messages } from '@/lib/i18n/dictionaries';
+import type { MapSlot } from '@/lib/map-slot';
+import { canonicalMods } from '@/lib/osu-api/mods';
 
 import { GradeBadge } from './GradeBadge';
 import { Mods } from './TopPlays';
@@ -149,21 +151,28 @@ function ReplayCard({
   map,
   index,
   messages,
+  practice,
 }: {
   map: ReplayMap;
   index: number;
   messages: Messages;
+  practice?: MapSlot;
 }) {
   const { t, f } = messages;
   const { play } = map;
   return (
-    <li className='tile flex flex-col gap-3 overflow-hidden p-0'>
-      <span aria-hidden className='relative block h-24 overflow-hidden bg-art'>
+    <li className='tile relative flex flex-col gap-3 p-0'>
+      <span aria-hidden className='relative block h-24 overflow-hidden rounded-t-[23px] bg-art'>
         <CoverArt setId={play.setId} index={index} />
         <span className='absolute top-3 left-3'>
           <GradeBadge grade={play.grade} t={t} />
         </span>
       </span>
+      {practice ? (
+        <div className='absolute top-[38px] right-3'>
+          {practice({ ...play, mods: canonicalMods(play.mods).join('') })}
+        </div>
+      ) : null}
       <div className='flex flex-col gap-2 px-4 pb-4'>
         <NewTabLink
           href={osuUrl(play)}
@@ -186,7 +195,16 @@ function ReplayCard({
  * A player's last 24 hours (osu!path 030): the session in numbers, "Para repetir" and every play,
  * failed ones too. `now` is when they were read, for "hace 3 horas".
  */
-export function RecentPlays({ result, messages }: { result: Ok; messages: Messages }) {
+export function RecentPlays({
+  result,
+  messages,
+  practice,
+}: {
+  result: Ok;
+  messages: Messages;
+  /** The page's "Practicar" on each map worth replaying (osu!path 033). */
+  practice?: MapSlot;
+}) {
   const { t } = messages;
   if (result.plays.length === 0) {
     return (
@@ -208,7 +226,13 @@ export function RecentPlays({ result, messages }: { result: Ok; messages: Messag
         {result.replay.length > 0 ? (
           <ul className='m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3'>
             {result.replay.map((map, index) => (
-              <ReplayCard key={map.play.id} map={map} index={index} messages={messages} />
+              <ReplayCard
+                key={map.play.id}
+                map={map}
+                index={index}
+                messages={messages}
+                practice={practice}
+              />
             ))}
           </ul>
         ) : (

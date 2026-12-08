@@ -3,11 +3,9 @@
 import { cookies } from 'next/headers';
 
 import { ME_COOKIE } from '@/config/routes';
+import { decodeMe, encodeMe, meSchema } from '@/lib/me';
 import { trackPlayer, untrackPlayer } from '@/lib/player-history';
 import { parseFormData } from '@/lib/validation';
-
-import { decodeMe, encodeMe } from './rules';
-import { meSchema } from './schema';
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 

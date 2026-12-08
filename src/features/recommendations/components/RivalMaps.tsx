@@ -5,6 +5,7 @@ import { getRivalMaps } from '@/features/recommendations/recommendations-data';
 import type { PlayerContext, RivalPlay } from '@/features/recommendations/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { localePath } from '@/lib/i18n/locales';
+import type { MapSlot } from '@/lib/map-slot';
 
 import { MapCard } from './MapCard';
 
@@ -18,11 +19,14 @@ export async function RivalMaps({
   rival,
   plays,
   messages,
+  practice,
 }: {
   player: { userId: number; name: string; comfort: PlayerContext['comfort'] };
   rival: string;
   plays: RivalPlay[];
   messages: Messages;
+  /** The page's "Practicar" on each map. */
+  practice?: MapSlot;
 }) {
   const { t, f } = messages;
   const result = await getRivalMaps(player, plays);
@@ -66,6 +70,7 @@ export async function RivalMaps({
                 stars: t.lists.withMods(f.stars(map.stars)),
                 pp: f.pp(map.pp ?? 0),
                 chip: t.compare.maps.position(map.position),
+                practice: practice?.({ ...map, mods: map.mods.join('') }),
               }}
             />
           ))}

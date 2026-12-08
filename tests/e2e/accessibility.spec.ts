@@ -18,6 +18,8 @@ const PAGES = [
   ['recent', '/en/u/AlmeisZ/recientes'],
   ['progreso', '/u/AlmeisZ/progreso'],
   ['progress', '/en/u/AlmeisZ/progreso'],
+  ['practica', '/u/AlmeisZ/practica'],
+  ['practice', '/en/u/AlmeisZ/practica'],
   ['compare', '/en/comparar/AlmeisZ/SCT_WyZN'],
   ['mapas', '/mapas'],
   ['mapa', '/mapas/770300'],
@@ -36,7 +38,8 @@ for (const [name, path] of PAGES) {
       await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme);
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
-      if (/\/(cercanos|recientes)$/.test(path))
+      if (path.endsWith('/practica')) await expect(page.getByRole('heading').first()).toBeVisible();
+      else if (/\/(cercanos|recientes)$/.test(path))
         await expect(page.getByRole('listitem').first()).toBeVisible();
       else if (path.endsWith('/progreso'))
         await expect(page.getByRole('slider').first()).toBeVisible();

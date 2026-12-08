@@ -6,6 +6,10 @@ import { PlayerTabs } from '@/components/layouts/site/PlayerTabs';
 import { SiteHeader } from '@/components/layouts/site/SiteHeader';
 import { StateTile } from '@/components/shared/StateTile';
 import { playerPath, playerRecentPath } from '@/config/routes';
+import { ThisIsMe } from '@/features/me/components/ThisIsMe';
+import { getMe } from '@/features/me/me-data';
+import { practiceSlot } from '@/features/practice/components/practice-slot';
+import { getPracticeContext } from '@/features/practice/practice-data';
 import { PlayerSearch } from '@/features/profile/components/PlayerSearch';
 import { RecentPlays } from '@/features/profile/components/RecentPlays';
 import { getRecentPlays } from '@/features/profile/recent-data';
@@ -40,9 +44,11 @@ export default async function RecentPage({ params }: PageProps<'/[lang]/u/[usern
   const messages = getDictionary(locale);
   const { t } = messages;
   const query = playerParamSchema.safeParse(username);
-  const result = query.success
-    ? await getRecentPlays(query.data)
-    : { status: 'not-found' as const };
+  const [result, me, practiceContext] = await Promise.all([
+    query.success ? getRecentPlays(query.data) : { status: 'not-found' as const },
+    getMe(),
+    getPracticeContext(),
+  ]);
   const name =
     result.status === 'ok' ? result.player.username : query.success ? query.data : username;
 
@@ -70,7 +76,19 @@ export default async function RecentPage({ params }: PageProps<'/[lang]/u/[usern
           ) : null}
         </div>
         {result.status === 'ok' ? (
-          <RecentPlays result={result} messages={messages} />
+          <RecentPlays
+            result={result}
+            messages={messages}
+            practice={practiceSlot(practiceContext, {
+              claim: (
+                <ThisIsMe
+                  player={{ id: result.player.id, name: result.player.username }}
+                  me={me}
+                  labels={{ thisIsMe: t.me.thisIsMe, itsYou: t.me.itsYou }}
+                />
+              ),
+            })}
+          />
         ) : result.status === 'unavailable' ? (
           <StateTile icon={CloudOff} title={t.recent.unavailable.title}>
             {t.recent.unavailable.text}

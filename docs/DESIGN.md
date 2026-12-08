@@ -154,7 +154,8 @@ Sin mockup; sale de las mismas piezas (osu!path 030):
   top" en cian bajo el pp.
 - **Pestañas del jugador:** en el celular bajan a 13 px y 8 px de relleno; desde `sm` quedan como
   antes. Con cinco (llega Progreso, osu!path 032), a 390 px la última asoma y la fila se desplaza
-  de lado dentro de su píldora, sin desbordar la página.
+  de lado dentro de su píldora, sin desbordar la página. Con seis (llega Práctica, osu!path 033),
+  en el celular pasan a dos filas (14 px, 12 px de relleno, esquinas de 24 px).
 
 ## Progreso
 
@@ -173,6 +174,21 @@ Sin mockup; sale de las mismas piezas (osu!path 032):
   vertical y una lectura en `popover`.
 - **"Esta semana"** en el Resumen: un tile bajo, a lo ancho, con el ícono de tendencia en un
   círculo `muted` y "Ver progreso" en rosado.
+
+Sin tokens nuevos.
+
+## Práctica
+
+Sin mockup; sale de las mismas piezas (osu!path 033):
+
+- **"Practicar":** píldora de 44 px con el ícono de marcador, sobre la portada como "Descargar"
+  (`scrim`); guardado, se rellena en rosado y dice "En práctica" (`aria-pressed`). En la página
+  del mapa toma el tamaño de "Descargar". Sin "mi perfil", abre debajo un aviso `popover` con
+  "Este soy yo".
+- **Lista:** conteo por estado en chips (por jugar en `muted`, jugando con borde `highlight` (cian), dominado
+  en rosado), y una fila `card` por mapa: portada que se desvanece a la derecha, título y
+  artista, dificultad y mods en cian, el estado como `select` en píldora del mismo color que su
+  chip, y quitar (X, 44 px). En el celular la portada se va y el estado baja debajo del título.
 
 Sin tokens nuevos.
 

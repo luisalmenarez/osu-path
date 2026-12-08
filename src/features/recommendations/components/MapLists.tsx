@@ -13,12 +13,18 @@ import {
 } from '@/features/recommendations/rules';
 import type { Messages } from '@/lib/i18n/dictionaries';
 import { localePath } from '@/lib/i18n/locales';
+import type { MapSlot } from '@/lib/map-slot';
 
 import type { MapCardData } from './MapCard';
 import { MapListsTabs, type TabList } from './MapListsTabs';
 
 /** A map as its card shows it, written in the page's language. */
-const toCard = (map: Recommendation, { t, f, locale }: Messages, chip?: string): MapCardData => ({
+const toCard = (
+  map: Recommendation,
+  { t, f, locale }: Messages,
+  chip?: string,
+  practice?: MapSlot,
+): MapCardData => ({
   key: map.key,
   setId: map.setId,
   href: localePath(locale, mapPath(map.setId, { id: map.beatmapId, mods: map.mods.join('') })),
@@ -28,6 +34,7 @@ const toCard = (map: Recommendation, { t, f, locale }: Messages, chip?: string):
   stars: t.lists.withMods(f.stars(map.stars)),
   pp: f.pp(map.refPp),
   chip,
+  practice: practice?.({ ...map, mods: map.mods.join('') }),
 });
 
 /** The three lists; the page shows them inside Suspense, after the profile. */
@@ -35,10 +42,13 @@ export async function MapLists({
   input,
   username,
   messages,
+  practice,
 }: {
   input: ListsInput;
   username: string;
   messages: Messages;
+  /** The page's "Practicar" on each map. */
+  practice?: MapSlot;
 }) {
   const { t, f } = messages;
   const lists = await getMapLists(input);
@@ -66,7 +76,7 @@ export async function MapLists({
     label: t.lists.names[name],
     sentence: t.lists.sentence(listSentence(name, maps, player), f),
     command: downloadCommand(username, name, messages.locale === 'en'),
-    maps: maps.map((map) => toCard(map, messages, chip(map))),
+    maps: maps.map((map) => toCard(map, messages, chip(map), practice)),
   });
   return (
     <MapListsTabs

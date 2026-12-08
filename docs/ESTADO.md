@@ -232,6 +232,11 @@
   puesto (en el país o global, invertido) en SVG propio, rangos de 7 días, 30 días y todo, la
   meta realista como línea, y las cifras de 7 y 30 días, el mejor día y la racha. Tabla para
   lectores de pantalla y lectura con el teclado. En el Resumen, la tarjeta "Esta semana".
+- **Lista de práctica** (ADR osu!path 033): "Practicar" en cada tarjeta de mapa, en la página de
+  cada mapa y en "Para repetir" guarda el mapa con su dificultad y mods en la lista de "mi
+  perfil", en Postgres por ID de osu! (tabla `practice_maps`, con RLS) o en `localStorage` si no
+  hay base de datos. Pestaña `/u/[usuario]/practica` con el estado de cada mapa (por jugar,
+  jugando o dominado, calculado de recientes y top, o a mano), quitar y "Descargar todos".
 
 ## Sigue
 

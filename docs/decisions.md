@@ -10,6 +10,52 @@ las suyas encima.
 Las decisiones de osu!path van primero, numeradas aparte (`osu!path 001`, `002`…) para no chocar
 con las de la plantilla, que siguen abajo desde la 034.
 
+## osu!path 033 · Lista de práctica: "Practicar" en cada mapa, guardada por ID de osu! (dic 2026)
+
+**Contexto.** Un jugador quiere guardar los mapas que va a practicar (de sus listas, del catálogo
+o de "Para repetir") y ver cuáles ya está jugando y cuáles ya domina, sin cuenta: el sitio no
+tiene login (osu!path 015) y "mi perfil" es una cookie (osu!path 026).
+
+**Decisión.**
+
+- **"Practicar"** (ícono de marcador) en cada tarjeta de mapa (listas del jugador, catálogo y
+  Comparar), en la página de cada mapa (una por dificultad, con sus mods) y en "Para repetir".
+  Guarda el mapa con su dificultad y sus mods en la lista del jugador de "mi perfil"
+  (`osu-path-me`). Sin "mi perfil", el botón abre un aviso con "Este soy yo" (o, donde no hay
+  carta, un link al inicio para buscarse) y guarda después de marcarlo.
+- **Postgres por ID de osu!**, no por cookie: tabla `practice_maps` (usuario, beatmap y mods como
+  llave; set, título, artista, dificultad y el estado manual), con RLS. Escriben tres Server
+  Actions (`addToPractice`, `removeFromPractice`, `setPracticeStatus`) que leen el ID de la cookie,
+  nunca del formulario. Quien edita la cookie edita esa lista: es tan abierto como "mi perfil"
+  (osu!path 015 y 026), y la lista no guarda nada privado.
+- **Sin base de datos** (o si falla al escribir), la lista vive en `localStorage` de ese
+  navegador (`osu-path:practice:<ID>`), con la misma forma y los mismos cambios
+  (`applyChange`). Otro navegador ve "Esta lista vive en otro navegador".
+- **Estado calculado solo con recientes y top** (`features/practice/rules.ts`, con pruebas):
+  - **Dominado:** una play pasada en el mismo mapa y con los mismos mods, de rango A o mejor, con
+    la precisión del top (`hit_accuracy`) o más.
+  - **Jugando:** algún intento (pasado o fallado) en las últimas 24 horas.
+  - **Por jugar:** lo demás.
+  - El estado manual gana; "Automático" lo devuelve al calculado. La lista se ordena jugando, por
+    jugar, dominado.
+- **`/u/[usuario]/practica`** (y `/en/…`) como pestaña: Resumen | Cercanos y meta | Recientes |
+  Progreso | Práctica | Comparar. Con seis, en el celular la fila desplazable de osu!path 032
+  dejaba la pestaña actual fuera de la vista: ahí pasan a dos filas, en una píldora de esquinas
+  de 24 px, con 14 px de texto y 12 px de relleno; desde `sm`, una fila como antes. Conteo por estado, una fila por mapa con su portada, el estado
+  (un `select` si es tu lista, una etiqueta si es de otro) y quitar. "Descargar todos" es el de
+  las listas (osu!path 025).
+- Las cookies de "mi perfil" pasan de `features/me` a `src/lib/me.ts`, porque las lee también
+  `features/practice`. El botón llega a las tarjetas como slot (`MapSlot`, `src/lib/map-slot.ts`)
+  compuesto en `app/`.
+
+**Consecuencia.**
+
+- La página cuesta las llamadas de Recientes (usuario, recientes y top, con su caché) y una
+  consulta a Postgres; las demás páginas, una consulta para saber qué mapas ya están guardados.
+- Un mapa guardado con DT no cuenta las plays sin mods para su estado, y viceversa.
+- Lo que se guardó en `localStorage` mientras no había base de datos no se pasa a Postgres cuando
+  vuelve.
+
 ## osu!path 032 · Pestaña "Progreso": gráficas propias en SVG, cifras de 7 y 30 días y la meta como línea (dic 2026)
 
 **Contexto.** Con el historial diario (osu!path 031), el jugador tiene que ver cómo suben su pp y
